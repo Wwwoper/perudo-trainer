@@ -63,9 +63,9 @@ describe('«Что дальше»: одна рекомендация', () => {
     }
     assert.equal(NEXT_TITLE, 'Что дальше');
   });
-  it('в index.html «Вывод тренера» стоит перед «Над чем поработать», руководство описывает блок', () => {
+  it('в index.html «Вывод тренера» стоит перед «Навыками», руководство описывает блок', () => {
     const html = readFileSync(new URL('index.html', root), 'utf8');
-    assert.ok(html.indexOf('id="stCoach"') > 0 && html.indexOf('id="stCoach"') < html.indexOf('id="stWeak"'));
+    assert.ok(html.indexOf('id="stCoach"') > 0 && html.indexOf('id="stCoach"') < html.indexOf('id="stSkills"'));
     assert.equal(html.includes('id="stNext"'), false);
     const g = readFileSync(new URL('docs/guide/stats.html', root), 'utf8').replace(/<[^>]+>/g, ' ');
     assert.ok(g.includes('«Вывод тренера»'));

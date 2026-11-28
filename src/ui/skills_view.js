@@ -1,0 +1,62 @@
+// src/ui/skills_view.js — блок «Навыки» во вкладке «Статистика»: карточки навыков по группам.
+
+import { skillCards, groupCards, MIN_DECISIONS, LEVEL_LABELS } from '../skills.js';
+import { fmtInt, pctText } from '../coach.js';
+import { plural } from '../config_summary.js';
+import { escapeHtml } from '../table.js';
+import { $ } from './common.js';
+
+const GROUP_HINT = {
+  good: 'от 65 %, освоено — от 80 %',
+  shaky: '50–64 %',
+  weak: 'ниже 50 %',
+  few: `меньше ${MIN_DECISIONS} решений — вывода нет`,
+};
+const NOTE = 'Доля решений, где шанс ставки был выше порога, по темам; для чтения ставок и викторины «Читай стол» — ' +
+  'доля верных ответов в упражнении (у викторины сравнение с ответом «всегда одно и то же»).';
+const EMPTY = 'Здесь появятся навыки после нескольких партий: тренажёр и игра покажут, что получается, а что нет.';
+const TRAIN_LEVELS = new Set(['shaky', 'weak', 'few']);   // освоенное и устойчивое тренировать не предлагаем
+
+const countText = (c) => `${fmtInt(c.n)} ${c.unit === 'answers' ? plural(c.n, ['ответ', 'ответа', 'ответов']) : plural(c.n, ['решение', 'решения', 'решений'])}`;
+
+/** Карточка одного навыка. */
+export function skillCardHtml(c) {
+  const share = c.level === 'few' || c.share === null ? null : Math.round(c.share * 100);
+  const level = LEVEL_LABELS[c.level] + (c.prelim ? ' · предварительно' : '');
+  const guess = c.baseline !== null && c.level !== 'few' ? ` · всегда одно и то же: ${pctText(c.baseline)}` : '';
+  return `<article class="skill-card is-${c.level}">` +
+    `<div class="skill-head"><h5 class="skill-name">${escapeHtml(c.label)}</h5>` +
+    `<b class="skill-pct">${share === null ? '—' : pctText(c.share)}</b></div>` +
+    `<div class="skill-meter" aria-hidden="true"><i style="--share:${share ?? 0}%"></i></div>` +
+    `<div class="skill-meta"><b class="skill-level">${escapeHtml(level)}</b><span>${countText(c)}${guess}</span></div>` +
+    `<p class="skill-verdict">${escapeHtml(c.verdict)}</p>` +
+    (c.trend ? `<p class="skill-trend">${escapeHtml(c.trend)}</p>` : '') +
+    (c.mode && TRAIN_LEVELS.has(c.level) ? `<button type="button" class="skill-train" data-train="${escapeHtml(c.mode)}">Тренировать</button>` : '') +
+    '</article>';
+}
+
+/** HTML блока по профилю: заголовок, пояснение, группы карточек; пустые группы скрыты. */
+export function skillsHtml(stats) {
+  const groups = groupCards(skillCards(stats));
+  let h = '<h3 class="skills-title">Навыки</h3>' + `<p class="muted skills-note">${NOTE}</p>`;
+  if (!groups.length) return h + `<div class="card"><p class="skills-empty">${EMPTY}</p></div>`;
+  for (const g of groups) {
+    h += `<section class="card skill-group" data-group="${g.group}"><div class="skill-group-head">` +
+      `<h4 class="skill-group-title">${escapeHtml(g.label)}</h4><span class="muted">${escapeHtml(GROUP_HINT[g.group])}</span></div>` +
+      `<div class="skill-grid">${g.cards.map(skillCardHtml).join('')}</div></section>`;
+  }
+  return h;
+}
+
+export function renderSkills(stats) {
+  const el = $('#stSkills');
+  if (el) el.innerHTML = skillsHtml(stats);
+}
+
+/** onTrain(mode) — открывает режим тренажёра или упражнение. */
+export function setupSkills(onTrain) {
+  $('#stSkills')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-train]');
+    if (btn) onTrain?.(btn.dataset.train);
+  });
+}

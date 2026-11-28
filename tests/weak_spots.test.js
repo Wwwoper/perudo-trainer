@@ -5,7 +5,6 @@ import { weakSpots, TRAIN_MODE, MIN_DECISIONS, MAX_WEAK, READ_TAG, LADDER_TAG } 
 import { MOMENT_TAGS } from '../src/moments.js';
 
 globalThis.Perudo = { pct: (x) => `${Math.round(x * 100)}%` };
-const { weakSpotsHtml } = await import('../src/ui/weak_spots.js');
 
 describe('weakSpots', () => {
   it('пустой и неверный профиль — ничего', () => {
@@ -61,11 +60,6 @@ describe('тема «чтение ставок»', () => {
     assert.deepEqual(weakSpots({ [READ_TAG]: { n: 3, good: 1 } }).pending.map((p) => p.tag), ['read']);
     assert.deepEqual(weakSpots({ [READ_TAG]: { n: 10, good: 10 } }).weak, []);
   });
-  it('в HTML единица — «отв.», кнопка ведёт в упражнение', () => {
-    const h = weakSpotsHtml({ [READ_TAG]: { n: 10, good: 3 } });
-    assert.match(h, /30(\.0)?\s?% · 10 отв\./);
-    assert.match(h, /data-train="read"/);
-  });
 });
 
 describe('тема «торги с несколькими соперниками»', () => {
@@ -75,32 +69,6 @@ describe('тема «торги с несколькими соперниками
     assert.equal(r.weak[0].mode, 'ladder');
     assert.match(r.weak[0].label, /торги с несколькими соперниками/);
     assert.deepEqual(weakSpots({ [LADDER_TAG]: { n: 3, good: 1 } }).pending.map((p) => p.tag), ['ladder']);
-  });
-  it('в HTML кнопка «Тренировать» ведёт в режим, единица — «реш.»', () => {
-    const h = weakSpotsHtml({ [LADDER_TAG]: { n: 10, good: 4 } });
-    assert.match(h, /data-train="ladder"/);
-    assert.match(h, /40(\.0)?\s?% · 10 реш\./);
-  });
-});
-
-describe('weakSpotsHtml', () => {
-  it('нет данных — подсказка', () => {
-    assert.match(weakSpotsHtml({}), /появятся темы/);
-  });
-  it('слабая тема: доля, число решений, кнопка только где есть режим', () => {
-    const h = weakSpotsHtml({ endgame: { n: 10, good: 4 }, dudo: { n: 10, good: 3 } });
-    assert.match(h, /Эндшпиль/);
-    assert.match(h, /40% · 10 реш\./);
-    assert.equal((h.match(/data-train="/g) || []).length, 1);
-    assert.match(h, /data-train="endgame"/);
-  });
-  it('мало данных и нет слабых — явное сообщение и список тем', () => {
-    const h = weakSpotsHtml({ lastDie: { n: 3, good: 1 } });
-    assert.match(h, /Слабых мест пока не видно/);
-    assert.match(h, /Пока мало данных: игра на последнем кубике \(3\)/);
-  });
-  it('экранирует текст', () => {
-    assert.ok(!weakSpotsHtml({ endgame: { n: 10, good: 1 } }).includes('<script'));
   });
 });
 
@@ -116,12 +84,5 @@ describe('weakSpots: темы викторины «Читай стол»', () =>
     const r = weakSpots({ quizCount: { n: MIN_DECISIONS - 1, good: 0 } });
     assert.deepEqual(r.weak, []);
     assert.deepEqual(r.pending.map((p) => p.tag), ['quizCount']);
-  });
-  it('в блоке видно число ответов, догадку и кнопку «Тренировать»', () => {
-    const html = weakSpotsHtml({ quizWeak: { n: 10, good: 2 } });
-    assert.match(html, /20%/);
-    assert.match(html, /10 отв\./);
-    assert.match(html, /всегда один ответ 40%/);
-    assert.match(html, /data-train="quiz"/);
   });
 });

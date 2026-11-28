@@ -13,7 +13,7 @@
 // какую часть пути от догадки до идеала вы прошли.
 // Результат при 8–19 решениях помечается «предварительно».
 
-import { WEAK_TAGS, WEAK_LABELS, TRAIN_MODE, MIN_DECISIONS } from './weak_spots.js';
+import { WEAK_TAGS, WEAK_LABELS, TRAIN_MODE, MIN_DECISIONS, READ_TAG } from './weak_spots.js';
 import { QUIZ_BASELINE } from './quiz_stats.js';
 
 export { MIN_DECISIONS };
@@ -70,9 +70,9 @@ export function skillLevel(good, n, { baseline } = {}) {
 /** Короткий вывод по уровню (шаблон, без выдуманных подробностей). */
 export function skillVerdict({ level, n, prelim, quiz = false }) {
   const text = {
-    mastered: 'Освоено: тренировать эту тему больше не нужно.',
-    good: 'Получается: результат устойчивый.',
-    shaky: 'Результат нестабильный: есть над чем поработать.',
+    mastered: 'Тренировать эту тему больше не нужно.',
+    good: 'Результат устойчивый.',
+    shaky: 'Результат скачет: есть над чем поработать.',
     weak: quiz ? 'Ответы хуже, чем если всегда выбирать одно и то же.' : 'Больше половины решений не проходят порог шанса.',
     few: `Для вывода нужно хотя бы ${MIN_DECISIONS} решений, сейчас ${n}.`,
   }[level];
@@ -125,7 +125,8 @@ export function winTrend(games) {
  * «мало данных» — от самых изученных.
  * @param {object} stats профиль (perudo.userProfile)
  * @returns {{tag: string, label: string, n: number, good: number, share: number|null, level: string,
- *            prelim: boolean, verdict: string, mode: string|null, trend: string}[]}
+ *            prelim: boolean, verdict: string, mode: string|null, trend: string,
+ *            unit: 'decisions'|'answers', baseline: number|null}[]}
  */
 export function skillCards(stats) {
   const byTag = isObj(stats?.byTag) ? stats.byTag : {};
@@ -138,6 +139,7 @@ export function skillCards(stats) {
     cards.push({
       tag, label: cap(WEAK_LABELS[tag]), n: s.n, good: s.good, share: r.share, level: r.level, prelim: r.prelim,
       verdict: skillVerdict({ level: r.level, n: s.n, prelim: r.prelim, quiz }), mode: TRAIN_MODE[tag] || null, trend: '',
+      unit: quiz || tag === READ_TAG ? 'answers' : 'decisions', baseline: quiz ? QUIZ_BASELINE[tag] : null,
     });
   }
   const qt = quizTrend(stats);
@@ -147,6 +149,7 @@ export function skillCards(stats) {
     cards.push({
       tag: SERIES_TAG, label: 'Читай стол (последняя серия)', n: total, good: correct, share: r.share, level: r.level, prelim: r.prelim,
       verdict: `Последняя серия: ${correct} верных из ${total}.`, mode: 'quiz', trend: quizTrendText(qt),
+      unit: 'answers', baseline: QUIZ_BASELINE.quizLast,
     });
   }
   const rank = (c) => LEVELS.indexOf(c.level);

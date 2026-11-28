@@ -23,7 +23,7 @@ export function renderCoach(src) {
   if (el) el.innerHTML = coachHtml(src);
 }
 
-/** onTrain(mode) — как у «Над чем поработать»; вкладку открывает по data-coach-tab. */
+/** onTrain(mode) — как у «Навыки»; вкладку открывает по data-coach-tab. */
 export function setupCoach(onTrain) {
   $('#stCoach')?.addEventListener('click', (e) => {
     const train = e.target.closest('[data-coach-train]')?.dataset.coachTrain;

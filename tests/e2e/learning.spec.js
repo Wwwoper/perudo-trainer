@@ -949,17 +949,17 @@ test.describe('Учебные вкладки', () => {
         expect(await readTag(page)).toEqual({ n: 4, good: 3 });
       });
 
-      test('«Над чем поработать»: слабое чтение ставок ведёт кнопкой в упражнение', async ({ page }) => {
+      test('«Навыки»: слабое чтение ставок ведёт кнопкой в упражнение', async ({ page }) => {
         await page.evaluate((r) => {
           localStorage.setItem('perudo.rounds', JSON.stringify([r]));
           localStorage.setItem('perudo.userProfile', JSON.stringify({ byTag: { read: { n: 10, good: 3 } } }));
         }, ROUND);
         await page.reload();
         await open(page, 'stats');
-        const item = page.locator('#stWeak .weak-item', { hasText: 'Чтение ставок' });
-        await expect(item).toContainText('30.0%');
-        await expect(item).toContainText('отв.');
-        await item.locator('.weak-train').click();
+        const item = page.locator('#stSkills .skill-card', { hasText: 'Чтение ставок' });
+        await expect(item).toContainText('30\u00a0%');
+        await expect(item).toContainText('10 ответов');
+        await item.locator('.skill-train').click();
         await expect(page.locator('#dPanelC')).toBeVisible();
         await expect(page.locator('#dCBody')).toBeVisible();
       });
@@ -1376,32 +1376,36 @@ test.describe('Учебные вкладки', () => {
 
     test('пустой профиль: подсказка, кнопок нет', async ({ page }) => {
       await open(page, 'stats');
-      await expect(page.locator('#stWeak')).toContainText('Над чем поработать');
-      await expect(page.locator('#stWeak')).toContainText('после нескольких партий');
-      await expect(page.locator('#stWeak .weak-train')).toHaveCount(0);
+      await expect(page.locator('#stSkills')).toContainText('Навыки');
+      await expect(page.locator('#stSkills')).toContainText('после нескольких партий');
+      await expect(page.locator('#stSkills .skill-train')).toHaveCount(0);
     });
 
-    test('слабые темы с числом решений; кнопка только у тем с режимом; мало данных помечено', async ({ page }) => {
+    test('навыки по группам с числом решений; кнопка только у тем с режимом; мало данных — отдельной группой', async ({ page }) => {
       await seedTags(page, {
         endgame: { n: 10, good: 3 }, dudo: { n: 12, good: 6 }, lastDie: { n: 4, good: 0 },
       });
       await page.reload();
       await open(page, 'stats');
-      const items = page.locator('#stWeak .weak-item');
-      await expect(items).toHaveCount(2);
-      await expect(items.nth(0)).toContainText('Эндшпиль');
-      await expect(items.nth(0)).toContainText('10 реш.');
-      await expect(items.nth(0).locator('.weak-train')).toBeVisible();
-      await expect(items.nth(1)).toContainText('Проверки ставок');
-      await expect(items.nth(1).locator('.weak-train')).toHaveCount(0);
-      await expect(page.locator('#stWeak .weak-pending')).toContainText('игра на последнем кубике (4)');
+      const groups = page.locator('#stSkills .skill-group');
+      await expect(groups).toHaveCount(2 + 1);                       // нестабильно, нужно поработать, мало данных
+      await expect(groups.nth(0)).toContainText('Нестабильно');
+      await expect(groups.nth(0)).toContainText('Проверки ставок');
+      await expect(groups.nth(0).locator('.skill-train')).toHaveCount(0);   // у проверок ставок нет режима
+      await expect(groups.nth(1)).toContainText('Нужно поработать');
+      await expect(groups.nth(1)).toContainText('Эндшпиль');
+      await expect(groups.nth(1)).toContainText('10 решений');
+      await expect(groups.nth(1).locator('.skill-train')).toBeVisible();
+      await expect(groups.nth(2)).toContainText('Мало данных');
+      await expect(groups.nth(2)).toContainText('Игра на последнем кубике');
+      await expect(groups.nth(2)).toContainText('4 решения');
     });
 
     test('«Тренировать» открывает тренажёр в нужном режиме', async ({ page }) => {
       await seedTags(page, { palifico: { n: 9, good: 2 } });
       await page.reload();
       await open(page, 'stats');
-      await page.locator('#stWeak .weak-train').click();
+      await page.locator('#stSkills .skill-train').click();
       await expect(page.locator('#tMode')).toHaveValue('nowild');
       await expect(page.locator('#tDudo')).toBeVisible();
     });
@@ -1410,12 +1414,12 @@ test.describe('Учебные вкладки', () => {
       await seedTags(page, { endgame: { n: 10, good: 3 } });
       await page.reload();
       await open(page, 'stats');
-      await expect(page.locator('#stWeak .weak-item')).toHaveCount(1);
+      await expect(page.locator('#stSkills .skill-card')).toHaveCount(1);
       await openStatsTab(page, 'data');
       page.once('dialog', (d) => d.accept());
       await page.locator('#stClear').click();
       await openStatsTab(page, 'results');
-      await expect(page.locator('#stWeak .weak-item')).toHaveCount(0);
+      await expect(page.locator('#stSkills .skill-card')).toHaveCount(0);
     });
   });
 
@@ -1502,13 +1506,13 @@ test.describe('Учебные вкладки', () => {
       expect((await tag()).n).toBe(2);
     });
 
-    test('«Над чем поработать»: слабая тема торгов ведёт кнопкой в режим «Лестница»', async ({ page }) => {
+    test('«Навыки»: слабая тема торгов ведёт кнопкой в режим «Лестница»', async ({ page }) => {
       await page.evaluate(() => localStorage.setItem('perudo.userProfile', JSON.stringify({ byTag: { ladder: { n: 10, good: 4 } } })));
       await page.reload();
       await open(page, 'stats');
-      const item = page.locator('#stWeak .weak-item', { hasText: 'Торги с несколькими соперниками' });
-      await expect(item).toContainText('40.0%');
-      await item.locator('.weak-train').click();
+      const item = page.locator('#stSkills .skill-card', { hasText: 'Торги с несколькими соперниками' });
+      await expect(item).toContainText('40\u00a0%');
+      await item.locator('.skill-train').click();
       await expect(page.locator('#tMode')).toHaveValue('ladder');
       await expect(page.locator('#tBidLabel')).toHaveText('История ставок');
     });

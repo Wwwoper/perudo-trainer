@@ -17,7 +17,7 @@ describe('resetTrainerStats', () => {
     assert.deepStrictEqual([S.n, S.good, S.byMode], [0, 0, {}]);
     assert.ok(!(LADDER_TAG in S.byTag));
   });
-  it('не трогает упражнения и чужие темы «Над чем поработать»', () => {
+  it('не трогает упражнения и чужие темы «Навыки»', () => {
     const S = resetTrainerStats(profile());
     assert.deepStrictEqual(S.drill, { A: { n: 6, good: 4 }, B: { n: 3, good: 1 } });
     assert.deepStrictEqual(S.byTag, { endgame: { n: 8, good: 3 }, quiz: { n: 4, good: 2 } });

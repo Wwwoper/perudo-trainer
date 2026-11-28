@@ -48,8 +48,9 @@ describe('skillLevel', () => {
 });
 
 describe('skillVerdict', () => {
-  it('у каждого уровня есть текст; «мало данных» называет число; предварительный результат помечен', () => {
+  it('вывод не повторяет название уровня, которое карточка уже показывает; у каждого уровня есть текст; «мало данных» называет число; предварительный результат помечен', () => {
     for (const level of LEVELS) assert.ok(skillVerdict({ level, n: 3, prelim: false }).length > 10, level);
+    for (const level of ['mastered', 'good', 'shaky', 'weak']) assert.doesNotMatch(skillVerdict({ level, n: 60 }), /^(Освоено|Получается|Нестабильно|Нужно поработать)/);
     assert.match(skillVerdict({ level: 'few', n: 5 }), /хотя бы 8 решений, сейчас 5/);
     assert.match(skillVerdict({ level: 'good', n: 10, prelim: true }), /предварительный/);
     assert.doesNotMatch(skillVerdict({ level: 'good', n: 100, prelim: false }), /предварительный/);
@@ -144,6 +145,16 @@ describe('skillCards', () => {
     assert.equal(by('calza').level, 'few');
     assert.equal(by('dudo').label, 'Проверки ставок');
     assert.equal(by('lastDie').label, 'Игра на последнем кубике');
+  });
+  it('единица счёта: ответы у чтения и викторины, решения у остальных; догадка — только у викторины', () => {
+    const q = skillCards({ byTag: { read: { n: 10, good: 5 }, quizHold: { n: 10, good: 5 }, endgame: { n: 10, good: 5 } } });
+    const u = (t) => q.find((c) => c.tag === t);
+    assert.equal(u('read').unit, 'answers');
+    assert.equal(u('quizHold').unit, 'answers');
+    assert.equal(u('endgame').unit, 'decisions');
+    assert.equal(u('endgame').baseline, null);
+    assert.equal(u('quizHold').baseline, QUIZ_BASELINE.quizHold);
+    assert.equal(by('quizSeries').unit, 'answers');
   });
   it('режим тренировки есть у тем, где он определён', () => {
     assert.equal(by('lastDie').mode, 'solo');

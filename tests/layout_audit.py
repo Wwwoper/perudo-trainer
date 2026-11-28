@@ -248,12 +248,12 @@ def measure_all(base_url, browser):
         page.click("#stTabData")
         snap("stats: data", "#stTabs")
         page.click("#stTabResults")
-        # «Над чем поработать» с данными и заполненный блок «Игрок»: три слабые темы (две с кнопкой) и тема с малой выборкой
+        # «Навыки» с данными и заполненный блок «Игрок»: три слабые темы (две с кнопкой) и тема с малой выборкой
         page.evaluate(WEAK_SEED)
         _tab(page, "sim")
         _tab(page, "stats")
         page.click("#stTabResults")
-        page.wait_for_selector("#stWeak .weak-item")
+        page.wait_for_selector("#stSkills .skill-card")
         snap("stats: weak spots", "#stTabs")
 
         # Облако: окно выбора версии поверх «Статистики», затем тот же выбор в блоке «Игрок»

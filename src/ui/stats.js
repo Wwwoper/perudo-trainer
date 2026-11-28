@@ -6,7 +6,7 @@ import { escapeHtml } from '../table.js';
 import { P, $, pct } from './common.js';
 import { modeLabel } from './modes.js';
 import { resetDuelStats } from './duel.js';
-import { renderWeakSpots, setupWeakSpots } from './weak_spots.js';
+import { renderSkills, setupSkills } from './skills_view.js';
 import { renderPlayerCard, setupPlayerCard } from './player_card.js';
 import { renderCloudCard, cloudConnected } from './cloud_card.js';
 import { setupStatsTabs, showStatsTab } from './stats_tabs.js';
@@ -68,7 +68,7 @@ export function renderStats() {
   if ($('#stEmpty')) $('#stEmpty').hidden = !empty;
   if ($('#stFilled')) $('#stFilled').hidden = empty;
   renderCoach({ stats, games: history, queue });
-  renderWeakSpots(stats.byTag);
+  renderSkills(stats);
   renderPlayerCard();
   renderCloudCard();
   renderPersistence();
@@ -110,7 +110,7 @@ export function setupStats({ onReset, onTrain, onPlayerChange } = {}) {
     if (go) $(`.tab-btn[data-t="${go}"]`)?.click();
   });
   document.addEventListener('perudo:cloud-render', renderPersistence);   // вход и выход меняют совет про сохранность
-  setupWeakSpots(onTrain);
+  setupSkills(onTrain);
   setupCoach(onTrain);
   setupPlayerCard({ onChange: onPlayerChange });
   const msg = (text, cls = 'muted') => {

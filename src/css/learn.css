@@ -636,43 +636,128 @@
   padding: var(--space-2) var(--space-1);
 }
 
-/* Статистика: «Над чем поработать» */
-.weak-card {
+/* Статистика: «Навыки» */
+.skills-title {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--fs-title);
+}
+
+.skills-note,
+.skills-empty {
+  margin: 0 0 var(--space-3);
+}
+
+.skill-group {
   margin-bottom: var(--space-3);
 }
 
-.weak-list {
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.weak-item {
+.skill-group-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-2) 0;
-  border-top: 1px solid var(--line-soft);
+  margin-bottom: var(--space-3);
 }
 
-.weak-name {
-  flex: 1 1 140px;
-  font-weight: 700;
+.skill-group-title {
+  margin: 0;
+  font-size: var(--fs-title);
 }
 
-.weak-share {
-  color: var(--warn);
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-2);
 }
 
-.weak-train {
-  min-height: var(--tap);
+.skill-card {
+  --tone: var(--mut);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-s);
+  background: var(--surface-1);
+}
+
+.skill-card.is-mastered,
+.skill-card.is-good {
+  --tone: var(--ok);
+}
+
+.skill-card.is-shaky {
+  --tone: var(--warn);
+}
+
+.skill-card.is-weak {
+  --tone: var(--bad-text);
+}
+
+.skill-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.skill-name {
+  margin: 0;
   font-size: var(--fs-body);
+  line-height: 1.3;
 }
 
-.weak-empty,
-.weak-pending {
-  margin: var(--space-2) 0 0;
+.skill-pct,
+.skill-level {
+  color: var(--tone);
+}
+
+.skill-pct {
+  font-size: var(--fs-body);
+  white-space: nowrap;
+}
+
+.skill-meter {
+  height: 6px;
+  border-radius: var(--radius-s);
+  background: var(--line);
+}
+
+.skill-meter > i {
+  display: block;
+  width: var(--share);
+  height: 100%;
+  border-radius: var(--radius-s);
+  background: var(--tone);
+}
+
+.skill-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  color: var(--mut);
+  font-size: var(--fs-caption);
+}
+
+.skill-verdict,
+.skill-trend {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+
+.skill-trend {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.skill-train {
+  align-self: flex-start;
+  min-height: var(--tap);
+  font-size: var(--fs-small);
 }
 
 /* Статистика: «Игрок» */
