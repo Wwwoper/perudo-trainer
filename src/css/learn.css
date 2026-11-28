@@ -420,15 +420,36 @@
   display: none;
 }
 
-/* Крупные итоги наверху «Результатов» */
-.stat-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
+/* «Результаты»: вывод тренера */
+.coach-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
 
-.stat-tile {
+.coach-title {
+  margin: 0;
+  color: var(--mut);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.coach-lead {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.coach-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-2);
+}
+
+.coach-fact {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -438,21 +459,26 @@
   background: var(--surface-1);
 }
 
-.stat-value {
-  font-size: var(--fs-number);
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.stat-label {
-  font-size: var(--fs-small);
-  font-weight: 600;
-}
-
-.stat-note {
+.coach-fact-label,
+.coach-fact-note {
   color: var(--mut);
   font-size: var(--fs-caption);
-  overflow-wrap: anywhere;
+}
+
+.coach-fact-value {
+  font-size: var(--fs-small);
+  line-height: 1.3;
+}
+
+.coach-act {
+  align-self: flex-start;
+  min-height: var(--tap);
+  font-size: var(--fs-body);
+}
+
+.coach-totals {
+  margin: 0;
+  font-size: var(--fs-caption);
 }
 
 .stats-main .card > b + .stats-table {
@@ -608,20 +634,6 @@
 .sim-out th,
 .sim-out td {
   padding: var(--space-2) var(--space-1);
-}
-
-/* Статистика: «Что дальше» */
-.next-card {
-  margin-bottom: var(--space-3);
-}
-
-.next-text {
-  margin: var(--space-1) 0 var(--space-2);
-}
-
-.next-act {
-  min-height: var(--tap);
-  font-size: var(--fs-body);
 }
 
 /* Статистика: «Над чем поработать» */

@@ -14,9 +14,10 @@ export const NEXT_TITLE = 'Что дальше';
  *  4. «Читай вскрытие» ещё не пробовали — открыть упражнения;
  *  5. иначе — сыграть партию.
  * @param {{stats?: object, games?: any[], queue?: any[]}} src
+ * @param {{weak?: boolean}} [opt] weak: false — пропустить пункт про слабую тему
  * @returns {{id: string, text: string, action: {label: string, tab?: string, train?: string}}}
  */
-export function nextStep({ stats, games, queue } = {}) {
+export function nextStep({ stats, games, queue } = {}, { weak: useWeak = true } = {}) {
   const sum = summarize({ stats, games, queue });
   if (sum.queue > 0) {
     return {
@@ -25,7 +26,7 @@ export function nextStep({ stats, games, queue } = {}) {
       action: { label: 'Открыть Тренажёр', tab: 'train' },
     };
   }
-  const { weak } = weakSpots(stats?.byTag);
+  const { weak } = useWeak ? weakSpots(stats?.byTag) : { weak: [] };   // {weak: false}: слабые темы решает вызывающий («Вывод тренера»)
   if (weak.length) {
     const w = weak[0];
     return {

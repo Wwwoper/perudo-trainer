@@ -103,6 +103,12 @@ describe('winTrend', () => {
     const down = winTrend(games([...rep(true, 10), ...rep(false, 10)]));
     assert.equal(down.trend, 'down');
   });
+  it('ровно 5 пунктов — уже изменение (без ошибки дробей: 7 побед из 20 против 6 из 20)', () => {
+    const up = winTrend(games([...rep(true, 6), ...rep(false, 14), ...rep(true, 7), ...rep(false, 13)]));
+    assert.equal(up.trend, 'up');
+    const down = winTrend(games([...rep(true, 7), ...rep(false, 13), ...rep(true, 6), ...rep(false, 14)]));
+    assert.equal(down.trend, 'down');
+  });
   it('записи без поля won пропускаются', () => {
     assert.equal(winTrend([...games(rep(true, 10)), { ts: 1 }, null, 5]), null);
   });

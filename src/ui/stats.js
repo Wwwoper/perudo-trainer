@@ -11,9 +11,9 @@ import { renderPlayerCard, setupPlayerCard } from './player_card.js';
 import { renderCloudCard, cloudConnected } from './cloud_card.js';
 import { setupStatsTabs, showStatsTab } from './stats_tabs.js';
 import { visibleGames, formatGameWhen, formatGameMeta, GAMES_SHOWN } from '../games_list.js';
-import { summarize, rateOf, isEmptyStats, MIN_DECISIONS_FOR_RATE, MIN_GAMES_FOR_RATE } from '../stats_summary.js';
+import { rateOf, isEmptyStats, MIN_DECISIONS_FOR_RATE } from '../stats_summary.js';
 import { markBackupExported } from './backup_reminder.js';
-import { renderNextStep, setupNextStep } from './next_step.js';
+import { renderCoach, setupCoach } from './coach_view.js';
 import { readPersisted, describePersistence } from '../persistence.js';
 import { REMIND_FIRST } from '../backup_reminder.js';
 
@@ -35,23 +35,6 @@ export function downloadBackup() {
   URL.revokeObjectURL(a.href);
   markBackupExported();
   return a.download;
-}
-
-/** Три крупных числа наверху «Результатов»; процент показывается только когда данных достаточно. */
-function renderTiles(s) {
-  const el = $('#stTiles');
-  if (!el) return;
-  const tile = (label, value, note) =>
-    `<div class="stat-tile"><span class="stat-value">${escapeHtml(String(value))}</span>` +
-    `<span class="stat-label">${escapeHtml(label)}</span><span class="stat-note">${escapeHtml(note)}</span></div>`;
-  const g = s.games;
-  const gameNote = g.total === 0 ? 'пока нет' : `побед: ${g.wins}${g.enough ? ` · ${pct(g.rate)}` : ` · мало (от ${MIN_GAMES_FOR_RATE})`}`;
-  const t = s.trainer;
-  const trainerNote = t.n === 0 ? 'решений нет'
-    : t.enough ? `${t.good} из ${t.n}` : `мало: ${t.n} из ${MIN_DECISIONS_FOR_RATE}`;
-  el.innerHTML = tile('Партий', g.total, gameNote) +
-    tile('Верно в тренажёре', t.enough ? pct(t.rate) : '—', trainerNote) +
-    tile('Повторов в очереди', s.queue, s.queue ? 'ждут в тренажёре' : 'очередь пуста');
 }
 
 let gamesExpanded = false;          // «Показать все» — до закрытия страницы
@@ -84,9 +67,7 @@ export function renderStats() {
   const empty = isEmptyStats({ stats, games: history, queue });
   if ($('#stEmpty')) $('#stEmpty').hidden = !empty;
   if ($('#stFilled')) $('#stFilled').hidden = empty;
-  renderTiles(summarize({ stats, games: history, queue }));
-
-  renderNextStep({ stats, games: history, queue });
+  renderCoach({ stats, games: history, queue });
   renderWeakSpots(stats.byTag);
   renderPlayerCard();
   renderCloudCard();
@@ -130,7 +111,7 @@ export function setupStats({ onReset, onTrain, onPlayerChange } = {}) {
   });
   document.addEventListener('perudo:cloud-render', renderPersistence);   // вход и выход меняют совет про сохранность
   setupWeakSpots(onTrain);
-  setupNextStep(onTrain);
+  setupCoach(onTrain);
   setupPlayerCard({ onChange: onPlayerChange });
   const msg = (text, cls = 'muted') => {
     const el = $('#stBackupMsg');

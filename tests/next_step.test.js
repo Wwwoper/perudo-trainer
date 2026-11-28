@@ -63,10 +63,22 @@ describe('«Что дальше»: одна рекомендация', () => {
     }
     assert.equal(NEXT_TITLE, 'Что дальше');
   });
-  it('в index.html есть карточка перед «Над чем поработать», руководство описывает блок', () => {
+  it('в index.html «Вывод тренера» стоит перед «Над чем поработать», руководство описывает блок', () => {
     const html = readFileSync(new URL('index.html', root), 'utf8');
-    assert.ok(html.indexOf('id="stNext"') > 0 && html.indexOf('id="stNext"') < html.indexOf('id="stWeak"'));
+    assert.ok(html.indexOf('id="stCoach"') > 0 && html.indexOf('id="stCoach"') < html.indexOf('id="stWeak"'));
+    assert.equal(html.includes('id="stNext"'), false);
     const g = readFileSync(new URL('docs/guide/stats.html', root), 'utf8').replace(/<[^>]+>/g, ' ');
-    assert.ok(g.includes('«Что дальше»'));
+    assert.ok(g.includes('«Вывод тренера»'));
+  });
+});
+
+describe('nextStep: без пункта про слабую тему', () => {
+  it('{weak: false} пропускает слабую тему и идёт дальше по списку', () => {
+    const stats = { totalGames: 1, byTag: { endgame: { n: 10, good: 2 } } };
+    assert.equal(nextStep({ stats, games: [], queue: [] }).id, 'weak');
+    assert.equal(nextStep({ stats, games: [], queue: [] }, { weak: false }).id, 'games');
+  });
+  it('очередь повторов по-прежнему важнее', () => {
+    assert.equal(nextStep({ stats: {}, games: [], queue: [{}] }, { weak: false }).id, 'queue');
   });
 });

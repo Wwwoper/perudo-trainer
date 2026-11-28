@@ -116,7 +116,7 @@ export function winTrend(games) {
   const rate = (part) => part.filter((g) => g.won).length / part.length;
   const last = rate(list.slice(-window));
   const prev = rate(list.slice(-2 * window, -window));
-  const d = last - prev;
+  const d = Math.round((last - prev) * 1e6) / 1e6;   // 0,35 − 0,30 в дробях даёт 0,0499…, а это ровно 5 пунктов
   return { last, prev, window, trend: d >= TREND_DELTA ? 'up' : d <= -TREND_DELTA ? 'down' : 'same' };
 }
 

@@ -206,14 +206,14 @@ test.describe('«Результаты»: итоги и малая выборка
     await page.reload();
     await goTab(page, 'stats');
   };
-  const tile = (page, i) => page.locator('#stTiles .stat-tile').nth(i);
+  const coach = (page) => page.locator('#stCoach');
 
   test('новичок: вместо таблиц с нулями — приглашение, итоги и сводка скрыты', async ({ page }) => {
     await seedProfile(page, {});
     await expect(page.locator('#stEmpty')).toBeVisible();
     await expect(page.locator('#stEmpty')).toContainText('Пока здесь пусто');
     await expect(page.locator('#stFilled')).toBeHidden();
-    await expect(page.locator('#stTiles')).toBeHidden();
+    await expect(coach(page)).toBeHidden();
   });
 
   test('приглашение ведёт в партию и в тренажёр', async ({ page }) => {
@@ -232,30 +232,25 @@ test.describe('«Результаты»: итоги и малая выборка
     await goTab(page, 'stats');
     await expect(page.locator('#stEmpty')).toBeHidden();
     await expect(page.locator('#stFilled')).toBeVisible();
-    await expect(tile(page, 0).locator('.stat-value')).toHaveText('0');
-    await expect(tile(page, 0).locator('.stat-note')).toHaveText('пока нет');
-    await expect(tile(page, 1).locator('.stat-value')).toHaveText('—');
-    await expect(tile(page, 1).locator('.stat-note')).toHaveText('мало: 1 из 8');   // очередь повторов зависит от случайной ситуации — не проверяем
+    await expect(coach(page)).toContainText('Вывод тренера');
+    await expect(coach(page).locator('.coach-lead')).toContainText('Пока рано делать выводы: в Тренажёре 1 решение');
+    await expect(coach(page).locator('.coach-totals')).toContainText('1 решение в Тренажёре · партий нет');   // очередь повторов зависит от случайной ситуации — не проверяем
   });
 
   test('малая выборка: вместо «0.0%» и «50.0%» написано, что данных мало', async ({ page }) => {
     await seedProfile(page, { n: 4, good: 2, totalGames: 1, totalWins: 0, byMode: { classic: { n: 4, good: 2 } } });
-    await expect(tile(page, 0).locator('.stat-value')).toHaveText('1');
-    await expect(tile(page, 0).locator('.stat-note')).toContainText('побед: 0');
-    await expect(tile(page, 0).locator('.stat-note')).toContainText('мало');
-    await expect(tile(page, 1).locator('.stat-value')).toHaveText('—');
-    await expect(tile(page, 1).locator('.stat-note')).toHaveText('мало: 4 из 8');
-    await expect(page.locator('#stTiles')).not.toContainText('%');
+    await expect(coach(page).locator('.coach-lead')).toContainText('Пока рано делать выводы: в Тренажёре 4 решения');
+    await expect(coach(page).locator('.coach-totals')).toContainText('4 решения в Тренажёре · 1 партия · очередь повторов пуста');
+    await expect(coach(page).locator('.coach-fact').nth(2)).toContainText('нужно 20 партий');
+    await expect(coach(page)).not.toContainText('%');
     await expect(page.locator('#stByMode tr').nth(1).locator('td').nth(3)).toHaveText('—');
     await expect(page.locator('#stByMode .stat-foot')).toContainText('от 8 решений');
   });
 
   test('данных достаточно: проценты показаны, сноски про малую выборку нет', async ({ page }) => {
     await seedProfile(page, { n: 20, good: 15, totalGames: 10, totalWins: 4, byMode: { classic: { n: 20, good: 15 } } });
-    await expect(tile(page, 0).locator('.stat-value')).toHaveText('10');
-    await expect(tile(page, 0).locator('.stat-note')).toContainText('40.0%');
-    await expect(tile(page, 1).locator('.stat-value')).toHaveText('75.0%');
-    await expect(tile(page, 1).locator('.stat-note')).toHaveText('15 из 20');
+    await expect(coach(page).locator('.coach-lead')).toContainText('В Тренажёре вы решаете уверенно: 75 % верных из 20'.replace(' %', '\u00a0%'));
+    await expect(coach(page).locator('.coach-totals')).toContainText('20 решений в Тренажёре, 75\u00a0% верных · 10 партий, побед 40\u00a0%');
     await expect(page.locator('#stByMode tr').nth(1).locator('td').nth(3)).toHaveText('75.0%');
     await expect(page.locator('#stByMode .stat-foot')).toHaveCount(0);
   });
@@ -264,8 +259,9 @@ test.describe('«Результаты»: итоги и малая выборка
     await seedProfile(page, { n: 20, good: 15, totalGames: 10, totalWins: 4 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     for (let i = 0; i < 3; i++) {
-      expect(await tile(page, i).evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+      expect(await coach(page).locator('.coach-fact').nth(i).evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
     }
+    expect(await coach(page).evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
     await openStatsTab(page, 'data');
     page.once('dialog', (d) => d.accept());
     await page.locator('#stClear').click();
@@ -325,7 +321,8 @@ test.describe('«Результаты»: список партий', () => {
   });
 });
 
-test.describe('Статистика: «Что дальше»', () => {
+test.describe('Статистика: действие в «Выводе тренера»', () => {
+  const coach = (page) => page.locator('#stCoach');
   const setProfile = (page, p, queue) => page.evaluate(([prof, q]) => {
     localStorage.setItem('perudo.userProfile', JSON.stringify(prof));
     if (q) localStorage.setItem('perudo.trainingQueue', JSON.stringify(q));
@@ -341,10 +338,10 @@ test.describe('Статистика: «Что дальше»', () => {
     await setProfile(page, base);
     await page.reload();
     await goTab(page, 'stats');
-    const card = page.locator('#stNext');
-    await expect(card).toContainText('Что дальше');
-    await expect(card).toContainText('Сыграйте ещё партий: 3');
+    const card = coach(page);
+    await expect(card).toContainText('Вывод тренера');
     await expect(card.locator('button')).toHaveCount(1);
+    await expect(card.locator('button')).toHaveText('Играть');
     await card.locator('button').click();
     await expect(page.locator('#game')).toBeVisible();
   });
@@ -353,8 +350,9 @@ test.describe('Статистика: «Что дальше»', () => {
     await setProfile(page, base, [{ mode: 'classic', n: 12, h: [1, 3], f: 3, q: 5, streak: 0 }]);
     await page.reload();
     await goTab(page, 'stats');
-    await expect(page.locator('#stNext')).toContainText('В очереди повторов ситуаций: 1');
-    await page.locator('#stNext button').click();
+    await expect(coach(page).locator('.coach-totals')).toContainText('в очереди повторов 1 ситуация');
+    await expect(coach(page).locator('button')).toHaveText('Открыть Тренажёр');
+    await coach(page).locator('button').click();
     await expect(page.locator('#train')).toBeVisible();
   });
 
@@ -362,8 +360,9 @@ test.describe('Статистика: «Что дальше»', () => {
     await setProfile(page, { ...base, totalGames: 9, byTag: { endgame: { n: 10, good: 2 } } });
     await page.reload();
     await goTab(page, 'stats');
-    await expect(page.locator('#stNext')).toContainText('Больше всего ошибок в теме');
-    await page.locator('#stNext button').click();
+    await expect(coach(page).locator('.coach-lead')).toContainText('Больше всего внимания требует «Эндшпиль»');
+    await expect(coach(page).locator('button')).toHaveText('Тренировать: Эндшпиль');
+    await coach(page).locator('button').click();
     await expect(page.locator('#train')).toBeVisible();
     await expect(page.locator('#tMode')).toHaveValue('endgame');
   });
