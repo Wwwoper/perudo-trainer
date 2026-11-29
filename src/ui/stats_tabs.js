@@ -1,4 +1,4 @@
-// src/ui/stats_tabs.js — переключатель «Результаты / Игрок / Данные» внутри «Профиля».
+// src/ui/stats_tabs.js — переключатель «Игрок / Результаты / Данные» внутри «Профиля».
 
 import { $, $$ } from './common.js';
 import { STATS_TABS, normalizeStatsTab, moveStatsTab } from '../stats_tabs.js';

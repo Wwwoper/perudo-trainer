@@ -110,17 +110,19 @@ test.describe('«Профиль»: подвкладки', () => {
     await page.goto('/');
     await goTab(page, 'stats');
     await page.locator('#stTabResults').focus();
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#stTabPlayer')).toBeFocused();
     expect(await visible(page, 'Player')).toBe(true);
     await page.keyboard.press('End');
     await expect(page.locator('#stTabData')).toBeFocused();
     await page.keyboard.press('ArrowRight');
-    await expect(page.locator('#stTabResults')).toBeFocused();
+    await expect(page.locator('#stTabPlayer')).toBeFocused();
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#stTabData')).toBeFocused();
-    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#stTabResults')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(page.locator('#stTabPlayer')).toBeFocused();
     // в порядке обхода Tab активна только выбранная вкладка
     await expect(page.locator('#stTabs [tabindex="-1"]')).toHaveCount(2);
   });

@@ -1,6 +1,6 @@
 // src/stats_tabs.js — подвкладки «Профиля»: какие бывают и как двигаться по ним с клавиатуры (без DOM).
 
-export const STATS_TABS = ['results', 'player', 'data'];
+export const STATS_TABS = ['player', 'results', 'data'];
 export const DEFAULT_STATS_TAB = 'results';
 
 /** Любое неизвестное значение (в том числе из хранилища) превращается в вкладку по умолчанию. */
