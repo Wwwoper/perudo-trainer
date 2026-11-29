@@ -1,4 +1,4 @@
-// src/ui/stats.js — вкладка «Статистика»: результаты, профиль игрока, данные (облако, экспорт/импорт JSON, сброс).
+// src/ui/stats.js — вкладка «Профиль»: результаты, профиль игрока, данные (облако, экспорт/импорт JSON, сброс).
 
 import { getStats, setStats, getTrainingQueue, setTrainingQueue, getGames, setDuelStats, get, set, getDeviceState, setDeviceState } from '../storage.js';
 import { buildBackup, serializeBackup, parseBackup, applyBackup } from '../backup.js';

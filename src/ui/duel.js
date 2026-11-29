@@ -183,7 +183,7 @@ export function moveDuel(i) {
 export const getDuelTree = () => duelTree;
 export const getDuelState = () => duelState;
 
-/** «Сбросить всё» на вкладке «Статистика»: обнуляет счётчики дуэли в памяти (в localStorage их пишет вызывающий). */
+/** «Сбросить всё» на вкладке «Профиль»: обнуляет счётчики дуэли в памяти (в localStorage их пишет вызывающий). */
 export function resetDuelStats() {
   duelStats = { games: 0, wins: 0, moves: 0, dev: 0 };
 }

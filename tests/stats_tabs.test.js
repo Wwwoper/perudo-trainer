@@ -1,4 +1,4 @@
-// tests/stats_tabs.test.js — подвкладки «Статистики»: нормализация значения и клавиатурное движение.
+// tests/stats_tabs.test.js — подвкладки «Профиля»: нормализация значения и клавиатурное движение.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { STATS_TABS, DEFAULT_STATS_TAB, normalizeStatsTab, moveStatsTab } from '../src/stats_tabs.js';

@@ -53,7 +53,7 @@ class ScreenshotsTest(unittest.TestCase):
                 self.assertEqual(h[0], h[1], f"{name}: два запуска дали разные картинки")
 
     def test_new_scenes_are_reproducible(self):
-        """Сцены с игрой, Дуэлью и данными Статистики: два запуска дают одинаковые картинки."""
+        """Сцены с игрой, Дуэлью и данными Профиля: два запуска дают одинаковые картинки."""
         names = "stats-desktop,duel-phone,key-moments-desktop,reveal-phone,trainer-feedback,table-tab-desktop,game-picture-desktop"
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
             for out in (a, b):

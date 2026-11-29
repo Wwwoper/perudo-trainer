@@ -1,4 +1,4 @@
-// Ссылки «О приложении» на вкладке «Статистика» → «Игрок»: руководство и проект на GitHub.
+// Ссылки «О приложении» на вкладке «Профиль» → «Игрок»: руководство и проект на GitHub.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';

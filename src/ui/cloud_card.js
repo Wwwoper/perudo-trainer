@@ -334,7 +334,7 @@ async function copyDiag() {
 async function onAction(act) {
   if (act === 'later') {
     closeDialog();
-    say('Выбор можно сделать позже: «Статистика» → «Данные».');
+    say('Выбор можно сделать позже: «Профиль» → «Данные».');
     renderCloudCard();
     return;
   }

@@ -21,7 +21,7 @@ function apply() {
   return theme;
 }
 
-/** Выбор темы на вкладке «Статистика»: отмечает текущий режим и пишет пояснение. */
+/** Выбор темы на вкладке «Профиль»: отмечает текущий режим и пишет пояснение. */
 function refreshThemeControls() {
   for (const r of document.querySelectorAll('input[name="stTheme"]')) r.checked = r.value === mode;
   const help = $('#stThemeHelp');

@@ -1,4 +1,4 @@
-// src/stats_tabs.js — подвкладки «Статистики»: какие бывают и как двигаться по ним с клавиатуры (без DOM).
+// src/stats_tabs.js — подвкладки «Профиля»: какие бывают и как двигаться по ним с клавиатуры (без DOM).
 
 export const STATS_TABS = ['results', 'player', 'data'];
 export const DEFAULT_STATS_TAB = 'results';

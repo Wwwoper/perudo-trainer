@@ -37,7 +37,7 @@ export function setupBotMind() {
   renderMemoryInfo();
 }
 
-/** «Сбросить всё» на вкладке «Статистика»: память уже стёрта из localStorage, обнуляем её в приложении. */
+/** «Сбросить всё» на вкладке «Профиль»: память уже стёрта из localStorage, обнуляем её в приложении. */
 export function clearBotMemoryState() {
   botMemory = createMemory();
   renderMemoryInfo();

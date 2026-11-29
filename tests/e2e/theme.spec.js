@@ -78,7 +78,7 @@ test.describe('Тема оформления', () => {
     expect(errors).toEqual([]);
   });
 
-  test('выбор на вкладке «Статистика» → «Игрок»: применяется сразу, запоминается, пояснение меняется', async ({ page }) => {
+  test('выбор на вкладке «Профиль» → «Игрок»: применяется сразу, запоминается, пояснение меняется', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     await ready(page);

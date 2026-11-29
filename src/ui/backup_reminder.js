@@ -18,7 +18,7 @@ export function backupReminderHtml(cloudConnected = false) {
     '</div></div>';
 }
 
-/** Копия сохранена (из итога партии или из «Статистики»): напоминать пока не нужно. */
+/** Копия сохранена (из итога партии или из «Профиля»): напоминать пока не нужно. */
 export function markBackupExported() {
   setDeviceState({ ...getDeviceState(), nextAt: afterExport(gamesPlayed()) });
 }

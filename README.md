@@ -24,7 +24,7 @@
 - **Тренажёр** и **Упражнения** учат принимать решения «верить или нет» и считать в уме; ошибки возвращаются, пока вы не исправите их.
 - **Партия** против 1–5 ботов с разными стилями и уровнями, с правилами Calza и Палифико, подсказками, разбором ходов и ключевыми моментами.
 - **Дуэль** один на один против бота со стратегией CFR+ и **Симуляция** для проверки формул.
-- **Статистика** показывает результаты и слабые темы; данные можно сохранить в файл или на Яндекс Диск.
+- **Профиль** показывает результаты и слабые темы; данные можно сохранить в файл или на Яндекс Диск.
 - Светлая и тёмная темы, звуки (по желанию), удобный вид на телефоне.
 
 ## С чего начать
@@ -33,7 +33,7 @@
 
 ## Руководство
 
-[Оглавление](https://wwwoper.github.io/perudo-trainer/docs/guide/) · [Быстрый старт](https://wwwoper.github.io/perudo-trainer/docs/guide/quick-start.html) · [Правила](https://wwwoper.github.io/perudo-trainer/docs/guide/rules.html) · [Калькулятор](https://wwwoper.github.io/perudo-trainer/docs/guide/calculator.html) · [Тренажёр](https://wwwoper.github.io/perudo-trainer/docs/guide/trainer.html) · [Упражнения](https://wwwoper.github.io/perudo-trainer/docs/guide/drill.html) · [Партия](https://wwwoper.github.io/perudo-trainer/docs/guide/game.html) · [Настройки и боты](https://wwwoper.github.io/perudo-trainer/docs/guide/game-settings.html) · [Разбор партии](https://wwwoper.github.io/perudo-trainer/docs/guide/game-review.html) · [Чтение стола](https://wwwoper.github.io/perudo-trainer/docs/guide/table-reading.html) · [Дуэль и Симуляция](https://wwwoper.github.io/perudo-trainer/docs/guide/duel-sim.html) · [Статистика](https://wwwoper.github.io/perudo-trainer/docs/guide/stats.html) · [Ваши данные](https://wwwoper.github.io/perudo-trainer/docs/guide/data.html) · [Частые вопросы](https://wwwoper.github.io/perudo-trainer/docs/guide/faq.html)
+[Оглавление](https://wwwoper.github.io/perudo-trainer/docs/guide/) · [Быстрый старт](https://wwwoper.github.io/perudo-trainer/docs/guide/quick-start.html) · [Правила](https://wwwoper.github.io/perudo-trainer/docs/guide/rules.html) · [Калькулятор](https://wwwoper.github.io/perudo-trainer/docs/guide/calculator.html) · [Тренажёр](https://wwwoper.github.io/perudo-trainer/docs/guide/trainer.html) · [Упражнения](https://wwwoper.github.io/perudo-trainer/docs/guide/drill.html) · [Партия](https://wwwoper.github.io/perudo-trainer/docs/guide/game.html) · [Настройки и боты](https://wwwoper.github.io/perudo-trainer/docs/guide/game-settings.html) · [Разбор партии](https://wwwoper.github.io/perudo-trainer/docs/guide/game-review.html) · [Чтение стола](https://wwwoper.github.io/perudo-trainer/docs/guide/table-reading.html) · [Дуэль и Симуляция](https://wwwoper.github.io/perudo-trainer/docs/guide/duel-sim.html) · [Профиль](https://wwwoper.github.io/perudo-trainer/docs/guide/stats.html) · [Ваши данные](https://wwwoper.github.io/perudo-trainer/docs/guide/data.html) · [Частые вопросы](https://wwwoper.github.io/perudo-trainer/docs/guide/faq.html)
 
 Что-то не работает или хочется улучшить? Напишите на странице проекта в разделе **Issues**.
 

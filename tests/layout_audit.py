@@ -94,7 +94,7 @@ GUEST_SEED = "if (!localStorage.getItem('perudo.device')) localStorage.setItem('
 # Вход в облако выполнен, на устройстве есть партии, а в облаке другая копия: окно выбора и блок «Игрок» с выбором.
 CLOUD_SEED = """() => {
   localStorage.setItem('perudo.cloud', JSON.stringify({ token: 'y0_layout_token_0123456789', expiresAt: Date.now() + 86400000, syncedExportedAt: 1 }));
-  sessionStorage.setItem('perudo.importNotice', 'Откройте «Статистику».');   // страница откроется на этой вкладке
+  sessionStorage.setItem('perudo.importNotice', 'Откройте «Профиль».');   // страница откроется на этой вкладке
 }"""
 CLOUD_FILE = json.dumps({"format": "perudo-backup", "version": 2, "exportedAt": 1700000000000,
                          "data": {"perudo.player": {"name": "Облако", "avatar": None}}})
@@ -238,7 +238,7 @@ def measure_all(base_url, browser):
 
         page.evaluate(GAMES_SEED)
         _tab(page, "stats")
-        # Страница «Статистики» длинная и прокручивается: на экране без прокрутки должны быть переключатель вкладок и начало содержимого
+        # Страница «Профиля» длинная и прокручивается: на экране без прокрутки должны быть переключатель вкладок и начало содержимого
         snap("stats: results", "#stTabs")
         page.click("#stTabPlayer")
         snap("stats: player", "#stTabs")
@@ -256,7 +256,7 @@ def measure_all(base_url, browser):
         page.wait_for_selector("#stSkills .skill-card")
         snap("stats: weak spots", "#stTabs")
 
-        # Облако: окно выбора версии поверх «Статистики», затем тот же выбор в блоке «Игрок»
+        # Облако: окно выбора версии поверх «Профиля», затем тот же выбор в блоке «Игрок»
         _stub_cloud(ctx)
         page.evaluate(CLOUD_SEED)
         page.reload()

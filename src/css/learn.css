@@ -364,7 +364,7 @@
   min-height: var(--tap);
 }
 
-/* ===== Статистика ===== */
+/* ===== Профиль ===== */
 .stats-main {
   min-width: 0;
 }
@@ -646,7 +646,7 @@
   padding: var(--space-2) var(--space-1);
 }
 
-/* Статистика: «Навыки» */
+/* Профиль: «Навыки» */
 .skills-title {
   margin: var(--space-3) 0 var(--space-1);
   font-size: var(--fs-title);
@@ -770,12 +770,12 @@
   font-size: var(--fs-small);
 }
 
-/* Статистика: «Игрок» */
+/* Профиль: «Игрок» */
 .player-card {
   margin-bottom: var(--space-3);
 }
 
-/* Статистика: «Оформление» (варианты оформлены карточками .rule-card) */
+/* Профиль: «Оформление» (варианты оформлены карточками .rule-card) */
 .theme-card {
   margin-bottom: var(--space-3);
 }

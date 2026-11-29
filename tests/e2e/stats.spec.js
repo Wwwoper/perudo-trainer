@@ -26,7 +26,7 @@ async function answerDrill(page) {
   await page.click('#dACheck');
 }
 
-test.describe('Статистика: разделы не затирают друг друга', () => {
+test.describe('Профиль: разделы не затирают друг друга', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
@@ -67,7 +67,7 @@ test.describe('Статистика: разделы не затирают дру
   });
 });
 
-test('«Статистика» показывает названия режимов, а не идентификаторы', async ({ page }) => {
+test('«Профиль» показывает названия режимов, а не идентификаторы', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -78,7 +78,7 @@ test('«Статистика» показывает названия режим�
   await expect(cell).toHaveText('Классика');
 });
 
-test.describe('«Статистика»: подвкладки', () => {
+test.describe('«Профиль»: подвкладки', () => {
   const visible = (page, id) => page.locator(`#stPanel${id}`).isVisible();
 
   test('сначала «Результаты»: настройки и опасные кнопки не на виду', async ({ page }) => {
@@ -349,7 +349,7 @@ test('«Режимы тренажёра»: число режимов в заго
   await expect(page.locator('#stByMode tr').nth(2).locator('td').nth(2)).toHaveText('23\u00a0453');
 });
 
-test.describe('Статистика: действие в «Выводе тренера»', () => {
+test.describe('Профиль: действие в «Выводе тренера»', () => {
   const coach = (page) => page.locator('#stCoach');
   const setProfile = (page, p, queue) => page.evaluate(([prof, q]) => {
     localStorage.setItem('perudo.userProfile', JSON.stringify(prof));

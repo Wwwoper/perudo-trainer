@@ -1196,7 +1196,7 @@ class LayoutTest(unittest.TestCase):
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), w)
 
     def test_theme_card_in_stats_player_tab_fits(self):
-        """«Оформление» на вкладке «Статистика» → «Игрок»: три крупных варианта помещаются, выбор работает."""
+        """«Оформление» на вкладке «Профиль» → «Игрок»: три крупных варианта помещаются, выбор работает."""
         for w, h in VIEWPORTS:
             with self.subTest(w=w, h=h):
                 ctx = self.browser.new_context(viewport={"width": w, "height": h})
@@ -1281,7 +1281,7 @@ class LayoutTest(unittest.TestCase):
                     .map(e => e.textContent.trim())""")
                 self.assertEqual(small, [])
 
-    # ---------- Статистика ----------
+    # ---------- Профиль ----------
 
     GAMES_SEED = """(() => { const now = Date.now();
         localStorage.setItem('perudo.games', JSON.stringify(Array.from({ length: 15 }, (_, i) =>
@@ -1493,7 +1493,7 @@ class LayoutTest(unittest.TestCase):
         page.locator('#mainNav .tab-btn[data-t="stats"]').click()     # другой раздел
         self.assertTrue(page.locator("#stats").is_visible())
         self.assertFalse(page.locator("#game").is_visible())
-        self.assertFalse(page.locator("#navToggle").is_visible())     # у «Статистики» своя кнопка ☰
+        self.assertFalse(page.locator("#navToggle").is_visible())     # у «Профиля» своя кнопка ☰
         self.assertTrue(page.locator("#stats .hud-menu").is_visible())
         self.assertEqual(page.evaluate("document.body.dataset.tab"), "stats")
         self.goto_tab(page, "game")

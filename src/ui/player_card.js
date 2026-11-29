@@ -1,4 +1,4 @@
-// src/ui/player_card.js — блок «Игрок» во вкладке «Статистика»: имя, аватар, снимок.
+// src/ui/player_card.js — блок «Игрок» во вкладке «Профиль»: имя, аватар, снимок.
 
 import { getPlayer, setPlayer } from '../storage.js';
 import { AVATAR_EMOJIS, NAME_MAX, MAX_PHOTO_CHARS, sanitizeName } from '../player.js';

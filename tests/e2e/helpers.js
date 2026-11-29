@@ -17,7 +17,7 @@ export async function openAvatarPicker(page) {
   if ((await page.locator('#plToggle').getAttribute('aria-expanded')) !== 'true') await page.locator('#plToggle').click();
 }
 
-/** Подвкладка «Статистики»: 'results' | 'player' | 'data' (раздел «Статистика» уже открыт). */
+/** Подвкладка «Профиля»: 'results' | 'player' | 'data' (раздел «Профиль» уже открыт). */
 export async function openStatsTab(page, name) {
   await page.locator(`#stTabs [data-st="${name}"]`).click();
 }

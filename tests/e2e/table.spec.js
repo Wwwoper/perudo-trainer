@@ -1632,7 +1632,7 @@ test.describe('Покерный стол в партии', () => {
       expect((await device(page)).nextAt).toBe(25);
     });
 
-    test('экспорт из «Статистики» тоже откладывает напоминание', async ({ page }) => {
+    test('экспорт из «Профиля» тоже откладывает напоминание', async ({ page }) => {
       await seedGames(page, 6, { nextAt: 5, persistTries: 2 });
       await page.reload();
       await goTab(page, 'stats');
@@ -1690,7 +1690,7 @@ test.describe('Покерный стол в партии', () => {
       expect(await page.evaluate(() => window.__persistCalls)).toBe(0);
     });
 
-    test('«Статистика» показывает, защищено ли хранилище', async ({ page }) => {
+    test('«Профиль» показывает, защищено ли хранилище', async ({ page }) => {
       await stubStorage(page, true);
       await page.reload();
       await goTab(page, 'stats');
@@ -1921,7 +1921,7 @@ test.describe('Покерный стол в партии', () => {
       expect((await readJson(page, 'perudo.userProfile')).totalGames).toBe(4);
     });
 
-    test('вход завершён: заметное уведомление на вкладке «Статистика»', async ({ page }) => {
+    test('вход завершён: заметное уведомление на вкладке «Профиль»', async ({ page }) => {
       await stubYandex(page);
       await seed(page, { signedIn: false });
       await goTab(page, 'stats');

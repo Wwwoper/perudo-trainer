@@ -1,4 +1,4 @@
-// src/ui/skills_view.js — блок «Навыки» во вкладке «Статистика»: карточки навыков по группам.
+// src/ui/skills_view.js — блок «Навыки» во вкладке «Профиль»: карточки навыков по группам.
 
 import { skillCards, groupCards, MIN_DECISIONS, LEVEL_LABELS } from '../skills.js';
 import { fmtInt, pctText } from '../coach.js';

@@ -1172,14 +1172,14 @@ test.describe('Учебные вкладки', () => {
     });
   });
 
-  test.describe('Статистика', () => {
+  test.describe('Профиль', () => {
     const seedGames = (page) => page.evaluate(() => {
       const now = Date.now();
       localStorage.setItem('perudo.games', JSON.stringify(Array.from({ length: 15 }, (_, i) =>
         ({ ts: now - i * 3600000, players: 4, rounds: 12 + i, won: i % 2 === 0, decisions: 30 + i }))));
     });
 
-    test('«Статистика» — последняя вкладка в ленте разделов', async ({ page }) => {
+    test('«Профиль» — последняя вкладка в ленте разделов', async ({ page }) => {
       const names = await page.locator('#mainNav .tab-btn').evaluateAll((b) => b.map((x) => x.dataset.t));
       expect(names.at(-1)).toBe('stats');
       expect(names).toEqual(['game', 'train', 'drill', 'calc', 'duel', 'sim', 'stats']);
@@ -1369,7 +1369,7 @@ test.describe('Учебные вкладки', () => {
     });
   });
 
-  test.describe('Слабые места в «Статистике»', () => {
+  test.describe('Слабые места в «Профиле»', () => {
     const seedTags = (page, byTag) => page.evaluate((bt) => {
       localStorage.setItem('perudo.userProfile', JSON.stringify({ n: 0, good: 0, byMode: {}, byTag: bt,
         drill: { A: { n: 0, good: 0 }, B: { n: 0, good: 0 } } }));
@@ -1673,7 +1673,7 @@ test.describe('Учебные вкладки', () => {
     });
   });
 
-  test.describe('Профиль игрока в «Статистике»', () => {
+  test.describe('Профиль игрока в «Профиле»', () => {
     const readPlayer = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('perudo.player') || 'null'));
 
     test('по умолчанию имя не задано, аватар стандартный, «Убрать аватар» недоступна', async ({ page }) => {
