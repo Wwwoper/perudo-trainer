@@ -481,8 +481,23 @@
   font-size: var(--fs-caption);
 }
 
-.stats-main .card > b + .stats-table {
-  margin-top: var(--space-2);
+.stat-details {
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+.stat-more + .stat-more {
+  border-top: 1px solid var(--line-soft);
+}
+
+.stat-more > summary > .muted {
+  margin-left: var(--space-2);
+  font-size: var(--fs-small);
+  font-weight: 400;
+}
+
+.stat-more[open] > summary {
+  margin-bottom: var(--space-2);
 }
 
 .stat-empty-actions {
@@ -493,11 +508,6 @@
 
 .stat-empty-actions button {
   min-height: var(--tap);
-}
-
-.games-title {
-  display: block;
-  margin: var(--space-3) 0 var(--space-1);
 }
 
 .game-list {

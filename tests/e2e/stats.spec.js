@@ -281,6 +281,7 @@ test.describe('«Результаты»: список партий', () => {
     }, n);
     await page.reload();
     await goTab(page, 'stats');
+    await page.locator('#stGamesBox > summary').click();      // «Партии» свёрнуты по умолчанию
   };
   const rows = (page) => page.locator('#stGames .game-row');
 
@@ -319,6 +320,33 @@ test.describe('«Результаты»: список партий', () => {
     const b = await page.locator('#stGamesMore').boundingBox();
     expect(b.height).toBeGreaterThanOrEqual(44);
   });
+
+  test('подробности свёрнуты по умолчанию; в заголовке — краткий итог', async ({ page }) => {
+    await seedGames(page, 25);
+    await page.locator('#stGamesBox > summary').click();          // закрываем обратно
+    await expect(page.locator('#stGamesBox')).not.toHaveAttribute('open', '');
+    await expect(page.locator('#stModes')).not.toHaveAttribute('open', '');
+    await expect(page.locator('#stGamesSum')).toContainText('25 партий');
+    await expect(page.locator('#stGames .game-row').first()).toBeHidden();
+    await page.locator('#stGamesBox > summary').click();
+    await expect(page.locator('#stGames .game-row').first()).toBeVisible();
+  });
+});
+
+test('«Режимы тренажёра»: число режимов в заголовке, числа с пробелами между тысячами', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('perudo.userProfile', JSON.stringify({ n: 1240, good: 843, totalGames: 0, totalWins: 0,
+      byMode: { classic: { n: 503324, good: 204987 }, endgame: { n: 35011, good: 23453 } }, byTag: {},
+      drill: { A: { n: 0, good: 0 }, B: { n: 0, good: 0 } } }));
+  });
+  await page.reload();
+  await goTab(page, 'stats');
+  await expect(page.locator('#stModesSum')).toContainText('2 режима');
+  await page.locator('#stModes > summary').click();
+  await expect(page.locator('#stByMode tr').nth(1).locator('td').nth(1)).toHaveText('503\u00a0324');
+  await expect(page.locator('#stByMode tr').nth(2).locator('td').nth(2)).toHaveText('23\u00a0453');
 });
 
 test.describe('Статистика: действие в «Выводе тренера»', () => {

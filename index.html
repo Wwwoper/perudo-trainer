@@ -878,10 +878,15 @@
           <div id="stFilled">
             <section id="stCoach" class="card coach-card" aria-label="Вывод тренера"></section>
             <div id="stSkills" class="skills"></div>
-            <div class="card">
-              <b>Сводка</b>
-              <div id="stByMode" class="table-scroll stats-table"></div>
-              <div id="stGames" class="stats-games"></div>
+            <div class="card stat-details">
+              <details id="stModes" class="stat-more">
+                <summary>Режимы тренажёра<span id="stModesSum" class="muted"></span></summary>
+                <div id="stByMode" class="table-scroll stats-table"></div>
+              </details>
+              <details id="stGamesBox" class="stat-more">
+                <summary>Партии<span id="stGamesSum" class="muted"></span></summary>
+                <div id="stGames" class="stats-games"></div>
+              </details>
             </div>
           </div>
         </div>

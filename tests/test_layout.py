@@ -1296,6 +1296,7 @@ class LayoutTest(unittest.TestCase):
                 page.goto(self.url)
                 page.evaluate(self.GAMES_SEED)
                 self.goto_tab(page, "stats")
+                page.click("#stGamesBox > summary")          # «Партии» свёрнуты по умолчанию
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), w)
                 self.assertFalse(page.locator("#stGames").evaluate("e => e.scrollWidth > e.clientWidth + 1"))
                 for sub in ("results", "player", "data"):    # у каждой подвкладки свои кнопки

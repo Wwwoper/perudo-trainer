@@ -11,7 +11,9 @@ import { renderPlayerCard, setupPlayerCard } from './player_card.js';
 import { renderCloudCard, cloudConnected } from './cloud_card.js';
 import { setupStatsTabs, showStatsTab } from './stats_tabs.js';
 import { visibleGames, formatGameWhen, formatGameMeta, GAMES_SHOWN } from '../games_list.js';
-import { rateOf, isEmptyStats, MIN_DECISIONS_FOR_RATE } from '../stats_summary.js';
+import { summarize, rateOf, isEmptyStats, MIN_DECISIONS_FOR_RATE } from '../stats_summary.js';
+import { fmtInt, pctText } from '../coach.js';
+import { plural } from '../config_summary.js';
 import { markBackupExported } from './backup_reminder.js';
 import { renderCoach, setupCoach } from './coach_view.js';
 import { readPersisted, describePersistence } from '../persistence.js';
@@ -40,15 +42,22 @@ export function downloadBackup() {
 let gamesExpanded = false;          // «Показать все» — до закрытия страницы
 
 /** Список партий: свежие сверху, по умолчанию последние 10, остальные по кнопке. */
-function renderGames(history) {
+function renderGames(history, stats) {
   const el = $('#stGames');
   if (!el) return;
+  const sum = summarize({ stats, games: history }).games;
+  const sumEl = $('#stGamesSum');
+  if (sumEl) {
+    sumEl.textContent = sum.total
+      ? `· ${fmtInt(sum.total)} ${plural(sum.total, ['партия', 'партии', 'партий'])}${sum.enough ? `, побед ${pctText(sum.rate)}` : ''}`
+      : '· пока нет';
+  }
   if (!history.length) {
     el.innerHTML = '<p class="muted">Сыгранных партий пока нет.</p>';
     return;
   }
   const { items, hidden } = visibleGames(history, gamesExpanded);
-  let h = '<b class="games-title">Партии</b><ul class="game-list">' + items.map((g) =>
+  let h = '<ul class="game-list">' + items.map((g) =>
     `<li class="game-row"><span class="game-when">${escapeHtml(formatGameWhen(g.ts))}</span>` +
     `<span class="game-result ${g.won ? 'text-ok' : 'text-bad'}">${g.won ? 'победа' : 'поражение'}</span>` +
     `<span class="game-meta">${escapeHtml(formatGameMeta(g))}</span></li>`).join('') + '</ul>';
@@ -77,6 +86,8 @@ export function renderStats() {
   if (byModeEl) {
     const byMode = stats.byMode || {};
     const keys = Object.keys(byMode);
+    const sumEl = $('#stModesSum');
+    if (sumEl) sumEl.textContent = keys.length ? `· ${keys.length} ${plural(keys.length, ['режим', 'режима', 'режимов'])}` : '· пока нет';
     if (!keys.length) {
       byModeEl.innerHTML = '<p class="muted">Тренажёр ещё не использовался.</p>';
     } else {
@@ -86,7 +97,7 @@ export function renderStats() {
         const d = byMode[k];
         const r = rateOf(d.good, d.n, MIN_DECISIONS_FOR_RATE);
         if (!r.enough) hidden = true;
-        h += `<tr><td>${escapeHtml(modeLabel(k))}</td><td>${d.n}</td><td>${d.good}</td><td>${r.enough ? pct(r.rate) : '—'}</td></tr>`;
+        h += `<tr><td>${escapeHtml(modeLabel(k))}</td><td>${fmtInt(d.n)}</td><td>${fmtInt(d.good)}</td><td>${r.enough ? pct(r.rate) : '—'}</td></tr>`;
       }
       h += '</table>';
       if (hidden) h += `<p class="muted stat-foot">Процент считается от ${MIN_DECISIONS_FOR_RATE} решений: до этого данных мало.</p>`;
@@ -94,7 +105,7 @@ export function renderStats() {
     }
   }
 
-  renderGames(history);
+  renderGames(history, stats);
 }
 
 /** onReset() — вызывается при «Сбросить всё», чтобы партия забыла память ботов. */
@@ -103,7 +114,7 @@ export function setupStats({ onReset, onTrain, onPlayerChange } = {}) {
   $('#stGames')?.addEventListener('click', (e) => {
     if (!e.target.closest('#stGamesMore')) return;
     gamesExpanded = !gamesExpanded;
-    renderGames(getGames());
+    renderGames(getGames(), getStats());
   });
   $('#stEmpty')?.addEventListener('click', (e) => {
     const go = e.target.closest('[data-go]')?.dataset.go;
