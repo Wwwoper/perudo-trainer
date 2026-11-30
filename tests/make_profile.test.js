@@ -4,9 +4,11 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { parseBackup, BACKUP_KEYS } from '../src/backup.js';
-import { MAX_GAMES, MAX_QUEUE, MAX_KEYS, MAX_COUNT } from '../src/data_schema.js';
+import { MAX_GAMES, MAX_QUEUE, MAX_KEYS, MAX_COUNT, QUEUE_MODES } from '../src/data_schema.js';
 import { MAX_MOMENTS } from '../src/moments.js';
 import { MAX_ROUNDS, MAX_ROUND_BIDS } from '../src/rounds.js';
+import { decisionTags, ENDGAME_TOTAL } from '../src/moments.js';
+import { MODES } from '../src/ui/modes.js';
 
 const ROOT = new URL('..', import.meta.url);
 const text = readFileSync(new URL('../tools/profiles/perudo-backup-max.json', import.meta.url), 'utf8');
@@ -56,6 +58,43 @@ describe('тестовый профиль «max»', () => {
     assert.deepEqual([...new Set(d['perudo.rounds'].map((r) => r.end.kind))].sort(), ['calza', 'dudo']);
     assert.deepEqual([...new Set(d['perudo.trainingQueue'].map((q) => q.mode))].sort(),
       ['big', 'classic', 'endgame', 'ladder', 'nowild', 'solo']);
+  });
+
+  it('правила режимов в генераторе совпадают с MODES из приложения', () => {
+    const py = execFileSync('python3', ['-I', '-c',
+      'import sys,json;sys.path.insert(0,"tools");import make_profile as m;print(json.dumps(m.MODE_RULES))'],
+    { cwd: ROOT, encoding: 'utf8' });
+    const rules = JSON.parse(py);
+    for (const [mode, r] of Object.entries(rules)) {
+      assert.deepEqual(r.n, MODES[mode].n, `n у режима ${mode}`);
+    }
+    assert.deepEqual(Object.keys(rules).sort(), [...QUEUE_MODES].sort());
+  });
+
+  it('очередь повторов: число кубиков и рука соответствуют режиму', () => {
+    for (const q of raw.data['perudo.trainingQueue']) {
+      const [lo, hi] = MODES[q.mode].n;
+      assert.ok(q.n >= lo && q.n <= hi, `${q.mode}: на столе ${q.n}, должно быть ${lo}–${hi}`);
+      assert.ok(q.h.length >= 1 && q.h.length <= q.n, `${q.mode}: рука ${q.h.length} из ${q.n}`);
+      assert.ok(q.q <= q.n, `${q.mode}: ставка ${q.q} больше числа кубиков ${q.n}`);
+      if (q.mode === 'ladder') assert.equal(q.h.length + q.ks.reduce((a, b) => a + b, 0), q.n);
+      if (q.mode === 'endgame') assert.ok(q.n <= ENDGAME_TOTAL);
+    }
+  });
+
+  it('моменты: кубиков на столе столько, сколько в контексте, а метки такие, как посчитает приложение', () => {
+    const moments = raw.data['perudo.reviews'];
+    for (const m of moments) {
+      assert.equal(m.n, m.ctx.dice.reduce((a, b) => a + b, 0), `${m.id}: n и сумма кубиков`);
+      assert.equal(m.h.length, m.myDice, `${m.id}: рука и myDice`);
+      assert.equal(m.ctx.dice[m.ctx.me], m.myDice, `${m.id}: кубики игрока в контексте`);
+      const face = m.kind === 'raise' ? m.played.f : m.bid?.f;
+      assert.deepEqual(m.tags, decisionTags({ kind: m.kind, total: m.n, myDice: m.myDice, face, palifico: !m.wild }),
+        `${m.id}: метки`);
+    }
+    assert.ok(moments.some((m) => m.tags.includes('endgame')), 'есть эндшпиль');
+    assert.ok(moments.some((m) => m.tags.includes('bigTable')), 'есть большой стол');
+    assert.ok(moments.some((m) => m.tags.includes('lastDie')), 'есть последний кубик');
   });
 
   it('файл в репозитории совпадает с генератором (после правок схемы: python3 tools/make_profile.py)', () => {

@@ -43,6 +43,18 @@ STYLES = ["careful", "bluffer", "smart", "aggressor", "skeptic"]
 ASSIST = ["novice", "training", "game"]
 NAMES = ["Аркадий", "Борис", "Виолетта", "Гермиона", "Добрыня", "Евдокия", "Жанна", "Захар", "Ирина", "Кузьма",
          "Любомир", "Мирослава", "Назар", "Октябрина", "Прохор", "Ростислав", "Святогор", "Тамара"]
+# Режимы тренажёра: сколько кубиков за столом (n), сколько у игрока (k) — как в src/ui/modes.js.
+# Сверяется с кодом в tests/make_profile.test.js.
+MODE_RULES = {
+    "classic": {"n": (10, 20), "k": (5, 5)},
+    "nowild": {"n": (10, 20), "k": (5, 5)},
+    "endgame": {"n": (3, 6), "k": (1, 3)},
+    "big": {"n": (25, 40), "k": (5, 5)},
+    "solo": {"n": (8, 16), "k": (1, 2)},
+    "ladder": {"n": (10, 30), "k": (5, 5)},
+}
+ENDGAME_TOTAL = 6      # src/moments.js: не больше — эндшпиль
+BIG_TABLE_TOTAL = 25   # не меньше — большой стол
 LONG_KEY = "очень-длинный-ключ-режима-" + "я" * 38        # ровно 64 символа — предел длины ключа
 
 
@@ -98,9 +110,29 @@ def hand(rng, k):
     return [rng.randint(1, 6) for _ in range(k)]
 
 
-def split_dice(rng, players, my_dice):
-    """Кубики по игрокам: у каждого 1–10, у человека (место me) — my_dice."""
-    return [my_dice if i == 0 else rng.randint(1, 10) for i in range(players)]
+def table_dice(rng, i, players):
+    """Кубики по игрокам; чередует эндшпиль, большой стол и обычный стол, чтобы метки были осмысленными."""
+    if i % 5 == 0:                                   # эндшпиль: всего не больше 6
+        return [1] * players if players <= 6 else [1] * 6
+    if i % 7 == 0:                                   # большой стол: не меньше 25
+        return [rng.randint(5, 10) for _ in range(players)]
+    return [rng.randint(1, 5) for _ in range(players)]
+
+
+def decision_tags(kind, total, my_dice, face, palifico):
+    """Те же правила, что decisionTags() в src/moments.js, в том же порядке."""
+    s = {kind}
+    if total <= ENDGAME_TOTAL:
+        s.add("endgame")
+    if my_dice == 1:
+        s.add("lastDie")
+    if palifico:
+        s.add("palifico")
+    if face == 1:
+        s.add("ones")
+    if total >= BIG_TABLE_TOTAL:
+        s.add("bigTable")
+    return [t for t in REAL_TAGS if t in s]
 
 
 def make_moments(rng):
@@ -108,28 +140,28 @@ def make_moments(rng):
     ts = EXPORTED_AT - 30 * DAY_MS
     for i in range(LIMITS["MAX_MOMENTS"]):
         ts += rng.randint(1, 18) * 3_600_000
-        players = rng.randint(2, 6)
-        my = rng.randint(1, 10)
-        dice = split_dice(rng, players, my)
+        players = rng.randint(4, 6) if i % 7 == 0 else rng.randint(2, 6)
+        dice = table_dice(rng, i, players)
         me = rng.randrange(players)
-        dice[0], dice[me] = dice[me], dice[0]
+        my = dice[me]
         total = sum(dice)
         kind = ["raise", "dudo", "calza"][i % 3]
-        face = rng.randint(1, 6)
+        wild = rng.random() < 0.8
         bid = {"q": rng.randint(1, max(1, total // 2)), "f": rng.randint(1, 6)}
+        played = {"q": bid["q"] + 1, "f": rng.randint(1, 6)} if kind == "raise" else None
+        face = played["f"] if kind == "raise" else bid["f"]
         seat_others = [s for s in range(players) if s != me]
         bids = [{"s": rng.choice(seat_others), "q": max(1, bid["q"] - 1), "f": bid["f"]},
                 {"s": rng.choice(seat_others), "q": bid["q"], "f": bid["f"]}]
         p = round(rng.random(), 3)
-        tags = [t for t in ["dudo", "raise", "calza", "endgame", "lastDie", "palifico", "ones", "bigTable"]
-                if t == kind or rng.random() < 0.2]
+        palifico = not wild
         out.append({
             "id": f"g{i // 3 + 1}-{i % 3 + 1}", "ts": ts, "round": rng.randint(0, 40), "kind": kind,
             "n": total, "h": hand(rng, my), "myDice": my,
             "bid": None if kind == "raise" and i % 2 else bid,
-            "played": {"q": bid["q"] + 1, "f": face} if kind == "raise" else None,
-            "wild": rng.random() < 0.8, "p": p, "code": "good" if p >= 0.6 else ("meh" if p >= 0.3 else "bad"),
-            "lostDie": rng.random() < 0.4, "tags": tags,
+            "played": played,
+            "wild": wild, "p": p, "code": "good" if p >= 0.6 else ("meh" if p >= 0.3 else "bad"),
+            "lostDie": rng.random() < 0.4, "tags": decision_tags(kind, total, my, face, palifico),
             "ctx": {"me": me, "dice": dice, "styles": [None if s == me else rng.choice(STYLES) for s in range(players)],
                     "bids": bids},
         })
@@ -172,21 +204,26 @@ def make_queue(rng):
     out = []
     for i in range(LIMITS["MAX_QUEUE"]):
         mode = QUEUE_MODES[i % len(QUEUE_MODES)]
-        k = rng.randint(1, 5)
-        h = hand(rng, k)
+        rule = MODE_RULES[mode]
         if mode == "ladder":
-            opp = rng.randint(2, 4)
-            ks = [rng.randint(1, 5) for _ in range(opp)]
-            n = k + sum(ks)
+            k = rule["k"][0]
+            while True:
+                opp = rng.randint(2, 4)
+                ks = [rng.randint(1, 5) for _ in range(opp)]
+                n = k + sum(ks)
+                if rule["n"][0] <= n <= rule["n"][1]:
+                    break
             bids = [{"s": j % opp, "q": min(n, 1 + j), "f": rng.randint(1, 6)} for j in range(rng.randint(3, 12))]
             last = bids[-1]
             names = rng.sample(NAMES, opp)
-            out.append({"mode": mode, "n": n, "h": h, "f": last["f"], "q": last["q"], "streak": rng.randint(0, 10),
-                        "wild": rng.random() < 0.8, "ks": ks, "names": names, "bids": bids})
+            out.append({"mode": mode, "n": n, "h": hand(rng, k), "f": last["f"], "q": last["q"],
+                        "streak": rng.randint(0, 10), "wild": rng.random() < 0.8, "ks": ks, "names": names,
+                        "bids": bids})
         else:
-            n = rng.randint(3, 40)
-            out.append({"mode": mode, "n": n, "h": h, "f": rng.randint(1, 6), "q": rng.randint(1, max(1, n // 2)),
-                        "streak": rng.randint(0, 10)})
+            n = rng.randint(*rule["n"])
+            k = min(rng.randint(*rule["k"]), max(1, n // 2))
+            out.append({"mode": mode, "n": n, "h": hand(rng, k), "f": rng.randint(1, 6),
+                        "q": rng.randint(1, max(1, n // 2)), "streak": rng.randint(0, 10)})
     return out
 
 
