@@ -1,4 +1,4 @@
-// src/ui/series_drill_view.js — упражнение «Серия» во вкладке «Упражнения». Логика — в mixed_series.js.
+// src/ui/series_drill_view.js — упражнение «Шанс ставки» во вкладке «Упражнения». Логика — в mixed_series.js.
 // Серия живёт в пределах страницы и в хранилище не пишется.
 import { $ } from './common.js';
 import {
@@ -29,7 +29,7 @@ export function setupSeriesDrill() {
     pick.querySelectorAll('.series-chance').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.chance) === chance)));
     q.textContent = seriesPrompt(chance);
     const n = choices.length;
-    const label = done() ? `Серия закончена: ${SERIES_LENGTH} из ${SERIES_LENGTH}.` : `Ситуация ${n + 1} из ${SERIES_LENGTH}.`;
+    const label = done() ? `Все ситуации пройдены: ${SERIES_LENGTH} из ${SERIES_LENGTH}.` : `Ситуация ${n + 1} из ${SERIES_LENGTH}.`;
     const dots = progressMarks(series, choices).map((m) => `<span class="series-dot is-${m}">${m === 'ok' ? '✓' : m === 'miss' ? '✗' : ''}</span>`).join('');
     prog.innerHTML = `<span class="exercise-progress-label">${label}</span><span class="series-dots" aria-hidden="true">${dots}</span>`;
     bBelieve.disabled = done();

@@ -293,8 +293,9 @@ test.describe('Учебные вкладки', () => {
     await expect(page.locator('#dEGo')).toBeVisible();
   });
 
-  test('«Упражнения»: «Серия» — десять ситуаций, итог только в конце, шанс можно сменить', async ({ page }) => {
+  test('«Упражнения»: «Шанс ставки» — десять ситуаций, итог только в конце, шанс можно сменить', async ({ page }) => {
     await open(page, 'drill');
+    await expect(page.locator('.drill-tab[data-drill="D"]')).toHaveText('Шанс ставки');   // не «Серия»: серия — ещё и за сеанс, и из пяти столов
     await page.click('.drill-tab[data-drill="D"]');
     await expect(page.locator('#dPanelD')).toBeVisible();
     await expect(page.locator('#dDock')).toBeHidden();
@@ -316,6 +317,7 @@ test.describe('Учебные вкладки', () => {
     }
     await expect(page.locator('#dDProgress .exercise-progress-label')).toHaveText('Ситуация 10 из 10.');
     await page.click('#dDDudo');
+    await expect(page.locator('#dDProgress .exercise-progress-label')).toHaveText('Все ситуации пройдены: 10 из 10.');
     await expect(page.locator('#dDfb .exercise-summary')).toContainText('Совпало с исходом');
     await expect(page.locator('#dDBelieve')).toBeHidden();      // после десятой решать нечего
     await expect(page.locator('#dDDudo')).toBeHidden();
