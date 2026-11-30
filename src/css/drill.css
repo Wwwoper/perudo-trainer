@@ -27,7 +27,8 @@
   padding: var(--space-3);
 }
 
-.drill-question {
+/* Общий каркас задания: «Ситуация» — исходные данные на поверхности, «Задание» — что нужно определить */
+.exercise-scene {
   padding: var(--space-3) var(--space-3);
   background: var(--surface-1);
   border-radius: var(--radius-s);
@@ -36,7 +37,14 @@
   line-height: 1.5;
 }
 
-.drill-question .die {
+.exercise-task {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.exercise-scene .die {
   width: 28px;
   height: 28px;
   padding: var(--space-1);
@@ -110,7 +118,7 @@
     font-size: var(--fs-title);
   }
 
-  .drill-question {
+  .exercise-scene {
     padding: var(--space-2) var(--space-3);
     margin-bottom: var(--space-3);
   }

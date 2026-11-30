@@ -25,6 +25,21 @@ test.describe('Учебные вкладки', () => {
     await page.reload();
   });
 
+  test('«Упражнения»: «Оценка в уме» и «Правило единиц» — ситуация и задание в общем каркасе, задание стоит над полями ответа', async ({ page }) => {
+    await open(page, 'drill');
+    for (const [panel, scene, task, field] of [['A', '#dAq', '#dPanelA .exercise-task', '#dA1'], ['B', '#dBq', '#dBTask', '#dB1']]) {
+      if (panel === 'B') await page.click('.drill-tab[data-drill="B"]');
+      await expect(page.locator(scene)).toHaveClass(/exercise-scene/);
+      await expect(page.locator(task)).toBeVisible();
+      await expect(page.locator(task)).not.toBeEmpty();
+      const [t, f, s] = await Promise.all([page.locator(task).boundingBox(), page.locator(field).boundingBox(), page.locator(scene).boundingBox()]);
+      expect(s.y + s.height).toBeLessThanOrEqual(t.y + 1);        // сначала ситуация, потом задание
+      expect(t.y + t.height).toBeLessThanOrEqual(f.y + 1);        // задание выше поля ответа
+    }
+    await expect(page.locator('#dBTask')).toContainText('минимальное');
+    await expect(page.locator('#dBq')).not.toContainText('минимальное');   // в ситуации только данные
+  });
+
   test('«Упражнения»: первая задача с раскрытой памяткой, затем подставленное первое число, затем самостоятельно', async ({ page }) => {
     await open(page, 'drill');
     const hint = page.locator('#dPanelA .hint-more');
