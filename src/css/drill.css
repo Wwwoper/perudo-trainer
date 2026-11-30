@@ -97,9 +97,19 @@
   margin: var(--space-1) 0;
 }
 
-.drill-feedback .text-ok,
-.drill-feedback .text-bad {
-  font-weight: 600;
+/* Общий вердикт упражнений: отметка и слово цветом, пояснение — основным цветом */
+.exercise-verdict {
+  margin: var(--space-1) 0;
+}
+
+.exercise-verdict.is-ok .quiz-mark,
+.exercise-verdict.is-ok b {
+  color: var(--ok);
+}
+
+.exercise-verdict.is-bad .quiz-mark,
+.exercise-verdict.is-bad b {
+  color: var(--bad);
 }
 
 /* ===== Мобильная оптимизация ===== */
@@ -346,7 +356,6 @@
 
 .read-q-verdict {
   margin: var(--space-2) 0 0;
-  font-weight: 600;
 }
 
 /* Ступени упражнений: подсказка над полями ответа, пока у игрока мало попыток */

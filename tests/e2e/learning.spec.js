@@ -874,7 +874,7 @@ test.describe('Учебные вкладки', () => {
         for (const q of await page.locator('#dCAsk .read-q').all()) await q.locator('.read-yn-btn[data-v="yes"]').click();
         await expect(page.locator('#dCHint')).toBeEmpty();
         await page.locator('#dCCheck').click();
-        await expect(page.locator('#dCfb')).toContainText('Угадано:');
+        await expect(page.locator('#dCfb')).toContainText('Угадано: ');
         await expect(page.locator('#dCfb .read-hand-row').first()).toBeVisible();
         const tag = await page.evaluate(() => (JSON.parse(localStorage.getItem('perudo.userProfile') || 'null')?.byTag || {}).read || null);
         expect(tag).toBeNull();

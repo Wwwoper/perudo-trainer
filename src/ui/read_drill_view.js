@@ -4,6 +4,7 @@
 // не раньше, чем нажата «Проверить».
 
 import { getRounds, updateStats, getSettings, setSettings } from '../storage.js';
+import { verdictHtml } from '../verdict.js';
 import { renderBid, renderHand, renderDie, escapeHtml } from '../table.js';
 import { $ } from './common.js';
 import { pickReadRound, buildReadTask, checkReadAnswers, seatLabel as rawSeatLabel, addReadResult, canRead, addSeries, seriesLines, feedRows, knownFacts, priorHint } from '../read_drill.js';
@@ -128,16 +129,17 @@ export function setupReadDrill() {
       const box = ask.querySelector(`.read-q[data-n="${it.n}"]`);
       box?.classList.add(it.ok ? 'is-ok' : 'is-bad');
       box?.querySelector('.read-q-verdict')?.remove();
-      box?.insertAdjacentHTML('beforeend', `<p class="read-q-verdict ${it.ok ? 'text-ok' : 'text-bad'}">` +
-        `<span class="quiz-mark">${verdictMark(it.ok ? 'ok' : 'bad')}</span> ` +
-        `${it.ok ? 'Верно' : 'Неверно'}: в руке нужной цифры ${it.has ? 'есть' : 'нет'}.</p>`);
+      box?.insertAdjacentHTML('beforeend', verdictHtml({
+        ok: it.ok, title: it.ok ? 'Верно' : 'Неверно', cls: 'read-q-verdict',
+        text: `в руке нужной цифры ${it.has ? 'есть' : 'нет'}.`,
+      }));
       box?.querySelector(`.read-yn-btn[data-v="${it.has ? 'yes' : 'no'}"]`)?.classList.add('is-right');
     }
     ask.querySelectorAll('.read-yn-btn').forEach((i) => { i.disabled = true; });
     const hands = round.hands.map((h, i) =>
       `<div class="read-hand-row"><span class="read-hand-who">${seatLabel(round, i)}</span>${renderHand(h, round.wild, 'sm')}</div>`).join('');
     fb.innerHTML =
-      `<p class="${res.good === res.total ? 'text-ok' : 'text-bad'}">Угадано: ${res.good} из ${res.total}.</p>` +
+      verdictHtml({ ok: res.good === res.total, title: 'Угадано', text: `${res.good} из ${res.total}.` }) +
       `<ul class="read-lines">${res.lines.map((l) => `<li>${l}</li>`).join('')}</ul>` +
       `<p>${res.outcome}</p>` +
       `<div class="read-series"><b>Серия за сеанс</b><ul class="read-lines">${seriesHtml}</ul></div>` +

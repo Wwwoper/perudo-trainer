@@ -3,6 +3,7 @@
 import { updateStats, getStats } from '../storage.js';
 import { renderDie, renderHand, renderBid } from '../table.js';
 import { P, $, $$, pct, flash } from './common.js';
+import { verdictHtml } from '../verdict.js';
 import { noSafeText, riskNote } from '../drill_note.js';
 import { validateAnswerA, validateAnswerB } from '../drill_input.js';
 import { safeByRule, isHalfway } from '../drill_rule.js';
@@ -123,12 +124,14 @@ export function setupDrill() {
       });
 
       $('#dAfb').innerHTML =
-        `<p class="${ok1 ? 'text-ok' : 'text-bad'}">Ожидание: ${a1} → точное ${exp.toFixed(1)} = ` +
-        `${ownCnt} (ваши, с джокерами) + ${unk} × ${f === 1 ? '1/6' : '1/3'}.</p>` +
+        verdictHtml({ ok: ok1, title: ok1 ? 'Верно' : 'Неверно', text:
+          `ожидание ${a1}, точное ${exp.toFixed(1)} = ${ownCnt} (ваши, с джокерами) + ${unk} × ${f === 1 ? '1/6' : '1/3'}.` }) +
         (noSafe
-          ? `<p class="${ok2 ? 'text-ok' : 'text-bad'}">${noSafeText(pct(pSafe1))} Ваш ответ ${a2}. Допуск ±1 — это тренировка прикидки в уме.</p>`
-          : `<p class="${ok2 ? 'text-ok' : 'text-bad'}">Безопасная ставка (шанс ≥ 50%): ваш ответ ${a2}, точно ${safe} ` +
-            `(${pct(pSafe)}). Допуск ±1 — это тренировка прикидки в уме.</p>`) +
+          ? verdictHtml({ ok: ok2, title: ok2 ? 'Верно' : 'Неверно', text:
+            `${noSafeText(pct(pSafe1))} Ваш ответ ${a2}. Допуск ±1 — это тренировка прикидки в уме.` })
+          : verdictHtml({ ok: ok2, title: ok2 ? 'Верно' : 'Неверно', text:
+            `безопасная ставка (шанс ≥ 50%): ваш ответ ${a2}, точно ${safe} (${pct(pSafe)}). ` +
+            'Допуск ±1 — это тренировка прикидки в уме.' })) +
         (note ? `<p class="muted">${note}</p>` : '') +
 
         `<details class="hint-more">` +
@@ -212,11 +215,9 @@ export function setupDrill() {
 
     if ($('#dBfb')) {
       $('#dBfb').innerHTML =
-        `<p class="${ok ? 'text-ok' : 'text-bad'}">${ok ? 'Верно' : 'Неверно'}: ` +
-        (d.down
+        verdictHtml({ ok, title: ok ? 'Верно' : 'Неверно', text: (d.down
           ? `с обычной цифры на единицы — половина ставки с округлением вверх: ⌈${d.q}/2⌉ = ${exp}`
-          : `с единиц на обычную цифру — больше удвоенного: ${d.q}×2+1 = ${exp}`) +
-        '.</p>' +
+          : `с единиц на обычную цифру — больше удвоенного: ${d.q}×2+1 = ${exp}`) + '.' }) +
 
         `<details class="hint-more">` +
         `<summary>Как это посчитано</summary>` +
