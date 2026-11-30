@@ -101,7 +101,7 @@ export function setupPlayerCard({ onChange } = {}) {
   onPlayerChange = onChange || null;
 
   host.innerHTML =
-    '<b>Игрок</b>' +
+    '<b>Данные игрока</b>' +
     '<p class="muted">Имя и аватар видны за столом и в итогах партии. Хранятся на этом устройстве и входят в резервную копию.</p>' +
     '<div class="player-head">' +
     '<span id="plAvatar" class="player-avatar" aria-hidden="true"></span>' +

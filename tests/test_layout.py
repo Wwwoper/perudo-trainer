@@ -1220,6 +1220,31 @@ class LayoutTest(unittest.TestCase):
                 page.locator("label:has(input[name=stTheme][value=light])").click()
                 self.assertTrue(page.locator("input[name=stTheme][value=light]").is_checked())
 
+    def test_player_tab_avatar_grid_fits_narrow_screens(self):
+        """«Профиль» → «Игрок» на самых узких экранах: сетка аватаров и действия без горизонтальной прокрутки."""
+        for w, h in [(320, 568), (360, 640), (390, 844)]:
+            with self.subTest(w=w, h=h):
+                ctx = self.browser.new_context(viewport={"width": w, "height": h})
+                page = ctx.new_page()
+                self.addCleanup(ctx.close)
+                page.goto(self.url)
+                self.goto_tab(page, "stats")
+                page.locator("#stTabPlayer").click()
+                self.assertEqual(page.locator("#stPlayer b").first.inner_text(), "Данные игрока")
+                page.locator("#plToggle").click()
+                emojis = page.locator("#plEmojis .player-emoji")
+                self.assertEqual(emojis.count(), 16)
+                for k in range(emojis.count()):
+                    box = emojis.nth(k).bounding_box()
+                    self.assertGreaterEqual(box["x"], 0)
+                    self.assertLessEqual(box["x"] + box["width"], w + 1, f"эмодзи {k} шире экрана")
+                    self.assertGreaterEqual(box["height"], 44, f"эмодзи {k} ниже 44 px")
+                for sel in ("#plPhoto", "#plClear", "#plToggle"):
+                    box = page.locator(sel).bounding_box()
+                    self.assertLessEqual(box["x"] + box["width"], w + 1, sel)
+                    self.assertGreaterEqual(box["height"], 44, sel)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), w)
+
     def test_resume_card_fits_and_buttons_are_touch_sized(self):
         """После перезагрузки посреди партии: карточка «Продолжить» помещается, кнопки крупные, партия возвращается."""
         for w, h in VIEWPORTS:

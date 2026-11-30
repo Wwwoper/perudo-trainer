@@ -784,10 +784,24 @@
   margin-bottom: var(--space-3);
 }
 
+.about-card p {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
 .theme-options {
   display: grid;
   gap: var(--space-2);
   margin: var(--space-2) 0;
+}
+
+/* Варианты темы ниже обычных .rule-card: название и одна строка пояснения */
+.theme-options .rule-card {
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+}
+
+.theme-options .rule-card input {
+  margin-top: 0;
 }
 
 .player-head {
