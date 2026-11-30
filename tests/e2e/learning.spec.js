@@ -876,6 +876,9 @@ test.describe('Учебные вкладки', () => {
         await page.locator('#dCCheck').click();
         await expect(page.locator('#dCfb')).toContainText('Угадано: ');
         await expect(page.locator('#dCfb .read-hand-row').first()).toBeVisible();
+        // результат — отдельный блок с заголовком (он в панели действий, а не среди вопросов)
+        await expect(page.locator('#dCfb')).toHaveClass(/is-result/);
+        await expect(page.locator('#dCfb .exercise-result-title')).toHaveText('Разбор');
         const tag = await page.evaluate(() => (JSON.parse(localStorage.getItem('perudo.userProfile') || 'null')?.byTag || {}).read || null);
         expect(tag).toBeNull();
       });
@@ -892,6 +895,13 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCq')).not.toContainText('Учебный раунд');
         await expect(page.locator('#dCAsk .read-q')).toHaveCount(2);
         await expect(page.locator('#dCAsk .read-q-title').first()).toContainText('есть ли в руке хоть одна');
+        {   // порядок: задание, ставка, «Что вы знаете», ответ
+          const q = page.locator('#dCAsk .read-q').first();
+          const ys = [];
+          for (const sel of ['.read-q-title', '.read-q-bid', '.read-know', '.read-yn']) ys.push((await q.locator(sel).boundingBox()).y);
+          expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+          await expect(q.locator('.read-q-title')).toHaveClass(/exercise-task/);
+        }
         await expect(page.locator('#dCAsk .read-yn-btn[data-v="yes"]').first()).toHaveText('Да');
         await expect(page.locator('#dCAsk .read-yn-btn[data-v="no"]').first()).toHaveText('Нет');
         await expect(page.locator('#dCAsk .read-know')).toHaveCount(2);

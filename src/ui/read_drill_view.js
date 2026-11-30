@@ -78,6 +78,7 @@ export function setupReadDrill() {
     done = false;
     for (const k of Object.keys(answers)) delete answers[k];
     fb.innerHTML = '';
+    fb.classList.remove('is-result');
     if (!round || !task) { round = null; task = null; show(false); sync(); return; }
     seen.add(round.id);
     show(true);
@@ -94,8 +95,8 @@ export function setupReadDrill() {
       `${renderBid(b.q, b.f)}</li>`).join('');
     ask.innerHTML = task.questions.map((q) =>
       `<div class="read-q" role="group" data-n="${q.n}" aria-labelledby="rdT${q.n}">` +
-      `<p class="read-q-title" id="rdT${q.n}">${seatLabel(round, q.seat)}: есть ли в руке хоть одна ${renderDie(q.f, 's')}?</p>` +
-      `<p class="read-q-bid muted">Ставка №${q.n}, ${seatLabel(round, q.seat)}: ${renderBid(q.q, q.f)}</p>` +
+      `<p class="exercise-task read-q-title" id="rdT${q.n}">${seatLabel(round, q.seat)}: есть ли в руке хоть одна ${renderDie(q.f, 's')}?</p>` +
+      `<p class="read-q-bid">Ставка №${q.n}, ${seatLabel(round, q.seat)}: ${renderBid(q.q, q.f)}</p>` +
       knownHtml(q) +
       '<div class="read-yn" role="group" aria-label="Ваш ответ">' +
       `<button type="button" class="read-yn-btn" data-n="${q.n}" data-v="yes" aria-pressed="false">Да</button>` +
@@ -138,7 +139,9 @@ export function setupReadDrill() {
     ask.querySelectorAll('.read-yn-btn').forEach((i) => { i.disabled = true; });
     const hands = round.hands.map((h, i) =>
       `<div class="read-hand-row"><span class="read-hand-who">${seatLabel(round, i)}</span>${renderHand(h, round.wild, 'sm')}</div>`).join('');
+    fb.classList.add('is-result');
     fb.innerHTML =
+      '<h3 class="exercise-result-title">Разбор</h3>' +
       verdictHtml({ ok: res.good === res.total, title: 'Угадано', text: `${res.good} из ${res.total}.` }) +
       `<ul class="read-lines">${res.lines.map((l) => `<li>${l}</li>`).join('')}</ul>` +
       `<p>${res.outcome}</p>` +
