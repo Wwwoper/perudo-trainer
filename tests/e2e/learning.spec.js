@@ -1673,7 +1673,7 @@ test.describe('Учебные вкладки', () => {
     });
   });
 
-  test.describe('Профиль игрока в «Профиле»', () => {
+  test.describe('Блок «Игрок» в «Профиле»', () => {
     const readPlayer = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('perudo.player') || 'null'));
 
     test('по умолчанию имя не задано, аватар стандартный, «Убрать аватар» недоступна', async ({ page }) => {
@@ -1729,9 +1729,39 @@ test.describe('Учебные вкладки', () => {
       await expect(page.locator('#plPicker')).toBeVisible();
       await expect(page.locator('#plEmojis .player-emoji')).toHaveCount(16);
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-      await expect(toggle).toHaveText('Скрыть выбор аватара');
+      await expect(toggle).toHaveText('Свернуть выбор');
       await toggle.click();
       await expect(page.locator('#plPicker')).toBeHidden();
+    });
+
+    test('действия с аватаром: «Выбрать фото» обычная, «Убрать аватар» тихая и предупреждающая, «Свернуть» тихая', async ({ page }) => {
+      await open(page, 'stats');
+      await openStatsTab(page, 'player');
+      await page.locator('#plToggle').click();
+      await expect(page.locator('#plToggle')).toHaveClass(/quiet-btn/);
+      await expect(page.locator('#plClear')).toHaveClass(/quiet-btn/);
+      await expect(page.locator('#plClear')).toHaveClass(/is-danger/);
+      await expect(page.locator('#plPhoto')).not.toHaveClass(/quiet-btn/);
+      const box = await page.locator('#stPlayer').boundingBox();
+      const toggle = await page.locator('#plToggle').boundingBox();
+      expect(toggle.width).toBeLessThan(box.width / 2);          // не растянута на всю карточку
+    });
+
+    test('выбранный аватар отличается от аватара в фокусе: рамка выбора и внешнее кольцо фокуса', async ({ page }) => {
+      await open(page, 'stats');
+      await openStatsTab(page, 'player');
+      await page.locator('#plToggle').click();
+      const [first, second] = [page.locator('#plEmojis .player-emoji').nth(0), page.locator('#plEmojis .player-emoji').nth(1)];
+      await first.click();
+      await second.focus();
+      await page.keyboard.press('Shift+Tab');                    // фокус вернулся к первому: клавиатурный, а не мышиный
+      await page.keyboard.press('Tab');
+      await expect(second).toBeFocused();
+      const css = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
+      expect(await css(first, 'boxShadow')).not.toBe('none');   // у выбранного утолщённая рамка
+      expect(await css(second, 'boxShadow')).toBe('none');      // у невыбранного в фокусе её нет
+      expect(await css(second, 'outlineStyle')).toBe('solid');  // а кольцо фокуса есть
+      expect(await css(first, 'outlineStyle')).not.toBe('solid');
     });
 
     test('фото сжимается до небольшого JPEG и показывается; не-картинка отклоняется', async ({ page }) => {

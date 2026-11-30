@@ -836,9 +836,8 @@
 }
 
 .player-toggle {
-  width: 100%;
-  min-height: var(--tap);
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
+  margin-left: calc(var(--space-3) * -1);     /* текст действия выровнен по краю карточки */
 }
 
 .player-emojis {
@@ -861,14 +860,17 @@
   line-height: 1;
 }
 
+/* Выбран: утолщённая рамка и фон (не только цвет). Фокус — отдельное внешнее кольцо :focus-visible. */
 .player-emoji.is-selected {
   border-color: var(--acc);
   background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--acc);
 }
 
 .player-actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-3);
 }
