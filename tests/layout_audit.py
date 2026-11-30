@@ -183,11 +183,11 @@ def measure_all(base_url, browser):
         page.fill("#dA2", "5")
         page.click("#dACheck")
         snap("drill A: after check", "#dAfb")
-        page.click("#dAfb .calc-hint summary")
+        page.click("#dAfb .hint-more summary")
         snap("drill A: hint open", "#dAfb")
         # Памятка «Как прикинуть в уме» до ответа: развёрнутый текст не должен ломать вёрстку
         page.click("#dNew")
-        page.click("#dPanelA .drill-hint summary")
+        page.click("#dPanelA .hint-more summary")
         snap("drill A: memo (hint open)", "#dACheck")
 
         # «Читай вскрытие»: без раундов — подсказка, с раундом — задание и разбор после проверки

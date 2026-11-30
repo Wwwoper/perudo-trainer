@@ -216,7 +216,7 @@ class BrowserTest(unittest.TestCase):
                 return { fs: s.fontSize, fw: s.fontWeight, c: s.color, h: e.getBoundingClientRect().height >= 44,
                          d: s.display, arrow: b.content, ls: s.listStyleType }; }"""
         roles = {
-            "подсказка": ["calc-hint", "drill-hint", "read-how", "quiz-legend", "help-more"],
+            "подсказка": ["hint-more", "hint-more", "read-how", "quiz-legend", "help-more"],
             "раздел": ["dock-more", "trainer-stats-card", "game-picture"],
             "тихий": ["trainer-all"],
         }

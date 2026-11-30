@@ -74,32 +74,31 @@
   color: var(--ok-fg);
 }
 
-/* Раскрывающаяся подсказка «как это посчитано» в упражнениях */
-.calc-hint {
+/* Раскрываемое пояснение в упражнениях («Как прикинуть», «Как это посчитано»): заголовок-ссылка и поверхность с текстом */
+.hint-more {
   margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface-7);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  font-size: var(--fs-ui);
+  font-size: var(--fs-small);
 }
 
-.calc-hint-body {
+.hint-more-body {
   margin-top: var(--space-2);
-  line-height: 1.5;
+  padding: var(--space-3);
+  background: var(--surface-1);
+  border-radius: var(--radius-s);
+  line-height: 1.55;
   color: var(--text-soft);
 }
 
-.calc-hint-body p {
+.hint-more-body p {
   margin: var(--space-2) 0;
 }
 
-.calc-hint-body b {
+.hint-more-body b {
   color: var(--fg);
 }
 
-.calc-hint-body sub,
-.calc-hint-body sup {
+.hint-more-body sub,
+.hint-more-body sup {
   font-size: 75%;
 }
 
@@ -393,8 +392,7 @@
    тихий (дополнительные варианты) — серый, 14 px.
    Блоки с заголовком, пояснением и «Показать ▾» (.reveal-more, .key-moments) и «таблетка» настроек тренажёра
    (.trainer-settings-more) — отдельные компоненты со своими стилями. */
-.calc-hint > summary,
-.drill-hint > summary,
+.hint-more > summary,
 .read-how > summary,
 .quiz-legend > summary,
 .help-more > summary,
@@ -412,8 +410,7 @@
   user-select: none;
 }
 
-.calc-hint > summary::-webkit-details-marker,
-.drill-hint > summary::-webkit-details-marker,
+.hint-more > summary::-webkit-details-marker,
 .read-how > summary::-webkit-details-marker,
 .quiz-legend > summary::-webkit-details-marker,
 .help-more > summary::-webkit-details-marker,
@@ -426,8 +423,7 @@
   display: none;
 }
 
-.calc-hint > summary::before,
-.drill-hint > summary::before,
+.hint-more > summary::before,
 .read-how > summary::before,
 .quiz-legend > summary::before,
 .help-more > summary::before,
@@ -443,8 +439,7 @@
   transition: transform .15s ease;
 }
 
-.calc-hint[open] > summary::before,
-.drill-hint[open] > summary::before,
+.hint-more[open] > summary::before,
 .read-how[open] > summary::before,
 .quiz-legend[open] > summary::before,
 .help-more[open] > summary::before,
@@ -458,8 +453,7 @@
 }
 
 /* подсказка */
-.calc-hint > summary,
-.drill-hint > summary,
+.hint-more > summary,
 .read-how > summary,
 .quiz-legend > summary,
 .help-more > summary {

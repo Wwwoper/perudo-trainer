@@ -27,7 +27,7 @@ test.describe('Учебные вкладки', () => {
 
   test('«Упражнения»: первая задача с раскрытой памяткой, затем подставленное первое число, затем самостоятельно', async ({ page }) => {
     await open(page, 'drill');
-    const hint = page.locator('#dPanelA .drill-hint');
+    const hint = page.locator('#dPanelA .hint-more');
     const note = page.locator('#dAScaffold');
     // ступень 1: пример — памятка раскрыта, поле пустое
     await expect(hint).toHaveJSProperty('open', true);
@@ -51,7 +51,7 @@ test.describe('Учебные вкладки', () => {
     await expect(page.locator('#dA1')).toHaveValue('');
     // «Правило единиц»: памятка раскрыта только в первой задаче
     await page.click('.drill-tab[data-drill="B"]');
-    await expect(page.locator('#dPanelB .drill-hint')).toHaveJSProperty('open', true);
+    await expect(page.locator('#dPanelB .hint-more')).toHaveJSProperty('open', true);
     await expect(page.locator('#dBScaffold')).toContainText('Первая задача');
     await page.fill('#dB1', '3');
     await page.click('#dBCheck');
@@ -315,11 +315,11 @@ test.describe('Учебные вкладки', () => {
     })));
     await page.reload();
     await open(page, 'drill');
-    await expect(page.locator('#dPanelA .drill-hint')).toHaveJSProperty('open', false);
+    await expect(page.locator('#dPanelA .hint-more')).toHaveJSProperty('open', false);
     await expect(page.locator('#dAScaffold')).toBeHidden();
     await expect(page.locator('#dA1')).toHaveValue('');
     await page.click('.drill-tab[data-drill="B"]');
-    await expect(page.locator('#dPanelB .drill-hint')).toHaveJSProperty('open', false);
+    await expect(page.locator('#dPanelB .hint-more')).toHaveJSProperty('open', false);
     await expect(page.locator('#dBScaffold')).toBeHidden();
   });
 
@@ -827,8 +827,8 @@ test.describe('Учебные вкладки', () => {
       await expect(page.locator('#dAfb')).toContainText('Ожидание');
       await expect(page.locator('#dAfb')).toContainText('Безопасная ставка');
 
-      await page.locator('#dAfb .calc-hint summary').click();
-      await expect(page.locator('#dAfb .calc-hint-body')).toBeVisible();
+      await page.locator('#dAfb .hint-more summary').click();
+      await expect(page.locator('#dAfb .hint-more-body')).toBeVisible();
     });
 
     test.describe('«Читай вскрытие»', () => {
@@ -1029,7 +1029,7 @@ test.describe('Учебные вкладки', () => {
         const fb = page.locator('#dAfb');
         await expect(fb).toContainText('Безопасной ставки нет');
         await expect(fb).toContainText('Правильный ответ — 0');
-        await page.locator('#dAfb .calc-hint summary').click();
+        await page.locator('#dAfb .hint-more summary').click();
         await expect(fb).not.toContainText('✔');
         await expect(fb).not.toContainText('Для любознательных');
         await expect(fb).not.toContainText('0.0%');
@@ -1069,11 +1069,11 @@ test.describe('Учебные вкладки', () => {
       })));
       await page.reload();
       await open(page, 'drill');
-      const memo = page.locator('#dPanelA .drill-hint');
+      const memo = page.locator('#dPanelA .hint-more');
       await expect(memo.locator('summary')).toHaveText('Как прикинуть в уме');
-      await expect(memo.locator('.drill-hint-body')).toBeHidden();             // по умолчанию свёрнута
+      await expect(memo.locator('.hint-more-body')).toBeHidden();             // по умолчанию свёрнута
       await memo.locator('summary').click();
-      const body = memo.locator('.drill-hint-body');
+      const body = memo.locator('.hint-more-body');
       await expect(body).toBeVisible();
       await expect(body).toContainText('свои + чужие × шанс');
       await expect(body).toContainText('1/3');
@@ -1089,8 +1089,8 @@ test.describe('Учебные вкладки', () => {
       await page.fill('#dA1', '5');
       await page.fill('#dA2', '5');
       await page.click('#dACheck');
-      await page.locator('#dAfb .calc-hint summary').click();
-      const body = page.locator('#dAfb .calc-hint-body');
+      await page.locator('#dAfb .hint-more summary').click();
+      const body = page.locator('#dAfb .hint-more-body');
       await expect(body).toContainText('1. Ожидание');
       await expect(body).toContainText('Ваши подходящие кубики');
       await expect(body).toContainText('Шанс одного чужого');
@@ -1123,7 +1123,7 @@ test.describe('Учебные вкладки', () => {
       expect(fb.y).toBeGreaterThanOrEqual(0);
       expect(fb.y + fb.height).toBeLessThanOrEqual(vh + 1);
       const before = await page.evaluate(() => document.documentElement.scrollHeight);
-      await page.locator('#dAfb .calc-hint summary').click();
+      await page.locator('#dAfb .hint-more summary').click();
       const after = await page.evaluate(() => document.documentElement.scrollHeight);
       expect(after - before, 'раскрытие разбора растягивает страницу не больше чем на 15% экрана').toBeLessThanOrEqual(vh * 0.15);
     });

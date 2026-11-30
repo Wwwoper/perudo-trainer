@@ -44,7 +44,7 @@ export function setupDrill() {
       note.textContent = text;
       note.hidden = !text;
     }
-    if (hintOpenFor(step)) $(`#dPanel${k} .drill-hint`)?.setAttribute('open', '');
+    if (hintOpenFor(step)) $(`#dPanel${k} .hint-more`)?.setAttribute('open', '');
     return step;
   }
 
@@ -126,9 +126,9 @@ export function setupDrill() {
             `(${pct(pSafe)}). Допуск ±1 — это тренировка прикидки в уме.</p>`) +
         (note ? `<p class="muted">${note}</p>` : '') +
 
-        `<details class="calc-hint">` +
+        `<details class="hint-more">` +
         `<summary>Как это посчитано</summary>` +
-        `<div class="calc-hint-body">` +
+        `<div class="hint-more-body">` +
 
         `<p><b>1. Ожидание</b> — сколько нужных кубиков примерно на столе.<br>` +
         `• Ваши подходящие кубики: <b>${ownCnt}</b> ` +
@@ -213,9 +213,9 @@ export function setupDrill() {
           : `с единиц на обычную цифру — больше удвоенного: ${d.q}×2+1 = ${exp}`) +
         '.</p>' +
 
-        `<details class="calc-hint">` +
+        `<details class="hint-more">` +
         `<summary>Как это посчитано</summary>` +
-        `<div class="calc-hint-body">` +
+        `<div class="hint-more-body">` +
         (d.down
           ? `<p>Ставка на <b>обычную цифру</b> q = ${d.q}.<br>` +
           `Единицы встречаются вдвое реже, поэтому нужное количество примерно вдвое меньше. ` +
