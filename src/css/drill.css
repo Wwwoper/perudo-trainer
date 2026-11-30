@@ -97,6 +97,46 @@
   margin: var(--space-1) 0;
 }
 
+/* Общий прогресс упражнения: «этап» слева (Ситуация 3 из 10, Стол 2 из 5 · вопрос 1 из 4), показатель справа, ниже — индикатор */
+.exercise-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.exercise-progress-label {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+
+.exercise-progress-extra {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Общий итог: главный результат, затем разделы с заголовками */
+.exercise-summary {
+  margin-top: var(--space-2);
+}
+
+.exercise-summary p {
+  margin: var(--space-2) 0;
+}
+
+.exercise-summary-title {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--fs-ui);
+  font-weight: 700;
+}
+
+.exercise-summary-main {
+  font-size: var(--fs-lead);
+  font-weight: 700;
+}
+
 /* Результат проверки — отдельный блок: акцентная полоса слева и заголовок «Разбор» */
 .drill-feedback.is-result {
   border-left: 3px solid var(--acc);
@@ -432,8 +472,8 @@
 .series-dots {
   display: flex;
   flex-wrap: wrap;
+  flex-basis: 100%;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
 }
 
 .series-dot {
@@ -461,10 +501,6 @@
 .series-dot.is-cur {
   border-color: var(--acc);
   background: var(--acc);
-}
-
-.series-count {
-  font-weight: 600;
 }
 
 /* Разбор ответа: полоса цвета и значок; исход не равен качеству решения, поэтому «не совпало» янтарное, а не красное */
@@ -497,42 +533,17 @@
   margin-top: var(--space-1);
 }
 
-.series-summary {
-  margin-top: var(--space-2);
-}
-
-.series-summary p {
-  margin: var(--space-2) 0;
-}
-
-.series-score {
-  font-size: 1.2em;
-  font-weight: 700;
-}
 
 .series-new.btn-primary {
   min-width: 60%;
 }
 
 /* Викторина «Читай стол» */
-.quiz-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
 .quiz-bar {
   display: block;
   width: 100%;
   height: 8px;
   margin: 0 0 var(--space-3);
-}
-
-.quiz-points {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 .quiz-q {
@@ -742,11 +753,6 @@
 
 .quiz-verdict.is-bad {
   color: var(--bad);
-}
-
-.quiz-end-text {
-  font-size: var(--fs-lead);
-  font-weight: 600;
 }
 
 /* Главные кнопки викторины: на всю ширину блока, одной высоты, текст по центру.

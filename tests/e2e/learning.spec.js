@@ -107,6 +107,11 @@ test.describe('Учебные вкладки', () => {
     }
     await page.click('#dEGo');
     await expect(page.locator('#dEProgress')).toHaveText('Стол 1 из 5 · вопрос 1 из 4');
+    await expect(page.locator('#dEProgress')).toHaveClass(/exercise-progress-label/);
+    {   // этап стоит над сценой, как в «Шансе ставки»
+      const [pr, sc] = await Promise.all([page.locator('#dEProgress').boundingBox(), page.locator('#dEScene').boundingBox()]);
+      expect(pr.y + pr.height).toBeLessThanOrEqual(sc.y + 1);
+    }
     let seenPoints = 0;   // счёт на экране вопросов меняется только после вскрытия стола
     for (let i = 0; i < 20; i++) {
       await expect(page.locator('#dEAsk .quiz-q')).toBeVisible();
@@ -196,6 +201,8 @@ test.describe('Учебные вкладки', () => {
     }
     await expect(page.locator('#dEEnd')).toBeVisible();
     await expect(page.locator('#dEEndText')).toContainText(/Верно: \d+ из 20/);
+    await expect(page.locator('#dEEndText')).toHaveClass(/exercise-summary-main/);   // итог: главный результат, затем разделы
+    await expect(page.locator('#dEEnd .exercise-summary-title')).toHaveText(['Разбор по темам', 'Что тренировать дальше']);
     await expect(page.locator('#dEEndPoints')).toContainText('Баллов:');
     await expect(page.locator('#dEEndPoints')).not.toContainText('постоянн');
     await expect(page.locator('#dEKinds .quiz-kind').first()).toBeVisible();
@@ -292,7 +299,12 @@ test.describe('Учебные вкладки', () => {
     await expect(page.locator('#dPanelD')).toBeVisible();
     await expect(page.locator('#dDock')).toBeHidden();
     await expect(page.locator('#dDq')).toContainText('шансом 30 %');
-    await expect(page.locator('#dDProgress .series-count')).toHaveText('Ситуация 1 из 10.');
+    await expect(page.locator('#dDProgress .exercise-progress-label')).toHaveText('Ситуация 1 из 10.');
+    {   // общий прогресс: этап стоит над ситуацией, как и в «Читай стол»
+      const [pr, sc] = await Promise.all([page.locator('#dDProgress').boundingBox(), page.locator('#dDq').boundingBox()]);
+      expect(pr.y + pr.height).toBeLessThanOrEqual(sc.y + 1);
+      await expect(page.locator('#dDProgress')).toHaveClass(/exercise-progress/);
+    }
     await expect(page.locator('#dDProgress .series-dot')).toHaveCount(10);
     await expect(page.locator('#dDProgress .series-dot.is-cur')).toHaveCount(1);
     for (let i = 0; i < 9; i++) {
@@ -300,21 +312,21 @@ test.describe('Учебные вкладки', () => {
       await expect(page.locator('#dDfb')).toContainText('Один исход не оценивает решение');
       await expect(page.locator('#dDfb .series-ans')).toHaveCount(1);                  // карточка ответа с цветом и значком
       await expect(page.locator('#dDProgress .series-dot.is-ok, #dDProgress .series-dot.is-miss')).toHaveCount(i + 1);
-      await expect(page.locator('#dDfb .series-summary')).toHaveCount(0);        // итога до конца серии нет
+      await expect(page.locator('#dDfb .exercise-summary')).toHaveCount(0);        // итога до конца серии нет
     }
-    await expect(page.locator('#dDProgress .series-count')).toHaveText('Ситуация 10 из 10.');
+    await expect(page.locator('#dDProgress .exercise-progress-label')).toHaveText('Ситуация 10 из 10.');
     await page.click('#dDDudo');
-    await expect(page.locator('#dDfb .series-summary')).toContainText('Совпало с исходом');
+    await expect(page.locator('#dDfb .exercise-summary')).toContainText('Совпало с исходом');
     await expect(page.locator('#dDBelieve')).toBeHidden();      // после десятой решать нечего
     await expect(page.locator('#dDDudo')).toBeHidden();
     await expect(page.locator('#dDNew')).toHaveText('Ещё одна серия');
-    await expect(page.locator('#dDfb .series-score')).toContainText('Совпало с исходом');
+    await expect(page.locator('#dDfb .exercise-summary-main')).toContainText('Совпало с исходом');
     const text = await page.locator('#dDfb').textContent();
     expect(text).not.toMatch(/undefined|NaN|обманщик|врёт/i);
     // смена шанса начинает новую серию
     await page.click('.series-chance[data-chance="0.7"]');
     await expect(page.locator('#dDq')).toContainText('шансом 70 %');
-    await expect(page.locator('#dDProgress .series-count')).toHaveText('Ситуация 1 из 10.');
+    await expect(page.locator('#dDProgress .exercise-progress-label')).toHaveText('Ситуация 1 из 10.');
     await expect(page.locator('#dDfb')).toBeEmpty();
     await expect(page.locator('#dDNew')).toHaveText('Новая серия');
     await expect(page.locator('#dDBelieve')).toBeEnabled();

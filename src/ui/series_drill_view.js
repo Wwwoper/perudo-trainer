@@ -31,7 +31,7 @@ export function setupSeriesDrill() {
     const n = choices.length;
     const label = done() ? `Серия закончена: ${SERIES_LENGTH} из ${SERIES_LENGTH}.` : `Ситуация ${n + 1} из ${SERIES_LENGTH}.`;
     const dots = progressMarks(series, choices).map((m) => `<span class="series-dot is-${m}">${m === 'ok' ? '✓' : m === 'miss' ? '✗' : ''}</span>`).join('');
-    prog.innerHTML = `<span class="series-dots" aria-hidden="true">${dots}</span><span class="series-count">${label}</span>`;
+    prog.innerHTML = `<span class="exercise-progress-label">${label}</span><span class="series-dots" aria-hidden="true">${dots}</span>`;
     bBelieve.disabled = done();
     bDudo.disabled = done();
     // После десятой ситуации решать больше нечего: кнопки уходят, остаётся итог и «Ещё одна серия»
@@ -57,7 +57,7 @@ export function setupSeriesDrill() {
     if (done()) {
       const sc = scoreSeries(series, choices);
       const [main, ...rest] = summaryLines(sc, series.outcomes.length);
-      lines.push(`<div class="series-summary"><b>${SERIES_TITLE}</b><p class="series-score">${main}</p>${rest.map((l) => `<p>${l}</p>`).join('')}<p class="muted">${summaryFacts(sc)}</p></div>`);
+      lines.push(`<div class="exercise-summary"><h3 class="exercise-summary-title">${SERIES_TITLE}</h3><p class="exercise-summary-main">${main}</p>${rest.map((l) => `<p>${l}</p>`).join('')}<p class="muted">${summaryFacts(sc)}</p></div>`);
       lines.push(`<p class="muted">${SERIES_NOTE}</p>`);
     }
     fb.innerHTML = lines.join('');
