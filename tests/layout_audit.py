@@ -190,6 +190,22 @@ def measure_all(base_url, browser):
         page.click("#dPanelA .hint-more summary")
         snap("drill A: memo (hint open)", "#dACheck")
 
+        # «Правило единиц»: условие, задание, поле, разбор после проверки
+        page.click('.drill-tab[data-drill="B"]')
+        snap("drill B", "#dBCheck")
+        page.fill("#dB1", "5")
+        page.click("#dBCheck")
+        snap("drill B: after check", "#dBfb")
+
+        # «Шанс ставки»: этап над ситуацией, кнопки решений, итог после десятой ситуации
+        page.click('.drill-tab[data-drill="D"]')
+        snap("drill D", "#dDBelieve")
+        page.click("#dDBelieve")
+        snap("drill D: after answer", "#dDfb")
+        for _ in range(9):
+            page.click("#dDBelieve")
+        snap("drill D: summary", "#dDfb .exercise-summary")
+
         # «Читай вскрытие»: без раундов — подсказка, с раундом — задание и разбор после проверки
         page.click('.drill-tab[data-drill="C"]')
         snap("drill C: simulated", "#dCCheck")

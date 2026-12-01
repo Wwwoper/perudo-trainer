@@ -239,7 +239,7 @@ def scene_drill(page, phone):
     set_value(page, "#dA1", 5)
     set_value(page, "#dA2", 5)
     page.locator("#dACheck").click()
-    page.wait_for_function("document.querySelector('#dAfb').innerText.includes('Ожидание')")
+    page.wait_for_selector("#dAfb .exercise-verdict")
     page.wait_for_timeout(400)
 
 
