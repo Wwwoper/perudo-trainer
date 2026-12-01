@@ -83,11 +83,15 @@ export function setupReadDrill() {
     seen.add(round.id);
     show(true);
     const sizes = task.dice.map((d, i) => `${seatLabel(round, i)} — ${d}`).join(' · ');
-    head.innerHTML = `Ваши кубики: ${renderHand(task.hand, task.wild)}<br>` +
-      `Кубиков в руках: <b>${sizes}</b>.<br>` +
-      'Вопросы про руку игрока, сделавшего ставку, а не про весь стол. Спрашиваем о нескольких ставках соперников: они отмечены в ленте.<br>' +
-      (task.wild ? 'Единицы — джокеры: считаются за любую цифру.' : 'Единицы обычные: за другие цифры не считаются (раунд Палифико).') +
+    head.innerHTML = '<h3 class="exercise-title">Ситуация</h3>' +
+      `<p class="read-hand">Ваши кубики: ${renderHand(task.hand, task.wild)}</p>` +
+      `<p class="read-sizes muted">Кубиков в руках: ${sizes}</p>` +
       (isSimRound(round) ? '<p class="read-sim"><b>Учебный раунд.</b> Его сыграли боты программы, в статистику он не идёт.</p>' : '');
+    const rules = $('#dCRules');
+    if (rules) {
+      rules.textContent = task.wild ? 'В этом раунде единицы — джокеры: считаются за любую цифру.'
+        : 'В этом раунде Палифико: единицы обычные, за другие цифры не считаются.';
+    }
     bidsEl.innerHTML = feedRows(task).map((b) =>
       `<li class="read-bid${b.isMe ? ' is-me' : ''}${b.asked ? ' is-asked' : ''}"><span class="read-bid-n">${b.n}</span>` +
       `<span class="read-bid-who">${seatLabel(round, b.seat)}<span class="read-bid-act muted">${b.action}</span></span>` +

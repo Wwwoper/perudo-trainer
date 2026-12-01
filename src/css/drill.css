@@ -126,7 +126,7 @@
   margin: var(--space-2) 0;
 }
 
-.exercise-summary-title {
+.exercise-title {
   margin: var(--space-3) 0 var(--space-1);
   font-size: var(--fs-ui);
   font-weight: 700;
@@ -280,10 +280,27 @@
   font-size: var(--fs-ui);
 }
 
+/* Ряд тихих действий под задачей: «Режим новичка» и «Как это решать» */
+.read-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
 .read-how {
-  margin: 0 0 var(--space-3);
   font-size: var(--fs-small);
   line-height: 1.45;
+}
+
+.read-hand,
+.read-sizes {
+  margin: var(--space-1) 0;
+}
+
+.read-sizes {
+  font-size: var(--fs-small);
 }
 
 .read-q.is-ok {

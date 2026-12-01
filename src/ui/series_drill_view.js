@@ -57,7 +57,7 @@ export function setupSeriesDrill() {
     if (done()) {
       const sc = scoreSeries(series, choices);
       const [main, ...rest] = summaryLines(sc, series.outcomes.length);
-      lines.push(`<div class="exercise-summary"><h3 class="exercise-summary-title">${SERIES_TITLE}</h3><p class="exercise-summary-main">${main}</p>${rest.map((l) => `<p>${l}</p>`).join('')}<p class="muted">${summaryFacts(sc)}</p></div>`);
+      lines.push(`<div class="exercise-summary"><h3 class="exercise-title">${SERIES_TITLE}</h3><p class="exercise-summary-main">${main}</p>${rest.map((l) => `<p>${l}</p>`).join('')}<p class="muted">${summaryFacts(sc)}</p></div>`);
       lines.push(`<p class="muted">${SERIES_NOTE}</p>`);
     }
     fb.innerHTML = lines.join('');

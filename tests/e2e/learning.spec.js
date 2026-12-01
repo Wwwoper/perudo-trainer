@@ -202,7 +202,7 @@ test.describe('Учебные вкладки', () => {
     await expect(page.locator('#dEEnd')).toBeVisible();
     await expect(page.locator('#dEEndText')).toContainText(/Верно: \d+ из 20/);
     await expect(page.locator('#dEEndText')).toHaveClass(/exercise-summary-main/);   // итог: главный результат, затем разделы
-    await expect(page.locator('#dEEnd .exercise-summary-title')).toHaveText(['Разбор по темам', 'Что тренировать дальше']);
+    await expect(page.locator('#dEEnd .exercise-title')).toHaveText(['Разбор по темам', 'Что тренировать дальше']);
     await expect(page.locator('#dEEndPoints')).toContainText('Баллов:');
     await expect(page.locator('#dEEndPoints')).not.toContainText('постоянн');
     await expect(page.locator('#dEKinds .quiz-kind').first()).toBeVisible();
@@ -922,7 +922,14 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCAsk .read-know').first()).toContainText('Скрыто от вас');
         await expect(page.locator('#dCAsk .read-know').first()).not.toContainText('ставка');
         await expect(page.locator('#dCAsk .read-q-bid').first()).toContainText(/Ставка №\d+, /);
-        await expect(page.locator('#dCq')).toContainText('Вопросы про руку игрока, сделавшего ставку');
+        await expect(page.locator('#dCq .exercise-title')).toHaveText('Ситуация');
+        await expect(page.locator('#dCq')).toContainText('Ваши кубики:');
+        await expect(page.locator('#dCq')).toContainText('Кубиков в руках:');
+        await expect(page.locator('#dCq')).not.toContainText('считаются за любую цифру');      // правила — в «Как это решать»
+        await expect(page.locator('#dCRules')).toContainText('единицы');
+        // «Режим новичка» и «Как это решать» — один ряд тихих действий
+        const [bg, hw] = await Promise.all([page.locator('#dBeginner').boundingBox(), page.locator('.read-how > summary').boundingBox()]);
+        expect(Math.abs((bg.y + bg.height / 2) - (hw.y + hw.height / 2))).toBeLessThan(hw.height);
         await expect(page.locator('.read-hands')).toHaveCount(0);
         // кнопка ждёт ответов на оба вопроса
         await expect(page.locator('#dCCheck')).toBeDisabled();
