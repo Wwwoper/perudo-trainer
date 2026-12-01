@@ -212,6 +212,10 @@ def measure_all(base_url, browser):
         page.evaluate(READ_SEED)
         page.click("#dNew")
         snap("drill C", "#dCCheck")
+        # режим новичка добавляет под каждым вопросом строку подсказки: самый высокий вид упражнения
+        page.check("#dBeginner")
+        snap("drill C: beginner", "#dCCheck")
+        page.uncheck("#dBeginner")
         # ответ «Да» на каждый вопрос задания (ползунков уверенности больше нет)
         for btn in page.locator('#dCAsk .read-q .read-yn-btn[data-v="yes"]').all():
             btn.click()
