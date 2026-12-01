@@ -247,17 +247,17 @@
 
 .read-bid.is-asked {
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--acc);
-  font-weight: 600;
 }
 
 .read-bid-tag {
-  padding: 2px var(--space-2);
+  padding: 1px var(--space-2);
+  border: 1px solid var(--acc);
   border-radius: var(--radius-pill);
-  background: var(--acc);
-  color: var(--on-accent);
+  background: var(--surface-1);
+  color: var(--acc);
   font-size: var(--fs-caption);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .read-q {

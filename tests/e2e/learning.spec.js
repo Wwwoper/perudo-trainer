@@ -905,7 +905,9 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCBids li')).toHaveCount(3);
         await expect(page.locator('#dCBids li.is-asked')).toHaveCount(2);
         await expect(page.locator('#dCBids li').first()).toContainText('Первая ставка');
-        await expect(page.locator('#dCBids li').nth(1)).toContainText('Повышение');
+        await expect(page.locator('#dCBids li').nth(1)).not.toContainText('Повышение');
+        await expect(page.locator('#dCBids li.is-me')).toHaveCount(0);
+        await expect(page.locator('#dCBids .read-bid-tag')).toHaveText(['Вопрос 1', 'Вопрос 2']);
         await expect(page.locator('#dCq')).not.toContainText('Учебный раунд');
         await expect(page.locator('#dCAsk .read-q')).toHaveCount(2);
         await expect(page.locator('#dCAsk .read-q-title').first()).toContainText('есть ли в руке хоть одна');

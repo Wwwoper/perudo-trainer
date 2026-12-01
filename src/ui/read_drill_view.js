@@ -92,11 +92,15 @@ export function setupReadDrill() {
       rules.textContent = task.wild ? 'В этом раунде единицы — джокеры: считаются за любую цифру.'
         : 'В этом раунде Палифико: единицы обычные, за другие цифры не считаются.';
     }
-    bidsEl.innerHTML = feedRows(task).map((b) =>
-      `<li class="read-bid${b.isMe ? ' is-me' : ''}${b.asked ? ' is-asked' : ''}"><span class="read-bid-n">${b.n}</span>` +
-      `<span class="read-bid-who">${seatLabel(round, b.seat)}<span class="read-bid-act muted">${b.action}</span></span>` +
-      (b.asked ? '<span class="read-bid-tag">Оцените</span>' : '') +
-      `${renderBid(b.q, b.f)}</li>`).join('');
+    let askedNo = 0;
+    bidsEl.innerHTML = feedRows(task).map((b) => {
+      const tag = b.asked ? `<span class="read-bid-tag">Вопрос ${++askedNo}</span>` : '';
+      // подпись только у первой ставки: «Повышение» в каждой строке — шум
+      const cap = b.action === 'Первая ставка' ? `<span class="read-bid-act muted">${b.action}</span>` : '';
+      return `<li class="read-bid${b.asked ? ' is-asked' : ''}"><span class="read-bid-n">${b.n}</span>` +
+        `<span class="read-bid-who">${seatLabel(round, b.seat)}${cap}</span>${tag}` +
+        `${renderBid(b.q, b.f)}</li>`;
+    }).join('');
     ask.innerHTML = task.questions.map((q) =>
       `<div class="read-q" role="group" data-n="${q.n}" aria-labelledby="rdT${q.n}">` +
       `<p class="exercise-task read-q-title" id="rdT${q.n}">${seatLabel(round, q.seat)}: есть ли в руке хоть одна ${renderDie(q.f, 's')}?</p>` +
