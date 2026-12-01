@@ -268,16 +268,25 @@
   min-width: 0;
 }
 
-.read-q-title {
+.read-q-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.read-q-who {
+  display: flex;
+  flex: 1 1 220px;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .read-q-bid {
-  margin: 0 0 var(--space-2);
-  font-size: var(--fs-ui);
+  margin-left: auto;
+  font-size: var(--fs-caption);
 }
 
 /* Ряд тихих действий под задачей: «Режим новичка» и «Как это решать» */
@@ -312,7 +321,8 @@
 }
 
 .read-know {
-  margin: 0 0 var(--space-2);
+  display: none;
+  margin: var(--space-2) 0 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-s);
   background: var(--surface-1);
@@ -329,12 +339,11 @@
 }
 
 .read-prior {
-  display: none;
   margin-top: var(--space-1);
   color: var(--mut);
 }
 
-#dPanelC[data-beginner] .read-prior {
+#dPanelC[data-beginner] .read-know {
   display: block;
 }
 
@@ -342,27 +351,19 @@
   margin: 0;
 }
 
-.read-mine-row {
-  display: inline-flex;
-  gap: var(--space-1);
-  vertical-align: middle;
-}
-
-.read-mine {
-  display: inline-flex;
-  opacity: .5;
-}
-
-.read-mine.is-match {
-  opacity: 1;
-  border-radius: var(--radius-s);
-  box-shadow: 0 0 0 2px var(--acc);
-}
-
 .read-yn {
   display: grid;
+  flex: 1 1 200px;
+  max-width: 240px;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .read-yn {
+    flex-basis: 100%;
+    max-width: none;
+  }
 }
 
 .read-yn-btn {

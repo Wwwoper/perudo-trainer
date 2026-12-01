@@ -910,20 +910,20 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCBids .read-bid-tag')).toHaveText(['Вопрос 1', 'Вопрос 2']);
         await expect(page.locator('#dCq')).not.toContainText('Учебный раунд');
         await expect(page.locator('#dCAsk .read-q')).toHaveCount(2);
-        await expect(page.locator('#dCAsk .read-q-title').first()).toContainText('есть ли в руке хоть одна');
-        {   // порядок: задание, ставка, «Что вы знаете», ответ
-          const q = page.locator('#dCAsk .read-q').first();
-          const ys = [];
-          for (const sel of ['.read-q-title', '.read-q-bid', '.read-know', '.read-yn']) ys.push((await q.locator(sel).boundingBox()).y);
-          expect([...ys].sort((a, b) => a - b)).toEqual(ys);
-          await expect(q.locator('.read-q-title')).toHaveClass(/exercise-task/);
-        }
+        await expect(page.locator('#dPanelC .exercise-title')).toHaveText(['Ситуация', 'Ставки раунда', 'Есть ли в руке хоть один такой кубик?']);
+        await expect(page.locator('#dCAsk .read-q .read-bid-tag')).toHaveText(['Вопрос 1', 'Вопрос 2']);
         await expect(page.locator('#dCAsk .read-yn-btn[data-v="yes"]').first()).toHaveText('Да');
         await expect(page.locator('#dCAsk .read-yn-btn[data-v="no"]').first()).toHaveText('Нет');
-        await expect(page.locator('#dCAsk .read-know')).toHaveCount(2);
-        await expect(page.locator('#dCAsk .read-know').first()).toContainText('Скрыто от вас');
-        await expect(page.locator('#dCAsk .read-know').first()).not.toContainText('ставка');
-        await expect(page.locator('#dCAsk .read-q-bid').first()).toContainText(/Ставка №\d+, /);
+        await expect(page.locator('#dCAsk .read-q-bid').first()).toContainText(/ставка №\d+/);
+        // метка вопроса, игрок, кубик, ставка и «Да / Нет» — одной компактной карточкой; вопрос не повторяется текстом
+        await expect(page.locator('#dCAsk')).not.toContainText('есть ли в руке хоть одна');
+        {
+          const q = page.locator('#dCAsk .read-q').first();
+          const row = (await q.locator('.read-q-row').boundingBox());
+          expect(row.height).toBeLessThan(160);
+        }
+        // «Что вы знаете» без режима новичка не показывается
+        await expect(page.locator('#dCAsk .read-know').first()).toBeHidden();
         await expect(page.locator('#dCq .exercise-title')).toHaveText('Ситуация');
         await expect(page.locator('#dCq')).toContainText('Ваши кубики:');
         await expect(page.locator('#dCq')).toContainText('Кубиков в руках:');
@@ -968,6 +968,8 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dBeginner')).not.toBeChecked();
         await expect(page.locator('#dCAsk .read-prior').first()).toBeHidden();
         await page.locator('#dBeginner').check();
+        await expect(page.locator('#dCAsk .read-know').first()).toContainText('Нужной цифры у вас');
+        await expect(page.locator('#dCAsk .read-know').first()).toContainText('Скрыто от вас');
         await expect(page.locator('#dCAsk .read-prior').first()).toBeVisible();
         await expect(page.locator('#dCAsk .read-prior').first()).toContainText('Начальный шанс');
         await page.reload();

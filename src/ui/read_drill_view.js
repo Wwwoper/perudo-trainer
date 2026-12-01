@@ -29,14 +29,17 @@ export function setupReadDrill() {
   let done = false;
   let series = null;   // ответы за сеанс для оценки серии; в хранилище не пишется
 
-  /** Карточка «Что вы знаете»: числа считаются сами, ваши подходящие кубики подсвечены. */
+  const plural = (n, one, few, many) => {
+    const m10 = n % 10; const m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    return m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+  };
+
+  /** Подсказка «Режима новичка» одной строкой: сколько нужных кубиков у вас и сколько скрыто; показывается только в этом режиме. */
   function knownHtml(q) {
     const k = knownFacts(task, q);
-    const dice = k.mineDice.map((d) =>
-      `<span class="read-mine${d.match ? ' is-match' : ''}">${renderDie(d.v, 'xs', task.wild && d.v === 1)}</span>`).join('');
     return '<div class="read-know">' +
-      `<p><b>Что вы знаете.</b> Кубиков у игрока: ${k.size}. Скрыто от вас: ${k.hidden}.</p>` +
-      `<p>Ваши кубики: <span class="read-mine-row">${dice}</span> Нужной цифры у вас: ${k.mine}.</p>` +
+      `<p>Нужной цифры у вас: ${k.mine}. Скрыто от вас: ${k.hidden} ${plural(k.hidden, 'кубик', 'кубика', 'кубиков')}.</p>` +
       `<p class="read-prior">${priorHint(q, task.wild)}</p></div>`;
   }
 
@@ -101,14 +104,16 @@ export function setupReadDrill() {
         `<span class="read-bid-who">${seatLabel(round, b.seat)}${cap}</span>${tag}` +
         `${renderBid(b.q, b.f)}</li>`;
     }).join('');
-    ask.innerHTML = task.questions.map((q) =>
-      `<div class="read-q" role="group" data-n="${q.n}" aria-labelledby="rdT${q.n}">` +
-      `<p class="exercise-task read-q-title" id="rdT${q.n}">${seatLabel(round, q.seat)}: есть ли в руке хоть одна ${renderDie(q.f, 's')}?</p>` +
-      `<p class="read-q-bid">Ставка №${q.n}, ${seatLabel(round, q.seat)}: ${renderBid(q.q, q.f)}</p>` +
-      knownHtml(q) +
+    ask.innerHTML = task.questions.map((q, i) =>
+      `<div class="read-q" role="group" data-n="${q.n}" aria-label="Вопрос ${i + 1}: ${escapeHtml(seatLabel(round, q.seat))}, ставка №${q.n}">` +
+      '<div class="read-q-row"><span class="read-q-who">' +
+      `<span class="read-bid-tag">Вопрос ${i + 1}</span>` +
+      `<b class="read-q-name">${seatLabel(round, q.seat)}</b>${renderDie(q.f, 's')}` +
+      `<span class="read-q-bid muted">ставка №${q.n}</span></span>` +
       '<div class="read-yn" role="group" aria-label="Ваш ответ">' +
       `<button type="button" class="read-yn-btn" data-n="${q.n}" data-v="yes" aria-pressed="false">Да</button>` +
-      `<button type="button" class="read-yn-btn" data-n="${q.n}" data-v="no" aria-pressed="false">Нет</button></div>` +
+      `<button type="button" class="read-yn-btn" data-n="${q.n}" data-v="no" aria-pressed="false">Нет</button></div></div>` +
+      knownHtml(q) +
       '</div>').join('');
     sync();
   }
