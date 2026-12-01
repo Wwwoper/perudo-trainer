@@ -110,6 +110,20 @@ def hand(rng, k):
     return [rng.randint(1, 6) for _ in range(k)]
 
 
+def climb(rng, count, minimal=False):
+    """Возможная по правилам лента ставок: каждая следующая строго выше предыдущей (больше количество либо та же
+    количество и цифра больше). Единицы не используются: у них свой порядок. `minimal` — самые мелкие шаги,
+    чтобы длинная лента (предел 60) укладывалась в число кубиков на столе."""
+    out, q, f = [], 1, rng.randint(2, 6) if not minimal else 2
+    for _ in range(count):
+        out.append((q, f))
+        if f < 6 and (minimal or rng.random() < 0.6):
+            f = f + 1 if minimal else rng.randint(f + 1, 6)
+        else:
+            q, f = q + 1, 2 if minimal else rng.randint(2, 6)
+    return out
+
+
 def table_dice(rng, i, players):
     """Кубики по игрокам; чередует эндшпиль, большой стол и обычный стол, чтобы метки были осмысленными."""
     if i % 5 == 0:                                   # эндшпиль: всего не больше 6
@@ -147,11 +161,11 @@ def make_moments(rng):
         total = sum(dice)
         kind = ["raise", "dudo", "calza"][i % 3]
         wild = rng.random() < 0.8
-        bid = {"q": rng.randint(1, max(1, total // 2)), "f": rng.randint(1, 6)}
+        bid = {"q": rng.randint(2, max(2, total // 2)), "f": rng.randint(1, 6)}
         played = {"q": bid["q"] + 1, "f": rng.randint(1, 6)} if kind == "raise" else None
         face = played["f"] if kind == "raise" else bid["f"]
         seat_others = [s for s in range(players) if s != me]
-        bids = [{"s": rng.choice(seat_others), "q": max(1, bid["q"] - 1), "f": bid["f"]},
+        bids = [{"s": rng.choice(seat_others), "q": bid["q"] - 1, "f": bid["f"]},
                 {"s": rng.choice(seat_others), "q": bid["q"], "f": bid["f"]}]
         p = round(rng.random(), 3)
         palifico = not wild
@@ -173,16 +187,15 @@ def make_rounds(rng):
     ts = EXPORTED_AT - 20 * DAY_MS
     for i in range(LIMITS["MAX_ROUNDS"]):
         ts += rng.randint(1, 12) * 3_600_000
-        n = rng.randint(2, 6)
+        n = 6 if i == 0 else rng.randint(2, 6)           # в предельном раунде полный стол: 6 игроков по 5 кубиков
         wild = rng.random() < 0.8
-        dice = [rng.randint(1, 5) for _ in range(n)]
+        dice = [5] * n if i == 0 else [rng.randint(1, 5) for _ in range(n)]
         hands = [hand(rng, k) for k in dice]
         me = rng.randrange(n)
-        total = sum(dice)
         n_bids = LIMITS["MAX_ROUND_BIDS"] if i == 0 else rng.randint(1, 12)   # один раунд с предельным числом ставок
-        bids = []
-        for j in range(n_bids):
-            bids.append({"s": j % n, "q": min(100, 1 + j // 3 + rng.randint(0, 1)), "f": rng.randint(1, 6)})
+        total = sum(dice)
+        ladder = [(q, f) for q, f in climb(rng, n_bids, minimal=i == 0) if q <= total]   # ставка не больше числа кубиков
+        bids = [{"s": j % n, "q": q, "f": f} for j, (q, f) in enumerate(ladder)]
         last = bids[-1]
         by = (last["s"] + 1) % n
         actual = sum(1 for h in hands for d in h if d == last["f"] or (wild and d == 1 and last["f"] != 1))
@@ -213,7 +226,7 @@ def make_queue(rng):
                 n = k + sum(ks)
                 if rule["n"][0] <= n <= rule["n"][1]:
                     break
-            bids = [{"s": j % opp, "q": min(n, 1 + j), "f": rng.randint(1, 6)} for j in range(rng.randint(3, 12))]
+            bids = [{"s": j % opp, "q": q, "f": f} for j, (q, f) in enumerate(climb(rng, rng.randint(3, 12)))]
             last = bids[-1]
             names = rng.sample(NAMES, opp)
             out.append({"mode": mode, "n": n, "h": hand(rng, k), "f": last["f"], "q": last["q"],

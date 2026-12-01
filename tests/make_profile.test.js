@@ -97,6 +97,19 @@ describe('тестовый профиль «max»', () => {
     assert.ok(moments.some((m) => m.tags.includes('lastDie')), 'есть последний кубик');
   });
 
+  it('ставки возможны по правилам: каждая следующая строго выше предыдущей и не больше кубиков на столе', () => {
+    const higher = (a, b) => b.q > a.q || (b.q === a.q && b.f > a.f);
+    const check = (bids, where, total) => {
+      bids.forEach((b, k) => {
+        if (k) assert.ok(higher(bids[k - 1], b), `${where}: ставка ${k + 1} (${b.q}×${b.f}) не выше ${bids[k - 1].q}×${bids[k - 1].f}`);
+        if (total) assert.ok(b.q <= total, `${where}: ставка ${b.q} больше ${total} кубиков`);
+      });
+    };
+    for (const r of raw.data['perudo.rounds']) check(r.bids, r.id, r.dice.reduce((a, b) => a + b, 0));
+    for (const m of raw.data['perudo.reviews']) check(m.ctx.bids, m.id);
+    raw.data['perudo.trainingQueue'].filter((q) => q.bids).forEach((q, k) => check(q.bids, `лестница ${k}`, q.n));
+  });
+
   it('файл в репозитории совпадает с генератором (после правок схемы: python3 tools/make_profile.py)', () => {
     const out = execFileSync('python3', ['-I', 'tools/make_profile.py', '--check'], { cwd: ROOT, encoding: 'utf8' });
     assert.match(out, /актуален/);
