@@ -892,7 +892,7 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCHint')).toBeEmpty();
         await page.locator('#dCCheck').click();
         await expect(page.locator('#dCfb .read-score')).toContainText(/\d из \d ответ/);
-        await expect(page.locator('#dCfb .read-end')).toContainText('Вскрытие: ставка');
+        await expect(page.locator('#dCfb .read-end, #dCfb .read-marks')).toHaveCount(0);   // ни меток «✓ 1», ни строки «Вскрытие»: то же видно в карточках ниже
         await expect(page.locator('#dCfb .read-hand-row').first()).toBeAttached();
         // результат — отдельный блок с заголовком (он в панели действий, а не среди вопросов)
         await expect(page.locator('#dCfb')).toHaveClass(/is-result/);
@@ -953,10 +953,7 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCCheck')).toBeEnabled();
         await page.locator('#dCCheck').click();
         await expect(page.locator('#dCfb .read-score')).toContainText('1 из 2 ответов верно');
-        await expect(page.locator('#dCfb .read-marks .read-mark')).toHaveText(['✓ 1', '✗ 2']);
-        await expect(page.locator('#dCfb .read-marks .is-bad')).toHaveCount(1);
-        await expect(page.locator('#dCfb .read-end')).toContainText('Вскрытие: ставка');
-        await expect(page.locator('#dCfb .read-end')).toContainText('верна — на столе 4, нужно было 3');
+        await expect(page.locator('#dCfb')).not.toContainText('Вскрытие:');
         await expect(page.locator('#dCfb .read-ans')).toHaveCount(2);
         await expect(page.locator('#dCfb .read-ans-head').first()).toContainText('Вопрос 1');
         await expect(page.locator('#dCfb')).toContainText('В руке 3 подходящих кубика из 3.');
@@ -976,8 +973,8 @@ test.describe('Учебные вкладки', () => {
           const row = await page.locator('#dCfb .read-hand-row').first().boundingBox();
           expect(row.height).toBeLessThan(60);   // пять кубиков помещаются в одну строку
         }
-        await expect(page.locator('#dCfb .read-hands')).toContainText(/Подходят к ставке .*: \d( \+ \d)* = \d/);
-        await expect(page.locator('#dCfb .read-hand-count')).toHaveCount(3);
+        await expect(page.locator('#dCfb .read-hands')).not.toContainText('Подходят к ставке');
+        await expect(page.locator('#dCfb .read-hand-dice .die.is-dim, #dCfb .read-hand-dice .read-die')).toHaveCount(0);   // руки без подсветки: цифры в вопросах разные
         // серия плитками, вывод по числу ответов
         await expect(page.locator('#dCfb .read-tile')).toHaveText([/из 2\s*Вы/, /из 2\s*Простой счёт кубиков/]);
         await expect(page.locator('#dCfb .read-series-verdict')).toContainText('Пока мало данных: выводы после 10 ответов (сейчас 2).');

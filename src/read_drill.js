@@ -193,7 +193,7 @@ export const ANSWERS = Object.freeze(['yes', 'no']);
  * @param {object} round тот же раунд, из которого собрано задание
  * @param {object} task результат buildReadTask
  * @param {Object<number,'yes'|'no'>} answers номер ставки → ответ на «есть ли в руке автора нужная цифра»
- * @returns {{items: object[], good: number, guessGood: number, total: number, outcome: string, end: object|null}|null}
+ * @returns {{items: object[], good: number, guessGood: number, total: number}|null}
  *   null, если ответы неполные или неверные.
  *   item.ok — ответ совпал с рукой; item.guessOk — совпала бы догадка «по начальному шансу»
  *   (да, если шанс цифры у такого числа кубиков не ниже половины);
@@ -225,29 +225,7 @@ export function checkReadAnswers(round, task, answers) {
     if (!it.ok) it.notes.push(`По числу кубиков шанс «Да» был около ${Math.round(it.prior * 100)} %.`);
     if (it.truth === 'none') it.notes.push('Это ещё не блеф: ставка могла опираться на кубики других игроков.');
   }
-  const last = round.bids[round.bids.length - 1];
-  const e = round.end;
-  const head = e.kind === 'calza' ? `Calza на ${last.q}×${last.f}` : `Проверка ставки ${last.q}×${last.f}`;
-  const verdict = e.kind === 'calza' ? (e.ok ? 'точно' : 'мимо') : (e.ok ? 'ставка верна' : 'ставка ложна');
-  const outcome = `${head}: на столе ${e.actual}, ${verdict}.`;
-  return { items, good, guessGood, total: items.length, outcome, end: endSummary(round) };
-}
-
-/**
- * Итог вскрытия для строки «Вскрытие» в разборе: чья ставка, как закончился раунд и сколько кубиков на столе.
- * @param {object} round раунд с bids и end
- * @returns {{kind:'dudo'|'calza', q:number, f:number, ok:boolean, actual:number, lead:string, verdict:string, detail:string}|null}
- */
-export function endSummary(round) {
-  const e = round?.end;
-  const last = Array.isArray(round?.bids) ? round.bids[round.bids.length - 1] : null;
-  if (!e || !last) return null;
-  const calza = e.kind === 'calza';
-  const verdict = calza ? (e.ok ? 'точно' : 'мимо') : (e.ok ? 'верна' : 'ложна');
-  let detail;
-  if (calza) detail = e.ok ? `на столе ровно ${e.actual}` : `на столе ${e.actual} вместо ${last.q}`;
-  else detail = e.ok ? `на столе ${e.actual}, нужно было ${last.q}` : `на столе ${e.actual} из ${last.q}`;
-  return { kind: calza ? 'calza' : 'dudo', q: last.q, f: last.f, ok: !!e.ok, actual: e.actual, lead: calza ? 'Calza на' : 'Вскрытие: ставка', verdict, detail };
+  return { items, good, guessGood, total: items.length };
 }
 
 /** Минимум ответов за сеанс, после которого серия сравнивается с догадкой по числу кубиков у автора. */
@@ -281,22 +259,6 @@ export function seriesSummary(series, { min = MIN_SERIES } = {}) {
   else if (gain <= -SURE_GAP) verdict = 'Пока простой счёт кубиков точнее. Следите, менял ли игрок цифру и сколько у него кубиков.';
   else verdict = 'Разница с простым счётом мала — сыграйте ещё раунды.';
   return { n: series.n, good: series.good, guess: series.guess, verdict };
-}
-
-const DIGIT_PLURAL = { 1: 'единицы', 2: 'двойки', 3: 'тройки', 4: 'четвёрки', 5: 'пятёрки', 6: 'шестёрки' };
-
-/**
- * Сколько кубиков у каждого игрока подходит к последней ставке (то, что считается при вскрытии).
- * @param {object} round раунд с hands, bids и wild
- * @returns {{face:number, counts:number[], total:number, label:string}|null}
- */
-export function matchCounts(round) {
-  const last = Array.isArray(round?.bids) ? round.bids[round.bids.length - 1] : null;
-  if (!last || !Array.isArray(round.hands)) return null;
-  const counts = round.hands.map((h) => (Array.isArray(h) ? h : []).filter((d) => dieMatches(d, last.f, !!round.wild)).length);
-  const word = DIGIT_PLURAL[last.f] || String(last.f);
-  const label = round.wild && last.f !== 1 ? `${word} и единицы-джокеры` : word;
-  return { face: last.f, counts, total: counts.reduce((a, b) => a + b, 0), label };
 }
 
 /**

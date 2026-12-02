@@ -143,43 +143,15 @@
 }
 
 /* Итог разбора «Читай вскрытие»: крупное число, метки ответов и строка вскрытия */
+/* Итог разбора «Читай вскрытие»: крупное число и подпись */
 .read-score {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin-bottom: var(--space-2);
+  margin: 0 0 var(--space-2);
 }
 
-.read-score-main b {
+.read-score b {
   font-size: var(--fs-number);
   line-height: 1;
   font-variant-numeric: tabular-nums;
-}
-
-.read-marks {
-  display: flex;
-  gap: var(--space-1);
-  margin-left: auto;
-}
-
-.read-mark {
-  padding: 1px var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.read-mark.is-ok {
-  border-color: var(--ok);
-  color: var(--ok);
-}
-
-.read-mark.is-bad {
-  border-color: var(--bad);
-  color: var(--bad);
 }
 
 /* Карточки ответов в разборе: метка, фраза, рука игрока (неподходящие кубики приглушены) */
@@ -260,17 +232,6 @@
 
 .read-legend {
   margin: 0 0 var(--space-3);
-}
-
-.read-end {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-s);
-  background: var(--surface-1);
 }
 
 .exercise-result-title {
@@ -568,12 +529,6 @@
 .read-hand-dice {
   display: flex;
   gap: var(--space-1);
-}
-
-.read-hand-count {
-  margin-left: auto;
-  color: var(--mut);
-  font-variant-numeric: tabular-nums;
 }
 
 .read-sim {

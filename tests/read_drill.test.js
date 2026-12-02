@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { BOT_NAMES } from '../src/bots.js';
-import { addReadResult, canRead, seatLabel, seatNames, priorHas, pickReadRound, buildReadTask, checkReadAnswers, endSummary, addSeries, seriesSummary, matchCounts, feedRows, knownFacts, priorHint, MAX_QUESTIONS } from '../src/read_drill.js';
+import { addReadResult, canRead, seatLabel, seatNames, priorHas, pickReadRound, buildReadTask, checkReadAnswers, addSeries, seriesSummary, feedRows, knownFacts, priorHint, MAX_QUESTIONS } from '../src/read_drill.js';
 import { sanitizeRound } from '../src/rounds.js';
 import { BANNED } from '../src/situation_text.js';
 
@@ -198,28 +198,6 @@ describe('серия за сеанс', () => {
   });
 });
 
-describe('matchCounts', () => {
-  test('подходящие к последней ставке кубики по игрокам; сумма равна кубикам на столе', () => {
-    const r = mk();   // последняя ставка 3×5, единицы — джокеры; руки [2,3,5], [5,5,1], [4,6,2]
-    const m = matchCounts(r);
-    assert.deepEqual(m.counts, [1, 3, 0]);
-    assert.equal(m.total, 4);
-    assert.equal(m.total, r.end.actual);
-    assert.equal(m.label, 'пятёрки и единицы-джокеры');
-    assert.equal(m.face, 5);
-  });
-  test('Палифико и ставка на единицы: джокеров в подписи нет', () => {
-    const p = sanitizeRound({ ...mk(), wild: false, hands: [[2, 3, 5], [5, 5, 1], [4, 6, 2]], end: { kind: 'dudo', by: 0, bidder: 1, actual: 3, ok: true } });
-    const mp = matchCounts(p);
-    assert.deepEqual(mp.counts, [1, 2, 0]);
-    assert.equal(mp.label, 'пятёрки');
-  });
-  test('нет ставок — null', () => {
-    assert.equal(matchCounts({ hands: [[1]], bids: [] }), null);
-    assert.equal(matchCounts(null), null);
-  });
-});
-
 describe('seatLabel и итог раунда', () => {
   test('«Вы» для вашего места, имена из списка ботов для остальных', () => {
     const r = mk();
@@ -249,43 +227,6 @@ describe('seatLabel и итог раунда', () => {
   test('нестандартный раунд не роняет: без мест — пусто, место вне раунда — запасная подпись', () => {
     assert.deepEqual(seatNames({ id: 'x', me: 0 }), []);
     assert.equal(seatLabel({ id: 'x', me: 0, dice: [1, 1] }, 5), 'Игрок 6');
-  });
-  test('итог: проверка ставки и Calza', () => {
-    const r = mk();
-    const t = buildReadTask(r, { rnd: () => 0 });
-    const ans = { 1: 'yes', 3: 'yes' };
-    assert.equal(checkReadAnswers(r, t, ans).outcome, 'Проверка ставки 3×5: на столе 4, ставка верна.');
-    const c = sanitizeRound({ ...r, bids: [{ s: 2, q: 1, f: 4 }, { s: 0, q: 2, f: 4 }, { s: 1, q: 4, f: 5 }], end: { kind: 'calza', by: 0, bidder: 1, actual: 4, ok: true } });
-    assert.equal(checkReadAnswers(c, buildReadTask(c, { rnd: () => 0 }), ans).outcome, 'Calza на 4×5: на столе 4, точно.');
-    const m = sanitizeRound({ ...c, end: { kind: 'calza', by: 0, bidder: 1, actual: 4, ok: false }, bids: [{ s: 2, q: 1, f: 4 }, { s: 0, q: 2, f: 4 }, { s: 1, q: 3, f: 5 }] });
-    assert.equal(checkReadAnswers(m, buildReadTask(m, { rnd: () => 0 }), ans).outcome, 'Calza на 3×5: на столе 4, мимо.');
-  });
-});
-
-describe('endSummary', () => {
-  const base = mk();
-  test('проверка ставки: ложна — «на столе N из Q», верна — «на столе N, нужно было Q»', () => {
-    const lie = { ...base, end: { kind: 'dudo', by: 0, bidder: 1, actual: 2, ok: false } };
-    assert.deepEqual(endSummary(lie), { kind: 'dudo', q: 3, f: 5, ok: false, actual: 2, lead: 'Вскрытие: ставка', verdict: 'ложна', detail: 'на столе 2 из 3' });
-    assert.equal(endSummary(base).verdict, 'верна');
-    assert.equal(endSummary(base).detail, 'на столе 4, нужно было 3');
-  });
-  test('Calza: точно — «ровно N», мимо — «N вместо Q»', () => {
-    const hit = endSummary({ ...base, end: { kind: 'calza', by: 0, bidder: 1, actual: 3, ok: true } });
-    assert.equal(hit.lead, 'Calza на');
-    assert.equal(hit.verdict, 'точно');
-    assert.equal(hit.detail, 'на столе ровно 3');
-    const miss = endSummary({ ...base, end: { kind: 'calza', by: 0, bidder: 1, actual: 4, ok: false } });
-    assert.equal(miss.verdict, 'мимо');
-    assert.equal(miss.detail, 'на столе 4 вместо 3');
-  });
-  test('нет ставок или конца раунда — null; результат проверки несёт end', () => {
-    assert.equal(endSummary(null), null);
-    assert.equal(endSummary({ bids: [], end: { kind: 'dudo' } }), null);
-    assert.equal(endSummary({ bids: [{ s: 0, q: 1, f: 2 }] }), null);
-    const r = mk();
-    const t = buildReadTask(r, { rnd: () => 0 });
-    assert.equal(checkReadAnswers(r, t, { 1: 'yes', 3: 'yes' }).end.verdict, 'верна');
   });
 });
 

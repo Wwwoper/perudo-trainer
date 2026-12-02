@@ -6,7 +6,7 @@
 import { getRounds, updateStats, getSettings, setSettings } from '../storage.js';
 import { renderBid, renderHand, renderDie, renderHiddenDice, escapeHtml } from '../table.js';
 import { $ } from './common.js';
-import { pickReadRound, buildReadTask, checkReadAnswers, seatLabel as rawSeatLabel, addReadResult, canRead, addSeries, seriesSummary, matchCounts, feedRows, knownFacts, priorHint } from '../read_drill.js';
+import { pickReadRound, buildReadTask, checkReadAnswers, seatLabel as rawSeatLabel, addReadResult, canRead, addSeries, seriesSummary, feedRows, knownFacts, priorHint } from '../read_drill.js';
 import { makeSimRound, chooseSource, isSimRound } from '../read_sim.js';
 import { verdictMark } from '../quiz_text.js';
 
@@ -164,12 +164,9 @@ export function setupReadDrill() {
       `<div class="read-ans-hand">${round.hands[it.seat].slice().sort().map((d) => dieHtml(d, it.f)).join('')}</div>` +
       `<p class="read-ans-fact">${it.fact}</p>` +
       it.notes.map((n) => `<p class="read-ans-note muted">${n}</p>`).join('') + '</div>').join('');
-    const mc = matchCounts(round);
-    const handsHtml = mc ? round.hands.map((h, i) =>
+    const handsHtml = round.hands.map((h, i) =>
       `<div class="read-hand-row"><span class="read-hand-who">${seatLabel(round, i)}</span>` +
-      `<span class="read-hand-dice">${h.slice().sort().map((d) => dieHtml(d, mc.face)).join('')}</span>` +
-      `<span class="read-hand-count" aria-label="подходит: ${mc.counts[i]}">${mc.counts[i]}</span></div>`).join('') : '';
-    const sumHtml = mc ? `<p class="read-ans-note muted">Подходят к ставке ${renderBid(round.bids[round.bids.length - 1].q, mc.face)}: ${mc.counts.join(' + ')} = ${mc.total} (${mc.label}).</p>` : '';
+      `<span class="read-hand-dice">${renderHand(h, round.wild, 's')}</span></div>`).join('');
     const seriesBlock = ss
       ? '<div class="read-series"><h4 class="exercise-title">Серия за сеанс</h4><div class="read-tiles">' +
         `<div class="read-tile"><b>${ss.good} из ${ss.n}</b><span class="muted">Вы</span></div>` +
@@ -179,17 +176,11 @@ export function setupReadDrill() {
     const legend = round.wild
       ? 'Подходящие кубики — с нужной цифрой и единицы-джокеры (оранжевые). Остальные приглушены.'
       : 'Подходящие кубики — только с нужной цифрой: в этом раунде Палифико, единицы обычные. Остальные приглушены.';
-    const marks = res.items.map((it, i) =>
-      `<span class="read-mark ${it.ok ? 'is-ok' : 'is-bad'}" aria-label="Вопрос ${i + 1}: ${it.ok ? 'верно' : 'неверно'}">${it.ok ? '✓' : '✗'} ${i + 1}</span>`).join('');
-    const end = res.end;
-    const endHtml = end
-      ? `<p class="read-end"><b>${end.lead}</b> ${renderBid(end.q, end.f)} <b>${end.verdict}</b> — ${end.detail}</p>` : '';
     fb.innerHTML =
       '<h3 class="exercise-result-title">Разбор</h3>' +
-      `<div class="read-score"><span class="read-score-main"><b>${res.good} из ${res.total}</b> <span class="muted">${plural(res.total, 'ответа', 'ответов', 'ответов')} верно</span></span>` +
-      `<span class="read-marks">${marks}</span></div>` + endHtml +
+      `<p class="read-score"><b>${res.good} из ${res.total}</b> <span class="muted">${plural(res.total, 'ответа', 'ответов', 'ответов')} верно</span></p>` +
       `<h4 class="exercise-title">Ваши ответы</h4>${answersHtml}<p class="read-legend muted">${legend}</p>` +
-      `<details class="read-hands"${window.matchMedia?.('(min-width: 720px)').matches ? ' open' : ''}><summary>Все руки при вскрытии</summary>${handsHtml}${sumHtml}</details>` +
+      `<details class="read-hands"${window.matchMedia?.('(min-width: 720px)').matches ? ' open' : ''}><summary>Все руки при вскрытии</summary>${handsHtml}</details>` +
       seriesBlock;
     sync();
   };
