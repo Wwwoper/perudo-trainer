@@ -6,7 +6,7 @@
 import { getRounds, updateStats, getSettings, setSettings } from '../storage.js';
 import { renderBid, renderHand, renderDie, escapeHtml } from '../table.js';
 import { $ } from './common.js';
-import { pickReadRound, buildReadTask, checkReadAnswers, seatLabel as rawSeatLabel, addReadResult, canRead, addSeries, seriesLines, feedRows, knownFacts, priorHint } from '../read_drill.js';
+import { pickReadRound, buildReadTask, checkReadAnswers, seatLabel as rawSeatLabel, addReadResult, canRead, addSeries, seriesSummary, matchCounts, feedRows, knownFacts, priorHint } from '../read_drill.js';
 import { makeSimRound, chooseSource, isSimRound } from '../read_sim.js';
 import { verdictMark } from '../quiz_text.js';
 
@@ -81,6 +81,8 @@ export function setupReadDrill() {
     for (const k of Object.keys(answers)) delete answers[k];
     fb.innerHTML = '';
     fb.classList.remove('is-result');
+    btn.classList.add('btn-primary');
+    btn.querySelector('.btn-main').textContent = 'Проверить';
     if (!round || !task) { round = null; task = null; show(false); sync(); return; }
     seen.add(round.id);
     show(true);
@@ -137,16 +139,16 @@ export function setupReadDrill() {
     done = true;
     if (!isSimRound(round)) updateStats((S) => { S.byTag = addReadResult(S.byTag, res); });
     series = addSeries(series, res);
-    const seriesHtml = seriesLines(series).map((l) => `<li>${l}</li>`).join('');
+    const ss = seriesSummary(series);
     for (const it of res.items) {
       const box = ask.querySelector(`.read-q[data-n="${it.n}"]`);
       box?.classList.add(it.ok ? 'is-ok' : 'is-bad');
       box?.querySelector(`.read-yn-btn[data-v="${it.has ? 'yes' : 'no'}"]`)?.classList.add('is-right');
     }
     ask.querySelectorAll('.read-yn-btn').forEach((i) => { i.disabled = true; });
-    const hands = round.hands.map((h, i) =>
-      `<div class="read-hand-row"><span class="read-hand-who">${seatLabel(round, i)}</span>${renderHand(h, round.wild, 'sm')}</div>`).join('');
     fb.classList.add('is-result');
+    btn.classList.remove('btn-primary');
+    btn.querySelector('.btn-main').textContent = 'Проверено';
     const dieHtml = (d, f) => {
       const match = d === f || (round.wild && d === 1);
       return `<span class="read-die${match ? '' : ' is-dim'}">${renderDie(d, 's', round.wild && d === 1 && f !== 1)}</span>`;
@@ -159,6 +161,18 @@ export function setupReadDrill() {
       `<div class="read-ans-hand">${round.hands[it.seat].slice().sort().map((d) => dieHtml(d, it.f)).join('')}</div>` +
       `<p class="read-ans-fact">${it.fact}</p>` +
       it.notes.map((n) => `<p class="read-ans-note muted">${n}</p>`).join('') + '</div>').join('');
+    const mc = matchCounts(round);
+    const handsHtml = mc ? round.hands.map((h, i) =>
+      `<div class="read-hand-row"><span class="read-hand-who">${seatLabel(round, i)}</span>` +
+      `<span class="read-hand-dice">${h.slice().sort().map((d) => dieHtml(d, mc.face)).join('')}</span>` +
+      `<span class="read-hand-count" aria-label="подходит: ${mc.counts[i]}">${mc.counts[i]}</span></div>`).join('') : '';
+    const sumHtml = mc ? `<p class="read-ans-note muted">Подходят к ставке ${renderBid(round.bids[round.bids.length - 1].q, mc.face)}: ${mc.counts.join(' + ')} = ${mc.total} (${mc.label}).</p>` : '';
+    const seriesBlock = ss
+      ? '<div class="read-series"><h4 class="exercise-title">Серия за сеанс</h4><div class="read-tiles">' +
+        `<div class="read-tile"><b>${ss.good} из ${ss.n}</b><span class="muted">Вы</span></div>` +
+        `<div class="read-tile"><b>${ss.guess} из ${ss.n}</b><span class="muted">Простой счёт кубиков</span></div></div>` +
+        '<p class="read-ans-note muted">Простой счёт — ответ без чтения ставок, только по числу кубиков у игрока.</p>' +
+        `<p class="read-series-verdict">${ss.verdict}</p></div>` : '';
     const legend = round.wild
       ? 'Подходящие кубики — с нужной цифрой и единицы-джокеры (оранжевые). Остальные приглушены.'
       : 'Подходящие кубики — только с нужной цифрой: в этом раунде Палифико, единицы обычные. Остальные приглушены.';
@@ -172,8 +186,8 @@ export function setupReadDrill() {
       `<div class="read-score"><span class="read-score-main"><b>${res.good} из ${res.total}</b> <span class="muted">${plural(res.total, 'ответа', 'ответов', 'ответов')} верно</span></span>` +
       `<span class="read-marks">${marks}</span></div>` + endHtml +
       `<h4 class="exercise-title">Ваши ответы</h4>${answersHtml}<p class="read-legend muted">${legend}</p>` +
-      `<div class="read-series"><b>Серия за сеанс</b><ul class="read-lines">${seriesHtml}</ul></div>` +
-      `<div class="read-hands" aria-label="Руки при вскрытии">${hands}</div>`;
+      `<details class="read-hands"${window.matchMedia?.('(min-width: 720px)').matches ? ' open' : ''}><summary>Все руки при вскрытии</summary>${handsHtml}${sumHtml}</details>` +
+      seriesBlock;
     sync();
   };
 

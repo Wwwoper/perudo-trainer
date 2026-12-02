@@ -299,6 +299,18 @@
   grid-template-columns: 1.6fr 1fr;
 }
 
+/* После проверки «Читай вскрытие» следующее действие — «Новое»: оно главное и шире, «Проверено» уходит на второй план */
+#dDock:has([data-drill-for="C"]:not(.hide) .is-result) .dock-buttons {
+  grid-template-columns: 1fr 1.6fr;
+}
+
+#dDock:has([data-drill-for="C"]:not(.hide) .is-result) #dNew {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
 
 /* Телефон: панель всегда у нижнего края, даже если содержимого мало.
    72 = шапка раздела (44 + 8) и отступы main (2 × 8) + запас */

@@ -890,7 +890,7 @@ test.describe('Учебные вкладки', () => {
         await page.locator('#dCCheck').click();
         await expect(page.locator('#dCfb .read-score')).toContainText(/\d из \d ответ/);
         await expect(page.locator('#dCfb .read-end')).toContainText('Вскрытие: ставка');
-        await expect(page.locator('#dCfb .read-hand-row').first()).toBeVisible();
+        await expect(page.locator('#dCfb .read-hand-row').first()).toBeAttached();
         // результат — отдельный блок с заголовком (он в панели действий, а не среди вопросов)
         await expect(page.locator('#dCfb')).toHaveClass(/is-result/);
         await expect(page.locator('#dCfb .exercise-result-title')).toHaveText('Разбор');
@@ -956,7 +956,27 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCfb .read-ans.is-ok .read-die.is-dim')).toHaveCount(2);
         await expect(page.locator('#dCfb .read-ans-hand .die.wild')).toHaveCount(1);
         await expect(page.locator('#dCfb .read-legend')).toContainText('единицы-джокеры');
-        await expect(page.locator('#dCfb .read-hand-row')).toHaveCount(3);
+        // «Все руки»: на широком экране раскрыты, на телефоне свёрнуты; кубики одной строкой, сумма подходящих
+        const wide = page.viewportSize().width >= 720;
+        expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(wide);
+        await page.locator('#dCfb .read-hands > summary').click();
+        expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(!wide);
+        if (!wide) {
+          const row = await page.locator('#dCfb .read-hand-row').first().boundingBox();
+          expect(row.height).toBeLessThan(60);   // пять кубиков помещаются в одну строку
+        }
+        await expect(page.locator('#dCfb .read-hands')).toContainText(/Подходят к ставке .*: \d( \+ \d)* = \d/);
+        await expect(page.locator('#dCfb .read-hand-count')).toHaveCount(3);
+        // серия плитками, вывод по числу ответов
+        await expect(page.locator('#dCfb .read-tile')).toHaveText([/из 2\s*Вы/, /из 2\s*Простой счёт кубиков/]);
+        await expect(page.locator('#dCfb .read-series-verdict')).toContainText('Пока мало данных: выводы после 10 ответов (сейчас 2).');
+        // после проверки главная кнопка — «Новое», «Проверить» превращается в «Проверено»
+        await expect(page.locator('#dCCheck')).toHaveText('Проверено');
+        await expect(page.locator('#dCCheck')).not.toHaveClass(/btn-primary/);
+        const [bNew, bCheck] = await Promise.all([page.locator('#dNew').boundingBox(), page.locator('#dCCheck').boundingBox()]);
+        expect(bNew.width).toBeGreaterThan(bCheck.width);
+        const bgOf = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).backgroundColor);
+        expect(await bgOf('#dNew')).not.toBe(await bgOf('#dCCheck'));   // «Новое» залито акцентом, «Проверено» — нет
         await expect(page.locator('.read-q.is-ok')).toHaveCount(1);
         await expect(page.locator('.read-q.is-bad')).toHaveCount(1);
         await expect(page.locator('.read-q .read-q-verdict')).toHaveCount(0);   // вердикт — только в разборе
@@ -965,6 +985,8 @@ test.describe('Учебные вкладки', () => {
         expect(await page.locator('#dCfb').textContent()).not.toMatch(/обманщик|врёт/i);
         // «Новое» даёт чистое задание
         await page.click('#dNew');
+        await expect(page.locator('#dCCheck')).toHaveText('Проверить');
+        await expect(page.locator('#dCCheck')).toHaveClass(/btn-primary/);
         await expect(page.locator('#dCfb')).toBeEmpty();
         await expect(page.locator('#dCAsk .read-yn-btn.on')).toHaveCount(0);
         await expect(page.locator('#dCCheck')).toBeDisabled();

@@ -267,24 +267,36 @@ export function addSeries(series, res) {
 /** Разница в ответах, меньше которой серия не считается лучше или хуже догадки (как в «Читай стол»). */
 export const SURE_GAP = 3;
 
-/** Строки оценки серии: сколько угадано и как это соотносится с догадкой только по числу кубиков у автора. */
-export function seriesLines(series, { min = MIN_SERIES } = {}) {
-  if (!series || !Number.isInteger(series.n) || series.n < 1) return [];
-  const lines = [
-    `Угадано за сеанс: ${series.good} из ${series.n}.`,
-    `Если отвечать только по числу кубиков у автора, без чтения ставок, угадали бы ${series.guess} из ${series.n}.`,
-  ];
+/**
+ * Итог серии за сеанс для плиток и вывода: сколько верных ответов у вас и у простого счёта кубиков.
+ * @param {{n:number, good:number, guess:number}|null} series
+ * @returns {{n:number, good:number, guess:number, verdict:string}|null} null, если ответов ещё нет
+ */
+export function seriesSummary(series, { min = MIN_SERIES } = {}) {
+  if (!series || !Number.isInteger(series.n) || series.n < 1) return null;
   const gain = series.good - series.guess;
-  if (series.n < min) {
-    lines.push(`Серия короткая: выводы после ${min} ответов.`);
-  } else if (gain >= SURE_GAP) {
-    lines.push(`Вы читаете ставки лучше: на ${gain} ${gain < 5 ? 'ответа' : 'ответов'} больше.`);
-  } else if (gain <= -SURE_GAP) {
-    lines.push('Пока догадка по числу кубиков угадывает чаще. Обратите внимание на то, повышал ли автор цифру и сколько у него кубиков.');
-  } else {
-    lines.push('Разница с догадкой мала, судить рано: сыграйте ещё несколько раундов.');
-  }
-  return lines;
+  let verdict;
+  if (series.n < min) verdict = `Пока мало данных: выводы после ${min} ответов (сейчас ${series.n}).`;
+  else if (gain >= SURE_GAP) verdict = `Вы читаете ставки лучше, чем простой счёт кубиков: на ${gain} ${plural(gain, 'ответ', 'ответа', 'ответов')} больше.`;
+  else if (gain <= -SURE_GAP) verdict = 'Пока простой счёт кубиков точнее. Следите, менял ли игрок цифру и сколько у него кубиков.';
+  else verdict = 'Разница с простым счётом мала — сыграйте ещё раунды.';
+  return { n: series.n, good: series.good, guess: series.guess, verdict };
+}
+
+const DIGIT_PLURAL = { 1: 'единицы', 2: 'двойки', 3: 'тройки', 4: 'четвёрки', 5: 'пятёрки', 6: 'шестёрки' };
+
+/**
+ * Сколько кубиков у каждого игрока подходит к последней ставке (то, что считается при вскрытии).
+ * @param {object} round раунд с hands, bids и wild
+ * @returns {{face:number, counts:number[], total:number, label:string}|null}
+ */
+export function matchCounts(round) {
+  const last = Array.isArray(round?.bids) ? round.bids[round.bids.length - 1] : null;
+  if (!last || !Array.isArray(round.hands)) return null;
+  const counts = round.hands.map((h) => (Array.isArray(h) ? h : []).filter((d) => dieMatches(d, last.f, !!round.wild)).length);
+  const word = DIGIT_PLURAL[last.f] || String(last.f);
+  const label = round.wild && last.f !== 1 ? `${word} и единицы-джокеры` : word;
+  return { face: last.f, counts, total: counts.reduce((a, b) => a + b, 0), label };
 }
 
 /**

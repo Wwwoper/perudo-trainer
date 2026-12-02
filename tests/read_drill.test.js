@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { BOT_NAMES } from '../src/bots.js';
-import { addReadResult, canRead, seatLabel, seatNames, priorHas, pickReadRound, buildReadTask, checkReadAnswers, endSummary, addSeries, seriesLines, feedRows, knownFacts, priorHint, MAX_QUESTIONS } from '../src/read_drill.js';
+import { addReadResult, canRead, seatLabel, seatNames, priorHas, pickReadRound, buildReadTask, checkReadAnswers, endSummary, addSeries, seriesSummary, matchCounts, feedRows, knownFacts, priorHint, MAX_QUESTIONS } from '../src/read_drill.js';
 import { sanitizeRound } from '../src/rounds.js';
 import { BANNED } from '../src/situation_text.js';
 
@@ -175,26 +175,48 @@ describe('серия за сеанс', () => {
     assert.deepEqual(addSeries({ n: 2, good: 1, guess: 1 }, null), { n: 2, good: 1, guess: 1 });
     assert.deepEqual(addSeries(null, { total: 0 }), { n: 0, good: 0, guess: 0 });
   });
-  test('строки: пустая серия — пусто, короткая — осторожный вывод', () => {
-    assert.deepEqual(seriesLines(null), []);
-    assert.deepEqual(seriesLines({ n: 0, good: 0, guess: 0 }), []);
-    const l = seriesLines({ n: 4, good: 3, guess: 2 });
-    assert.match(l[0], /Угадано за сеанс: 3 из 4/);
-    assert.match(l[1], /угадали бы 2 из 4/);
-    assert.match(l[2], /Серия короткая/);
+  test('итог: пустая серия — null, короткая — осторожный вывод с числом ответов', () => {
+    assert.equal(seriesSummary(null), null);
+    assert.equal(seriesSummary({ n: 0, good: 0, guess: 0 }), null);
+    const s = seriesSummary({ n: 4, good: 3, guess: 2 });
+    assert.deepEqual([s.n, s.good, s.guess], [4, 3, 2]);
+    assert.equal(s.verdict, 'Пока мало данных: выводы после 10 ответов (сейчас 4).');
   });
-  test('после 10 ответов: лучше, мало для вывода, хуже догадки', () => {
-    assert.match(seriesLines({ n: 10, good: 8, guess: 5 })[2], /лучше: на 3 ответа больше/);
-    assert.match(seriesLines({ n: 10, good: 10, guess: 4 })[2], /на 6 ответов больше/);
-    assert.match(seriesLines({ n: 10, good: 6, guess: 5 })[2], /судить рано/);
-    assert.match(seriesLines({ n: 10, good: 5, guess: 5 })[2], /судить рано/);
-    assert.match(seriesLines({ n: 10, good: 4, guess: 7 })[2], /угадывает чаще/);
+  test('после 10 ответов: лучше, мало для вывода, хуже простого счёта', () => {
+    assert.equal(seriesSummary({ n: 10, good: 8, guess: 5 }).verdict, 'Вы читаете ставки лучше, чем простой счёт кубиков: на 3 ответа больше.');
+    assert.match(seriesSummary({ n: 10, good: 10, guess: 4 }).verdict, /на 6 ответов больше/);
+    assert.match(seriesSummary({ n: 12, good: 9, guess: 8 }).verdict, /мала — сыграйте ещё/);
+    assert.match(seriesSummary({ n: 10, good: 5, guess: 5 }).verdict, /мала — сыграйте ещё/);
+    assert.match(seriesSummary({ n: 10, good: 4, guess: 7 }).verdict, /простой счёт кубиков точнее/);
   });
-  test('в строках серии нет слов «начальный шанс»: они относятся к режиму новичка', () => {
-    for (const g of [8, 5, 3]) for (const l of seriesLines({ n: 10, good: g, guess: 5 })) assert.ok(!/начальн/i.test(l), l);
+  test('в выводе серии нет слов «начальный шанс» и «автор», нет запрещённых формулировок', () => {
+    for (const g of [8, 7, 5, 4, 3]) {
+      const v = seriesSummary({ n: 10, good: g, guess: 5 }).verdict;
+      assert.ok(!/начальн|автор/i.test(v), v);
+      for (const re of BANNED) assert.ok(!re.test(v), `${re}: ${v}`);
+    }
   });
-  test('тексты без запрещённых формулировок', () => {
-    for (const g of [7, 5, 4]) for (const l of seriesLines({ n: 10, good: g, guess: 5 })) for (const re of BANNED) assert.ok(!re.test(l), `${re}: ${l}`);
+});
+
+describe('matchCounts', () => {
+  test('подходящие к последней ставке кубики по игрокам; сумма равна кубикам на столе', () => {
+    const r = mk();   // последняя ставка 3×5, единицы — джокеры; руки [2,3,5], [5,5,1], [4,6,2]
+    const m = matchCounts(r);
+    assert.deepEqual(m.counts, [1, 3, 0]);
+    assert.equal(m.total, 4);
+    assert.equal(m.total, r.end.actual);
+    assert.equal(m.label, 'пятёрки и единицы-джокеры');
+    assert.equal(m.face, 5);
+  });
+  test('Палифико и ставка на единицы: джокеров в подписи нет', () => {
+    const p = sanitizeRound({ ...mk(), wild: false, hands: [[2, 3, 5], [5, 5, 1], [4, 6, 2]], end: { kind: 'dudo', by: 0, bidder: 1, actual: 3, ok: true } });
+    const mp = matchCounts(p);
+    assert.deepEqual(mp.counts, [1, 2, 0]);
+    assert.equal(mp.label, 'пятёрки');
+  });
+  test('нет ставок — null', () => {
+    assert.equal(matchCounts({ hands: [[1]], bids: [] }), null);
+    assert.equal(matchCounts(null), null);
   });
 });
 

@@ -513,33 +513,72 @@
 }
 
 .read-series {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   padding-top: var(--space-2);
   border-top: 1px solid var(--line-soft);
 }
 
-.read-lines {
-  margin: var(--space-1) 0;
-  padding-left: var(--space-4);
+.read-tiles {
+  display: flex;
+  gap: var(--space-3);
 }
 
-.read-hands {
-  margin-top: var(--space-2);
+.read-tile {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+  font-size: var(--fs-small);
+}
+
+.read-tile b {
+  font-size: var(--fs-title);
+  line-height: 1.2;
+}
+
+.read-series-verdict {
+  margin: var(--space-1) 0 0;
+}
+
+/* Все руки при вскрытии: сворачиваемый блок, кубики одной строкой */
+.read-hands {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line-soft);
+}
+
+.read-hands > summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .read-hand-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  flex-wrap: wrap;
+  margin-bottom: var(--space-1);
 }
 
 .read-hand-who {
-  min-width: 64px;
+  min-width: 56px;
   color: var(--mut);
+  font-size: var(--fs-small);
+}
+
+.read-hand-dice {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.read-hand-count {
+  margin-left: auto;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
 }
 
 .read-sim {
