@@ -946,12 +946,20 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCfb .read-marks .is-bad')).toHaveCount(1);
         await expect(page.locator('#dCfb .read-end')).toContainText('Вскрытие: ставка');
         await expect(page.locator('#dCfb .read-end')).toContainText('верна — на столе 4, нужно было 3');
-        await expect(page.locator('#dCfb')).toContainText('в руке 3 из 3');
+        await expect(page.locator('#dCfb .read-ans')).toHaveCount(2);
+        await expect(page.locator('#dCfb .read-ans-head').first()).toContainText('Вопрос 1');
+        await expect(page.locator('#dCfb')).toContainText('В руке 3 подходящих кубика из 3.');
+        await expect(page.locator('#dCfb .read-ans.is-bad .read-ans-said')).toHaveText('Вы ответили «Нет» — неверно.');
+        await expect(page.locator('#dCfb .read-ans.is-bad .read-ans-note')).toContainText('По числу кубиков шанс «Да» был около');
+        await expect(page.locator('#dCfb .read-ans.is-ok .read-ans-note')).toHaveCount(0);
+        // подходящие кубики обычные, остальные приглушены; единица-джокер оранжевая
+        await expect(page.locator('#dCfb .read-ans.is-ok .read-die.is-dim')).toHaveCount(2);
+        await expect(page.locator('#dCfb .read-ans-hand .die.wild')).toHaveCount(1);
+        await expect(page.locator('#dCfb .read-legend')).toContainText('единицы-джокеры');
         await expect(page.locator('#dCfb .read-hand-row')).toHaveCount(3);
         await expect(page.locator('.read-q.is-ok')).toHaveCount(1);
         await expect(page.locator('.read-q.is-bad')).toHaveCount(1);
-        await expect(page.locator('.read-q.is-ok .read-q-verdict')).toContainText('✓ Верно');
-        await expect(page.locator('.read-q.is-bad .read-q-verdict')).toContainText('✗ Неверно');
+        await expect(page.locator('.read-q .read-q-verdict')).toHaveCount(0);   // вердикт — только в разборе
         await expect(page.locator('#dCAsk .read-yn-btn').first()).toBeDisabled();
         await expect(page.locator('#dCCheck')).toBeDisabled();
         expect(await page.locator('#dCfb').textContent()).not.toMatch(/обманщик|врёт/i);

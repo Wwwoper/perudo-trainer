@@ -106,8 +106,25 @@ describe('checkReadAnswers', () => {
     assert.equal(res.good, 1);
     assert.deepEqual(res.items.map((i) => [i.n, i.truth, i.ok]), [[1, 'has', true], [3, 'has', false]]);
     assert.equal(res.items[1].matches, 3);
-    assert.match(res.lines[0], /Вы ответили «Да»: верно/);
-    assert.match(res.lines[1], /Вы ответили «Нет»: неверно/);
+    assert.equal(res.items[0].fact, 'В руке 1 подходящий кубик из 3.');
+    assert.equal(res.items[1].fact, 'В руке 3 подходящих кубика из 3.');
+    assert.deepEqual(res.items[0].notes, []);
+    assert.deepEqual(res.items[1].notes, [`По числу кубиков шанс «Да» был около ${Math.round(res.items[1].prior * 100)} %.`]);
+  });
+  test('фраза «В руке N подходящих кубиков из M» склоняется по числу', () => {
+    const fact = (hand) => {
+      const hands = [[2, 3, 5], hand, [4, 6, 2]];
+      const actual = hands.flat().filter((d) => d === 5 || d === 1).length;   // ставка 3×5, единицы — джокеры
+      const r = sanitizeRound({ ...mk(), dice: [3, 5, 3], hands, end: { kind: 'dudo', by: 0, bidder: 1, actual, ok: actual >= 3 } });
+      const t = buildReadTask(r, { rnd: () => 0 });
+      const ans = Object.fromEntries(t.questions.map((q) => [q.n, 'yes']));
+      return checkReadAnswers(r, t, ans).items.find((i) => i.seat === 1).fact;
+    };
+    assert.equal(fact([5, 2, 3, 4, 6]), 'В руке 1 подходящий кубик из 5.');
+    assert.equal(fact([5, 5, 3, 4, 6]), 'В руке 2 подходящих кубика из 5.');
+    assert.equal(fact([5, 5, 5, 4, 6]), 'В руке 3 подходящих кубика из 5.');
+    assert.equal(fact([5, 5, 5, 5, 1]), 'В руке 5 подходящих кубиков из 5.');
+    assert.equal(fact([2, 3, 4, 4, 6]), 'В руке нет подходящих кубиков.');
   });
   test('джокеры считаются как у вскрытия', () => {
     const r = sanitizeRound({ ...mk(), hands: [[2, 3, 5], [1, 1, 6], [4, 6, 2]], end: { kind: 'dudo', by: 0, bidder: 1, actual: 3, ok: true } });
@@ -119,7 +136,10 @@ describe('checkReadAnswers', () => {
     const r = sanitizeRound({ ...mk(), hands: [[2, 3, 5], [6, 6, 3], [6, 6, 2]], end: { kind: 'dudo', by: 0, bidder: 1, actual: 1, ok: false } });
     const res = checkReadAnswers(r, buildReadTask(r, { rnd: () => 0 }), { 1: 'no', 3: 'no' });
     assert.equal(res.good, 2);
-    assert.ok(res.lines.some((l) => /ещё не блеф/.test(l)));
+    for (const it of res.items) {
+      assert.equal(it.fact, 'В руке нет подходящих кубиков.');
+      assert.deepEqual(it.notes, ['Это ещё не блеф: ставка могла опираться на кубики других игроков.']);
+    }
   });
   test('догадка по начальному шансу: «да», если шанс цифры у такого числа кубиков не ниже половины', () => {
     const res = checkReadAnswers(round, task, { 1: 'yes', 3: 'yes' });
@@ -136,8 +156,9 @@ describe('checkReadAnswers', () => {
   });
   test('тексты без запрещённых формулировок', () => {
     const res = checkReadAnswers(round, task, { 1: 'yes', 3: 'no' });
-    for (const l of res.lines) for (const re of BANNED) assert.ok(!re.test(l), `${re}: ${l}`);
-    assert.ok(!/обманщик|врёт/i.test(res.lines.join(' ')));
+    const texts = res.items.flatMap((it) => [it.fact, ...it.notes]);
+    for (const l of texts) for (const re of BANNED) assert.ok(!re.test(l), `${re}: ${l}`);
+    assert.ok(!/обманщик|врёт/i.test(texts.join(' ')));
   });
 });
 

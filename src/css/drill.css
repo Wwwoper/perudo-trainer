@@ -182,6 +182,86 @@
   color: var(--bad);
 }
 
+/* Карточки ответов в разборе: метка, фраза, рука игрока (неподходящие кубики приглушены) */
+.read-ans {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+
+.read-ans.is-bad {
+  border-color: var(--bad);
+  background: var(--surface-1);
+}
+
+.read-ans p {
+  margin: var(--space-1) 0 0;
+}
+
+.read-ans-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.read-ans-bid {
+  margin-left: auto;
+}
+
+.read-ans-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--on-accent);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.read-ans.is-ok .read-ans-mark {
+  background: var(--ok);
+}
+
+.read-ans.is-bad .read-ans-mark {
+  background: var(--bad);
+}
+
+.read-ans.is-ok .read-ans-said b {
+  color: var(--ok);
+}
+
+.read-ans.is-bad .read-ans-said b {
+  color: var(--bad);
+}
+
+.read-ans-hand {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.read-die.is-dim {
+  display: inline-flex;
+  opacity: .4;
+}
+
+.read-die {
+  display: inline-flex;
+}
+
+.read-ans-note,
+.read-legend {
+  font-size: var(--fs-small);
+}
+
+.read-legend {
+  margin: 0 0 var(--space-3);
+}
+
 .read-end {
   display: flex;
   flex-wrap: wrap;
@@ -468,10 +548,6 @@
   border-radius: var(--radius-s);
   background: var(--surface-2);
   font-size: var(--fs-ui);
-}
-
-.read-q-verdict {
-  margin: var(--space-2) 0 0;
 }
 
 /* Ступени упражнений: подсказка над полями ответа, пока у игрока мало попыток */

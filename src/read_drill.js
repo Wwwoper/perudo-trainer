@@ -187,17 +187,17 @@ export function priorHint(q, wild) {
 
 /** Ответ на вопрос: 'yes' — в руке автора есть нужная цифра, 'no' — нет. */
 export const ANSWERS = Object.freeze(['yes', 'no']);
-const ANSWER_WORD = { yes: 'Да', no: 'Нет' };
 
 /**
  * Проверка ответов по рукам вскрытия.
  * @param {object} round тот же раунд, из которого собрано задание
  * @param {object} task результат buildReadTask
  * @param {Object<number,'yes'|'no'>} answers номер ставки → ответ на «есть ли в руке автора нужная цифра»
- * @returns {{items: object[], good: number, guessGood: number, total: number, lines: string[], outcome: string}|null}
+ * @returns {{items: object[], good: number, guessGood: number, total: number, outcome: string, end: object|null}|null}
  *   null, если ответы неполные или неверные.
  *   item.ok — ответ совпал с рукой; item.guessOk — совпала бы догадка «по начальному шансу»
- *   (да, если шанс цифры у такого числа кубиков не ниже половины)
+ *   (да, если шанс цифры у такого числа кубиков не ниже половины);
+ *   item.fact, item.notes — готовые фразы карточки ответа
  */
 export function checkReadAnswers(round, task, answers) {
   if (!round || !task || task.id !== round.id || !answers || typeof answers !== 'object') return null;
@@ -218,21 +218,19 @@ export function checkReadAnswers(round, task, answers) {
   }
   const good = items.filter((i) => i.ok).length;
   const guessGood = items.filter((i) => i.guessOk).length;
-  const lines = [];
   for (const it of items) {
-    const chance = `${Math.round(it.prior * 100)} %`;
-    lines.push(`Ставка ${it.n}: ${it.text}. Вы ответили «${ANSWER_WORD[it.answer]}»: ${it.ok ? 'верно' : 'неверно'}. ` +
-      `Без других сведений шанс, что среди ${it.size} ${plural(it.size, 'кубика', 'кубиков', 'кубиков')} есть нужная цифра, около ${chance}.`);
-  }
-  if (items.some((i) => i.truth === 'none')) {
-    lines.push('Если нужной цифры в руке автора не было, это ещё не блеф: ставка могла опираться на кубики других игроков.');
+    it.fact = it.matches === 0 ? 'В руке нет подходящих кубиков.'
+      : `В руке ${it.matches} ${plural(it.matches, 'подходящий кубик', 'подходящих кубика', 'подходящих кубиков')} из ${it.size}.`;
+    it.notes = [];
+    if (!it.ok) it.notes.push(`По числу кубиков шанс «Да» был около ${Math.round(it.prior * 100)} %.`);
+    if (it.truth === 'none') it.notes.push('Это ещё не блеф: ставка могла опираться на кубики других игроков.');
   }
   const last = round.bids[round.bids.length - 1];
   const e = round.end;
   const head = e.kind === 'calza' ? `Calza на ${last.q}×${last.f}` : `Проверка ставки ${last.q}×${last.f}`;
   const verdict = e.kind === 'calza' ? (e.ok ? 'точно' : 'мимо') : (e.ok ? 'ставка верна' : 'ставка ложна');
   const outcome = `${head}: на столе ${e.actual}, ${verdict}.`;
-  return { items, good, guessGood, total: items.length, lines, outcome, end: endSummary(round) };
+  return { items, good, guessGood, total: items.length, outcome, end: endSummary(round) };
 }
 
 /**

@@ -4,7 +4,6 @@
 // не раньше, чем нажата «Проверить».
 
 import { getRounds, updateStats, getSettings, setSettings } from '../storage.js';
-import { verdictHtml } from '../verdict.js';
 import { renderBid, renderHand, renderDie, escapeHtml } from '../table.js';
 import { $ } from './common.js';
 import { pickReadRound, buildReadTask, checkReadAnswers, seatLabel as rawSeatLabel, addReadResult, canRead, addSeries, seriesLines, feedRows, knownFacts, priorHint } from '../read_drill.js';
@@ -142,17 +141,27 @@ export function setupReadDrill() {
     for (const it of res.items) {
       const box = ask.querySelector(`.read-q[data-n="${it.n}"]`);
       box?.classList.add(it.ok ? 'is-ok' : 'is-bad');
-      box?.querySelector('.read-q-verdict')?.remove();
-      box?.insertAdjacentHTML('beforeend', verdictHtml({
-        ok: it.ok, title: it.ok ? 'Верно' : 'Неверно', cls: 'read-q-verdict',
-        text: `в руке нужной цифры ${it.has ? 'есть' : 'нет'}.`,
-      }));
       box?.querySelector(`.read-yn-btn[data-v="${it.has ? 'yes' : 'no'}"]`)?.classList.add('is-right');
     }
     ask.querySelectorAll('.read-yn-btn').forEach((i) => { i.disabled = true; });
     const hands = round.hands.map((h, i) =>
       `<div class="read-hand-row"><span class="read-hand-who">${seatLabel(round, i)}</span>${renderHand(h, round.wild, 'sm')}</div>`).join('');
     fb.classList.add('is-result');
+    const dieHtml = (d, f) => {
+      const match = d === f || (round.wild && d === 1);
+      return `<span class="read-die${match ? '' : ' is-dim'}">${renderDie(d, 's', round.wild && d === 1 && f !== 1)}</span>`;
+    };
+    const answersHtml = res.items.map((it, i) =>
+      `<div class="read-ans ${it.ok ? 'is-ok' : 'is-bad'}">` +
+      `<div class="read-ans-head"><span class="read-ans-mark" aria-hidden="true">${it.ok ? '✓' : '✗'}</span>` +
+      `<b>Вопрос ${i + 1} · ${seatLabel(round, it.seat)}</b><span class="read-ans-bid">${renderBid(it.q, it.f)}</span></div>` +
+      `<p class="read-ans-said">Вы ответили «${it.answer === 'yes' ? 'Да' : 'Нет'}» — <b>${it.ok ? 'верно' : 'неверно'}</b>.</p>` +
+      `<div class="read-ans-hand">${round.hands[it.seat].slice().sort().map((d) => dieHtml(d, it.f)).join('')}</div>` +
+      `<p class="read-ans-fact">${it.fact}</p>` +
+      it.notes.map((n) => `<p class="read-ans-note muted">${n}</p>`).join('') + '</div>').join('');
+    const legend = round.wild
+      ? 'Подходящие кубики — с нужной цифрой и единицы-джокеры (оранжевые). Остальные приглушены.'
+      : 'Подходящие кубики — только с нужной цифрой: в этом раунде Палифико, единицы обычные. Остальные приглушены.';
     const marks = res.items.map((it, i) =>
       `<span class="read-mark ${it.ok ? 'is-ok' : 'is-bad'}" aria-label="Вопрос ${i + 1}: ${it.ok ? 'верно' : 'неверно'}">${it.ok ? '✓' : '✗'} ${i + 1}</span>`).join('');
     const end = res.end;
@@ -162,7 +171,7 @@ export function setupReadDrill() {
       '<h3 class="exercise-result-title">Разбор</h3>' +
       `<div class="read-score"><span class="read-score-main"><b>${res.good} из ${res.total}</b> <span class="muted">${plural(res.total, 'ответа', 'ответов', 'ответов')} верно</span></span>` +
       `<span class="read-marks">${marks}</span></div>` + endHtml +
-      `<ul class="read-lines">${res.lines.map((l) => `<li>${l}</li>`).join('')}</ul>` +
+      `<h4 class="exercise-title">Ваши ответы</h4>${answersHtml}<p class="read-legend muted">${legend}</p>` +
       `<div class="read-series"><b>Серия за сеанс</b><ul class="read-lines">${seriesHtml}</ul></div>` +
       `<div class="read-hands" aria-label="Руки при вскрытии">${hands}</div>`;
     sync();
