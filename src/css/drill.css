@@ -434,13 +434,8 @@
   line-height: 1.45;
 }
 
-.read-hand,
-.read-sizes {
+.read-hand {
   margin: var(--space-1) 0;
-}
-
-.read-sizes {
-  font-size: var(--fs-small);
 }
 
 .read-q.is-ok {
@@ -860,20 +855,20 @@
   font-weight: 700;
 }
 
-.quiz-seats {
+.exercise-seats {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   margin: var(--space-2) 0;
 }
 
-.quiz-seat {
+.exercise-seat {
   display: inline-flex;
   align-items: center;
   gap: 2px;
 }
 
-.quiz-seat-name {
+.exercise-seat-name {
   margin-right: var(--space-1);
   font-weight: 600;
 }

@@ -66,7 +66,7 @@ export function setupQuizDrill() {
   /** Ваши кубики, число кубиков у соперников и ход ставок; чужих рук здесь нет. */
   function sceneHtml(round) {
     const seats = round.dice.map((d, i) => (i === round.me ? '' :
-      `<span class="quiz-seat"><span class="quiz-seat-name">${label(round, i)}</span>${renderHiddenDice(d)}</span>`)).join('');
+      `<span class="exercise-seat"><span class="exercise-seat-name">${label(round, i)}</span>${renderHiddenDice(d)}</span>`)).join('');
     const rows = round.bids.map((b, i) =>
       `<li class="read-bid${b.s === round.me ? ' is-me' : ''}"><span class="read-bid-n">${i + 1}</span>` +
       `<span class="read-bid-who">${label(round, b.s)}</span>${renderBid(b.q, b.f)}</li>`).join('');
@@ -78,7 +78,7 @@ export function setupQuizDrill() {
       ? `<span class="quiz-hint" aria-label="Единицы — джокеры"><span class="quiz-hint-i" aria-hidden="true">ⓘ</span>${renderDie(1, 'xs', true)}<span>— джокеры</span></span>`
       : '<span class="quiz-hint"><span class="quiz-hint-i" aria-hidden="true">ⓘ</span><span>Единицы обычные (Палифико)</span></span>';
     return `<div class="quiz-mine"><span>Ваши кубики:</span><span class="quiz-mine-dice">${renderHand(round.hands[round.me], round.wild)}</span>${hint}</div>` +
-      `<div class="quiz-seats" aria-label="Кубиков у соперников">${seats}</div>` +
+      `<div class="exercise-seats" aria-label="Кубиков у соперников">${seats}</div>` +
       `<ol class="read-bids" aria-label="Ставки раунда по порядку">${rows}${end}</ol>`;
   }
 

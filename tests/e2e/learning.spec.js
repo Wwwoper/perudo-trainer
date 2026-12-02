@@ -927,7 +927,15 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCAsk .read-know').first()).toBeHidden();
         await expect(page.locator('#dCq .exercise-title')).toHaveText('Ситуация');
         await expect(page.locator('#dCq')).toContainText('Ваши кубики:');
-        await expect(page.locator('#dCq')).toContainText('Кубиков в руках:');
+        // кубики соперников — рубашками, как в «Читай стол»: по одному ряду на игрока, число кубиков в подписи
+        const seatsN = await page.locator('#dCq .exercise-seat').count();
+        expect(seatsN).toBeGreaterThanOrEqual(1);
+        for (const seat of await page.locator('#dCq .exercise-seat').all()) {
+          const label = await seat.getAttribute('aria-label');
+          const n = Number(/: (\d+) куб/.exec(label)[1]);
+          await expect(seat.locator('.die-hidden')).toHaveCount(n);
+        }
+        await expect(page.locator('#dCq')).not.toContainText('Кубиков в руках');
         await expect(page.locator('#dCq')).not.toContainText('считаются за любую цифру');      // правила — в «Как это решать»
         await expect(page.locator('#dCRules')).toContainText('единицы');
         // «Режим новичка» и «Как это решать» — один ряд тихих действий

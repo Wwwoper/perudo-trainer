@@ -4,7 +4,7 @@
 // не раньше, чем нажата «Проверить».
 
 import { getRounds, updateStats, getSettings, setSettings } from '../storage.js';
-import { renderBid, renderHand, renderDie, escapeHtml } from '../table.js';
+import { renderBid, renderHand, renderDie, renderHiddenDice, escapeHtml } from '../table.js';
 import { $ } from './common.js';
 import { pickReadRound, buildReadTask, checkReadAnswers, seatLabel as rawSeatLabel, addReadResult, canRead, addSeries, seriesSummary, matchCounts, feedRows, knownFacts, priorHint } from '../read_drill.js';
 import { makeSimRound, chooseSource, isSimRound } from '../read_sim.js';
@@ -86,10 +86,13 @@ export function setupReadDrill() {
     if (!round || !task) { round = null; task = null; show(false); sync(); return; }
     seen.add(round.id);
     show(true);
-    const sizes = task.dice.map((d, i) => `${seatLabel(round, i)} — ${d}`).join(' · ');
+    // кубики соперников — рубашками по числу кубиков, как в «Читай стол»; цифры остаются в подписи для чтения с экрана
+    const seats = task.dice.map((d, i) => (i === round.me ? '' :
+      `<span class="exercise-seat" aria-label="${seatLabel(round, i)}: ${d} ${plural(d, 'кубик', 'кубика', 'кубиков')}">` +
+      `<span class="exercise-seat-name">${seatLabel(round, i)}</span>${renderHiddenDice(d)}</span>`)).join('');
     head.innerHTML = '<h3 class="exercise-title">Ситуация</h3>' +
       `<p class="read-hand">Ваши кубики: ${renderHand(task.hand, task.wild)}</p>` +
-      `<p class="read-sizes muted">Кубиков в руках: ${sizes}</p>` +
+      `<div class="exercise-seats" role="group" aria-label="Кубиков у соперников">${seats}</div>` +
       (isSimRound(round) ? '<p class="read-sim"><b>Учебный раунд.</b> Его сыграли боты программы, в статистику он не идёт.</p>' : '');
     const rules = $('#dCRules');
     if (rules) {
