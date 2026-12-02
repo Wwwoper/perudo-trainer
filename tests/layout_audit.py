@@ -222,6 +222,9 @@ def measure_all(base_url, browser):
         page.click("#dCCheck")
         # длинный разбор прокручивается внутри панели (.dock-scroll): на экране должна остаться кнопка
         snap("drill C: after check", "#dCCheck")
+        # «Все руки при вскрытии» раскрыты принудительно: на телефоне блок по умолчанию свёрнут, а в раскрытом виде разбор самый высокий
+        page.evaluate("document.querySelector('#dCfb .read-hands').open = true")
+        snap("drill C: all hands", "#dCCheck")
 
         # Викторина «Читай стол»: старт, вопрос, вскрытие стола и итог серии
         page.click('.drill-tab[data-drill="E"]')

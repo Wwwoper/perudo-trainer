@@ -131,7 +131,10 @@ test.describe('Учебные вкладки', () => {
       }
       // подсказка о джокерах: значок ⓘ и оранжевый кубик, в строке «Ваши кубики» справа
       await expect(page.locator('#dEScene .quiz-mine .quiz-hint')).toContainText(/джокеры|Палифико/);
-      await expect(page.locator('#dEScene .quiz-mine .quiz-hint .die.wild')).toHaveCount(1);
+      {   // оранжевый кубик — только в раундах с джокерами; в Палифико единицы обычные и кубика нет
+        const jokers = /джокеры/.test(await page.locator('#dEScene .quiz-mine .quiz-hint').innerText());
+        await expect(page.locator('#dEScene .quiz-mine .quiz-hint .die.wild')).toHaveCount(jokers ? 1 : 0);
+      }
       await expect(page.locator('#dEScene .quiz-mine .quiz-hint-i')).toHaveText('ⓘ');
       await expect(page.locator('#dEScene')).not.toContainText('считаются за любую цифру');
       const opt = page.locator('#dEAsk .quiz-opt').first();
