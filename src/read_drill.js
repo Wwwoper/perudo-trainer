@@ -232,7 +232,24 @@ export function checkReadAnswers(round, task, answers) {
   const head = e.kind === 'calza' ? `Calza на ${last.q}×${last.f}` : `Проверка ставки ${last.q}×${last.f}`;
   const verdict = e.kind === 'calza' ? (e.ok ? 'точно' : 'мимо') : (e.ok ? 'ставка верна' : 'ставка ложна');
   const outcome = `${head}: на столе ${e.actual}, ${verdict}.`;
-  return { items, good, guessGood, total: items.length, lines, outcome };
+  return { items, good, guessGood, total: items.length, lines, outcome, end: endSummary(round) };
+}
+
+/**
+ * Итог вскрытия для строки «Вскрытие» в разборе: чья ставка, как закончился раунд и сколько кубиков на столе.
+ * @param {object} round раунд с bids и end
+ * @returns {{kind:'dudo'|'calza', q:number, f:number, ok:boolean, actual:number, lead:string, verdict:string, detail:string}|null}
+ */
+export function endSummary(round) {
+  const e = round?.end;
+  const last = Array.isArray(round?.bids) ? round.bids[round.bids.length - 1] : null;
+  if (!e || !last) return null;
+  const calza = e.kind === 'calza';
+  const verdict = calza ? (e.ok ? 'точно' : 'мимо') : (e.ok ? 'верна' : 'ложна');
+  let detail;
+  if (calza) detail = e.ok ? `на столе ровно ${e.actual}` : `на столе ${e.actual} вместо ${last.q}`;
+  else detail = e.ok ? `на столе ${e.actual}, нужно было ${last.q}` : `на столе ${e.actual} из ${last.q}`;
+  return { kind: calza ? 'calza' : 'dudo', q: last.q, f: last.f, ok: !!e.ok, actual: e.actual, lead: calza ? 'Calza на' : 'Вскрытие: ставка', verdict, detail };
 }
 
 /** Минимум ответов за сеанс, после которого серия сравнивается с догадкой по числу кубиков у автора. */

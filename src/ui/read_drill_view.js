@@ -153,11 +153,16 @@ export function setupReadDrill() {
     const hands = round.hands.map((h, i) =>
       `<div class="read-hand-row"><span class="read-hand-who">${seatLabel(round, i)}</span>${renderHand(h, round.wild, 'sm')}</div>`).join('');
     fb.classList.add('is-result');
+    const marks = res.items.map((it, i) =>
+      `<span class="read-mark ${it.ok ? 'is-ok' : 'is-bad'}" aria-label="Вопрос ${i + 1}: ${it.ok ? 'верно' : 'неверно'}">${it.ok ? '✓' : '✗'} ${i + 1}</span>`).join('');
+    const end = res.end;
+    const endHtml = end
+      ? `<p class="read-end"><b>${end.lead}</b> ${renderBid(end.q, end.f)} <b>${end.verdict}</b> — ${end.detail}</p>` : '';
     fb.innerHTML =
       '<h3 class="exercise-result-title">Разбор</h3>' +
-      verdictHtml({ ok: res.good === res.total, title: 'Угадано', text: `${res.good} из ${res.total}.` }) +
+      `<div class="read-score"><span class="read-score-main"><b>${res.good} из ${res.total}</b> <span class="muted">${plural(res.total, 'ответа', 'ответов', 'ответов')} верно</span></span>` +
+      `<span class="read-marks">${marks}</span></div>` + endHtml +
       `<ul class="read-lines">${res.lines.map((l) => `<li>${l}</li>`).join('')}</ul>` +
-      `<p>${res.outcome}</p>` +
       `<div class="read-series"><b>Серия за сеанс</b><ul class="read-lines">${seriesHtml}</ul></div>` +
       `<div class="read-hands" aria-label="Руки при вскрытии">${hands}</div>`;
     sync();

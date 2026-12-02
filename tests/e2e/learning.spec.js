@@ -888,7 +888,8 @@ test.describe('Учебные вкладки', () => {
         for (const q of await page.locator('#dCAsk .read-q').all()) await q.locator('.read-yn-btn[data-v="yes"]').click();
         await expect(page.locator('#dCHint')).toBeEmpty();
         await page.locator('#dCCheck').click();
-        await expect(page.locator('#dCfb')).toContainText('Угадано: ');
+        await expect(page.locator('#dCfb .read-score')).toContainText(/\d из \d ответ/);
+        await expect(page.locator('#dCfb .read-end')).toContainText('Вскрытие: ставка');
         await expect(page.locator('#dCfb .read-hand-row').first()).toBeVisible();
         // результат — отдельный блок с заголовком (он в панели действий, а не среди вопросов)
         await expect(page.locator('#dCfb')).toHaveClass(/is-result/);
@@ -940,8 +941,11 @@ test.describe('Учебные вкладки', () => {
         await answer(page, 3, 'no');
         await expect(page.locator('#dCCheck')).toBeEnabled();
         await page.locator('#dCCheck').click();
-        await expect(page.locator('#dCfb')).toContainText('Угадано: 1 из 2');
-        await expect(page.locator('#dCfb')).toContainText('Проверка ставки 3×5: на столе 4, ставка верна');
+        await expect(page.locator('#dCfb .read-score')).toContainText('1 из 2 ответов верно');
+        await expect(page.locator('#dCfb .read-marks .read-mark')).toHaveText(['✓ 1', '✗ 2']);
+        await expect(page.locator('#dCfb .read-marks .is-bad')).toHaveCount(1);
+        await expect(page.locator('#dCfb .read-end')).toContainText('Вскрытие: ставка');
+        await expect(page.locator('#dCfb .read-end')).toContainText('верна — на столе 4, нужно было 3');
         await expect(page.locator('#dCfb')).toContainText('в руке 3 из 3');
         await expect(page.locator('#dCfb .read-hand-row')).toHaveCount(3);
         await expect(page.locator('.read-q.is-ok')).toHaveCount(1);
