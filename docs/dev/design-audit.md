@@ -20,7 +20,7 @@
 
 ### Отступы (padding, margin, gap)
 
-Значений через токены: **549**; чисел в px: **46**, разных чисел: **4**.
+Значений через токены: **550**; чисел в px: **46**, разных чисел: **4**.
 
 | px | раз |
 |---:|---:|
@@ -59,6 +59,7 @@
 - `.drill-tabs` — `src/css/components.css`, `src/css/drill.css`
 - `.field` — `src/css/game.css`, `src/css/learn.css`
 - `.field-row` — `src/css/game.css`, `src/css/learn.css`
+- `.read-hands > summary` — `src/css/components.css`, `src/css/drill.css`
 - `.side-tabs` — `src/css/components.css`, `src/css/game.css`
 - `.stats-tabs` — `src/css/components.css`, `src/css/learn.css`
 - `main` — `src/css/base.css`, `src/css/game.css`, `src/css/trainer.css`

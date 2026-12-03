@@ -966,6 +966,9 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCfb .read-legend')).toContainText('единицы-джокеры');
         // «Все руки» закрыты везде (справка), раскрываются по клику; кубики одной строкой
         expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(false);
+        // стрелка «▸» как у остальных раскрывающихся блоков; у разбора нет цветной полосы слева
+        expect(await page.locator('#dCfb .read-hands > summary').evaluate((e) => getComputedStyle(e, '::before').content)).toContain('▸');
+        expect(await page.locator('#dCfb').evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
         await page.locator('#dCfb .read-hands > summary').click();
         expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(true);
         {
