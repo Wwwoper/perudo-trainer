@@ -891,7 +891,8 @@ test.describe('Учебные вкладки', () => {
         for (const q of await page.locator('#dCAsk .read-q').all()) await q.locator('.read-yn-btn[data-v="yes"]').click();
         await expect(page.locator('#dCHint')).toBeEmpty();
         await page.locator('#dCCheck').click();
-        await expect(page.locator('#dCfb .read-score')).toContainText(/\d из \d ответ/);
+        await expect(page.locator('#dCfb .read-ans').first()).toBeVisible();   // карточки ответов сразу под «Разбором», без итога «N из M»
+        await expect(page.locator('#dCfb .read-score')).toHaveCount(0);
         await expect(page.locator('#dCfb .read-end, #dCfb .read-marks')).toHaveCount(0);   // ни меток «✓ 1», ни строки «Вскрытие»: то же видно в карточках ниже
         await expect(page.locator('#dCfb .read-hand-row').first()).toBeAttached();
         // результат — отдельный блок с заголовком (он в панели действий, а не среди вопросов)
@@ -952,7 +953,6 @@ test.describe('Учебные вкладки', () => {
         await answer(page, 3, 'no');
         await expect(page.locator('#dCCheck')).toBeEnabled();
         await page.locator('#dCCheck').click();
-        await expect(page.locator('#dCfb .read-score')).toContainText('1 из 2 ответов верно');
         await expect(page.locator('#dCfb')).not.toContainText('Вскрытие:');
         await expect(page.locator('#dCfb .read-ans')).toHaveCount(2);
         await expect(page.locator('#dCfb .read-ans-head').first()).toContainText('Вопрос 1');
@@ -964,12 +964,11 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCfb .read-ans.is-ok .read-die.is-dim')).toHaveCount(2);
         await expect(page.locator('#dCfb .read-ans-hand .die.wild')).toHaveCount(1);
         await expect(page.locator('#dCfb .read-legend')).toContainText('единицы-джокеры');
-        // «Все руки»: на широком экране раскрыты, на телефоне свёрнуты; кубики одной строкой, сумма подходящих
-        const wide = page.viewportSize().width >= 720;
-        expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(wide);
+        // «Все руки» закрыты везде (справка), раскрываются по клику; кубики одной строкой
+        expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(false);
         await page.locator('#dCfb .read-hands > summary').click();
-        expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(!wide);
-        if (!wide) {
+        expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(true);
+        {
           const row = await page.locator('#dCfb .read-hand-row').first().boundingBox();
           expect(row.height).toBeLessThan(60);   // пять кубиков помещаются в одну строку
         }

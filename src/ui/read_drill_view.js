@@ -171,16 +171,15 @@ export function setupReadDrill() {
       ? '<div class="read-series"><h4 class="exercise-title">Серия за сеанс</h4><div class="read-tiles">' +
         `<div class="read-tile"><b>${ss.good} из ${ss.n}</b><span class="muted">Вы</span></div>` +
         `<div class="read-tile"><b>${ss.guess} из ${ss.n}</b><span class="muted">Простой счёт кубиков</span></div></div>` +
-        '<p class="read-ans-note muted">Простой счёт — ответ без чтения ставок, только по числу кубиков у игрока.</p>' +
+        '<p class="read-ans-note muted">Простой счёт — ответ по числу кубиков игрока, без чтения ставок.</p>' +
         `<p class="read-series-verdict">${ss.verdict}</p></div>` : '';
     const legend = round.wild
       ? 'Подходящие кубики — с нужной цифрой и единицы-джокеры (оранжевые). Остальные приглушены.'
       : 'Подходящие кубики — только с нужной цифрой: в этом раунде Палифико, единицы обычные. Остальные приглушены.';
     fb.innerHTML =
       '<h3 class="exercise-result-title">Разбор</h3>' +
-      `<p class="read-score"><b>${res.good} из ${res.total}</b> <span class="muted">${plural(res.total, 'ответа', 'ответов', 'ответов')} верно</span></p>` +
-      `<h4 class="exercise-title">Ваши ответы</h4>${answersHtml}<p class="read-legend muted">${legend}</p>` +
-      `<details class="read-hands"${window.matchMedia?.('(min-width: 720px)').matches ? ' open' : ''}><summary>Все руки при вскрытии</summary>${handsHtml}</details>` +
+      `<div class="read-answers">${answersHtml}</div><p class="read-legend muted">${legend}</p>` +
+      `<details class="read-hands"><summary>Все руки при вскрытии</summary>${handsHtml}</details>` +
       seriesBlock;
     sync();
   };
