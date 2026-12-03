@@ -1005,24 +1005,28 @@ test.describe('Учебные вкладки', () => {
       const readTag = (page) => page.evaluate(() =>
         (JSON.parse(localStorage.getItem('perudo.userProfile') || 'null')?.byTag || {}).read || { n: 0, good: 0 });
 
-      test('«Режим новичка»: подсказка с начальным шансом скрыта по умолчанию, включается и запоминается', async ({ page }) => {
+      test('«Режим новичка»: подсказка с шансом скрыта по умолчанию, включается и запоминается', async ({ page }) => {
         await seed(page);
         await open(page, 'drill');
         await page.locator('.drill-tab[data-drill="C"]').click();
+        const hint = page.locator('#dCAsk .read-know').first();
         await expect(page.locator('#dBeginner')).not.toBeChecked();
-        await expect(page.locator('#dCAsk .read-prior').first()).toBeHidden();
+        await expect(hint).toBeHidden();
         await page.locator('#dBeginner').check();
-        await expect(page.locator('#dCAsk .read-know').first()).toContainText('Нужной цифры у вас');
-        await expect(page.locator('#dCAsk .read-know').first()).toContainText('Скрыто от вас');
-        await expect(page.locator('#dCAsk .read-prior').first()).toBeVisible();
-        await expect(page.locator('#dCAsk .read-prior').first()).toContainText('Начальный шанс');
+        await expect(hint).toBeVisible();
+        await expect(hint).toContainText('около');
+        await expect(hint).toContainText('Ставка — отдельная улика');
+        await expect(hint).not.toContainText('Нужной цифры у вас');
+        await expect(hint).not.toContainText('Скрыто от вас');
+        await expect(hint).not.toContainText('Начальный шанс');
+        await expect(hint.locator('b')).toContainText('%');
         await page.reload();
         await open(page, 'drill');
         await page.locator('.drill-tab[data-drill="C"]').click();
         await expect(page.locator('#dBeginner')).toBeChecked();
-        await expect(page.locator('#dCAsk .read-prior').first()).toBeVisible();
+        await expect(page.locator('#dCAsk .read-know').first()).toBeVisible();
         await page.locator('#dBeginner').uncheck();
-        await expect(page.locator('#dCAsk .read-prior').first()).toBeHidden();
+        await expect(page.locator('#dCAsk .read-know').first()).toBeHidden();
       });
 
       test('проверка пишет ответы в статистику один раз на задание', async ({ page }) => {

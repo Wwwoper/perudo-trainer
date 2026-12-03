@@ -151,40 +151,21 @@ export function feedRows(task) {
 }
 
 /**
- * Факты для вопроса: что игрок знает до вскрытия. Считается по заданию, чужих рук в нём нет.
- * @param {object} task результат buildReadTask
- * @param {{n:number, q:number, f:number, size:number}} q один из вопросов задания
- * @returns {{size:number, total:number, hidden:number, mine:number, mineDice:{v:number, match:boolean}[], need:number}}
- *   size — кубиков в руке автора, total — всего за столом, hidden — скрыто от вас,
- *   mine — ваших подходящих кубиков (с джокерами), need — сколько ещё нужно среди скрытых, чтобы ставка была верна
- */
-export function knownFacts(task, q) {
-  const hand = Array.isArray(task?.hand) ? task.hand : [];
-  const dice = Array.isArray(task?.dice) ? task.dice : [];
-  const total = dice.reduce((a, b) => a + b, 0);
-  const mineDice = hand.slice().sort((a, b) => a - b).map((v) => ({ v, match: dieMatches(v, q.f, !!task.wild) }));
-  const mine = mineDice.filter((d) => d.match).length;
-  return {
-    size: q.size, total, hidden: Math.max(0, total - hand.length), mine, mineDice,
-    need: Math.max(0, q.q - mine),
-  };
-}
-
-/**
- * Подсказка «Режима новичка»: начальный шанс нужной цифры до всех рассуждений о ставках.
+ * Подсказка «Режима новичка» к вопросу «есть ли в руке игрока нужная цифра»: одно главное число —
+ * шанс «хотя бы один» по числу кубиков игрока, и короткое пояснение, откуда оно. Влияние ставки словами, без процента.
  * @param {{f:number, size:number, prior:number}} q вопрос задания
  * @param {boolean} wild единицы — джокеры
- * @returns {string}
+ * @returns {string} HTML с одним выделенным числом
  */
 export function priorHint(q, wild) {
   const jokers = !!wild && q.f !== 1;
-  const one = jokers ? '1 из 3' : '1 из 6';
-  const pct = jokers ? 33 : 17;
+  const one = `${jokers ? '1 из 3' : '1 из 6'}${jokers ? ' (цифра или единица-джокер)' : ''}`;
   const any = Math.round((Number.isFinite(q.prior) ? q.prior : 0) * 100);
-  return `Начальный шанс: на одном кубике нужная цифра с шансом ${one} (около ${pct} %)${jokers ? ', потому что единицы — джокеры' : ''}. ` +
-    `Хотя бы на одном из ${q.size} кубиков игрока: около ${any} %. Ставка и ход торгов могут сдвинуть эту оценку.`;
+  const lead = q.size === 1
+    ? `Кубик у игрока один: нужная цифра на нём с шансом ${one} — около <b>${any} %</b>.`
+    : `Хотя бы на одном из ${q.size} кубиков игрока — около <b>${any} %</b>. На одном кубике нужная цифра с шансом ${one}.`;
+  return `${lead} Ставка — отдельная улика: торги могут и поднять, и опустить эту оценку.`;
 }
-
 /** Ответ на вопрос: 'yes' — в руке автора есть нужная цифра, 'no' — нет. */
 export const ANSWERS = Object.freeze(['yes', 'no']);
 

@@ -6,7 +6,7 @@
 import { getRounds, updateStats, getSettings, setSettings } from '../storage.js';
 import { renderBid, renderHand, renderDie, renderHiddenDice, escapeHtml } from '../table.js';
 import { $ } from './common.js';
-import { pickReadRound, buildReadTask, checkReadAnswers, seatLabel as rawSeatLabel, addReadResult, canRead, addSeries, seriesSummary, feedRows, knownFacts, priorHint } from '../read_drill.js';
+import { pickReadRound, buildReadTask, checkReadAnswers, seatLabel as rawSeatLabel, addReadResult, canRead, addSeries, seriesSummary, feedRows, priorHint } from '../read_drill.js';
 import { makeSimRound, chooseSource, isSimRound } from '../read_sim.js';
 import { verdictMark } from '../quiz_text.js';
 
@@ -36,10 +36,7 @@ export function setupReadDrill() {
 
   /** Подсказка «Режима новичка» одной строкой: сколько нужных кубиков у вас и сколько скрыто; показывается только в этом режиме. */
   function knownHtml(q) {
-    const k = knownFacts(task, q);
-    return '<div class="read-know">' +
-      `<p>Нужной цифры у вас: ${k.mine}. Скрыто от вас: ${k.hidden} ${plural(k.hidden, 'кубик', 'кубика', 'кубиков')}.</p>` +
-      `<p class="read-prior">${priorHint(q, task.wild)}</p></div>`;
+    return `<p class="read-know">${priorHint(q, task.wild)}</p>`;
   }
 
   // «Режим новичка»: подсказка с начальным шансом; по умолчанию выключен, выбор запоминается в настройках
