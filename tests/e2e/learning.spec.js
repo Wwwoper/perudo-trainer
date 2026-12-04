@@ -1182,6 +1182,52 @@ test.describe('Учебные вкладки', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
 
+    test('поля «− число +»: пустое начинается с минимума, шаги, границы, ввод с клавиатуры, ↑/↓', async ({ page }) => {
+      await open(page, 'drill');
+      const a1 = page.locator('#dA1');
+      const a2 = page.locator('#dA2');
+      const box = (id) => page.locator(`.drill-stepper:has(${id})`);
+      await expect(a2).toHaveValue('');
+      await box('#dA2').getByRole('button', { name: 'Больше' }).click();
+      await expect(a2).toHaveValue('0');                                    // пустое поле не подсказывает ответ
+      await box('#dA2').getByRole('button', { name: 'Больше' }).click();
+      await expect(a2).toHaveValue('1');
+      await box('#dA2').getByRole('button', { name: 'Меньше' }).click();
+      await box('#dA2').getByRole('button', { name: 'Меньше' }).click();
+      await expect(a2).toHaveValue('0');                                    // ниже минимума не уходит
+      await a1.fill('5,3');                                                 // вписанное с клавиатуры остаётся
+      await box('#dA1').getByRole('button', { name: 'Больше' }).click();
+      await expect(a1).toHaveValue('5.5');                                  // шаг 0,5, значение притянуто к сетке
+      await a1.press('ArrowDown');
+      await expect(a1).toHaveValue('5');
+      await a1.press('ArrowUp');
+      await a1.press('ArrowUp');
+      await expect(a1).toHaveValue('6');
+      await a2.fill('4');
+      await page.click('#dACheck');                                         // проверка берёт значения степпера как обычные
+      await expect(page.locator('#dAfb')).not.toBeEmpty();
+      await page.locator('.drill-tab[data-drill="B"]').click();
+      const b1 = page.locator('#dB1');
+      await box('#dB1').getByRole('button', { name: 'Меньше' }).click();
+      await expect(b1).toHaveValue('1');                                    // минимум для «Правила единиц» — 1
+    });
+
+    test('поля «− число +»: удержание «+» повторяет шаг, на телефоне кнопки не меньше зоны нажатия', async ({ page }) => {
+      await open(page, 'drill');
+      const plus = page.locator('.drill-stepper:has(#dA2)').getByRole('button', { name: 'Больше' });
+      const b = await plus.boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(900);
+      await page.mouse.up();
+      const v = Number(await page.locator('#dA2').inputValue());
+      expect(v).toBeGreaterThanOrEqual(3);
+      await page.waitForTimeout(300);
+      expect(Number(await page.locator('#dA2').inputValue())).toBe(v);     // после отпускания повтор остановлен
+      expect(b.width).toBeGreaterThanOrEqual(44);
+      expect(b.height).toBeGreaterThanOrEqual(44);
+    });
+
     test('«Оценка в уме»: разбор после ответа — шаги с числами задачи и округление по правилу', async ({ page }) => {
       await open(page, 'drill');
       await page.fill('#dA1', '5');

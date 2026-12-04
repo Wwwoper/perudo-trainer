@@ -8,6 +8,7 @@ import { noSafeText, riskNote } from '../drill_note.js';
 import { validateAnswerA, validateAnswerB } from '../drill_input.js';
 import { safeByRule, isHalfway } from '../drill_rule.js';
 import { setupPracticeTimer } from './practice_timer.js';
+import { setupSteppers } from './stepper.js';
 import { setupReadDrill } from './read_drill_view.js';
 import { setupSeriesDrill } from './series_drill_view.js';
 import { setupQuizDrill } from './quiz_view.js';
@@ -17,6 +18,7 @@ let drillState = { A: null, B: null };
 
 export function setupDrill() {
   if (!P) return;
+  setupSteppers();
 
   // Одна задача — одна запись в статистике: после проверки кнопка недоступна до «Новое».
   const answered = { A: false, B: false };

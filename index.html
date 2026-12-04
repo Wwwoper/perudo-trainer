@@ -291,10 +291,18 @@
 
             <p class="exercise-task">Оцените ожидание и назовите безопасную ставку.</p>
             <label class="drill-label" for="dA1">Ожидаемое количество</label>
-            <input id="dA1" type="text" class="drill-input" inputmode="decimal" placeholder="например, 5.3">
+            <div class="drill-stepper" data-stepper data-min="0" data-max="99" data-step="0.5" data-decimals="1" role="group" aria-label="Ожидаемое количество">
+              <button type="button" data-step-dir="-1" aria-label="Меньше">−</button>
+              <input id="dA1" type="text" class="drill-input" inputmode="decimal" placeholder="например, 5.3">
+              <button type="button" data-step-dir="1" aria-label="Больше">+</button>
+            </div>
 
             <label class="drill-label" for="dA2">Безопасная ставка (кол-во)</label>
-            <input id="dA2" type="number" class="drill-input" inputmode="numeric" placeholder="например, 5">
+            <div class="drill-stepper" data-stepper data-min="0" data-max="60" data-step="1" role="group" aria-label="Безопасная ставка">
+              <button type="button" data-step-dir="-1" aria-label="Меньше">−</button>
+              <input id="dA2" type="number" class="drill-input" inputmode="numeric" placeholder="например, 5">
+              <button type="button" data-step-dir="1" aria-label="Больше">+</button>
+            </div>
 
             <details class="hint-more">
               <summary>Как прикинуть в уме</summary>
@@ -322,7 +330,11 @@
 
             <p id="dBTask" class="exercise-task"></p>
             <label class="drill-label" for="dB1">Минимальное количество</label>
-            <input id="dB1" type="number" class="drill-input" inputmode="numeric" placeholder="например, 5">
+            <div class="drill-stepper" data-stepper data-min="1" data-max="120" data-step="1" role="group" aria-label="Минимальное количество">
+              <button type="button" data-step-dir="-1" aria-label="Меньше">−</button>
+              <input id="dB1" type="number" class="drill-input" inputmode="numeric" placeholder="например, 5">
+              <button type="button" data-step-dir="1" aria-label="Больше">+</button>
+            </div>
 
             <details class="hint-more">
               <summary>Как это посчитать</summary>

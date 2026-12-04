@@ -80,6 +80,34 @@
   border-color: var(--acc);
 }
 
+/* Поле «− число +»: кнопки по бокам, число по центру можно вписать с клавиатуры */
+.drill-stepper {
+  display: grid;
+  grid-template-columns: var(--tap-lg) minmax(0, 1fr) var(--tap-lg);
+  gap: var(--space-2);
+}
+
+.drill-stepper button {
+  min-height: var(--tap-lg);
+  padding: 0;
+  font-size: var(--fs-title);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.drill-stepper .drill-input {
+  min-width: 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.drill-stepper .drill-input::-webkit-outer-spin-button,
+.drill-stepper .drill-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 /* Фидбек — скрыт, пока пуст */
 .drill-feedback:empty {
   display: none;

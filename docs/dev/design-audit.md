@@ -8,7 +8,7 @@
 
 ### Размер шрифта
 
-Значений через токены: **216**; чисел в px: **0**, разных чисел: **0**.
+Значений через токены: **217**; чисел в px: **0**, разных чисел: **0**.
 
 ### Скругление
 
@@ -20,7 +20,7 @@
 
 ### Отступы (padding, margin, gap)
 
-Значений через токены: **549**; чисел в px: **46**, разных чисел: **4**.
+Значений через токены: **550**; чисел в px: **46**, разных чисел: **4**.
 
 | px | раз |
 |---:|---:|
@@ -31,7 +31,7 @@
 
 ### Минимальная высота
 
-Значений через токены: **94**; чисел в px: **25**, разных чисел: **14**.
+Значений через токены: **95**; чисел в px: **25**, разных чисел: **14**.
 
 | px | раз |
 |---:|---:|
@@ -88,7 +88,7 @@
 
 Подпись элемента: шрифт · вес · отступы · скругление · рамка · фон · цвет · высота. Чем больше разных подписей у одного вида, тем сильнее он разъехался.
 
-### Кнопки: 99 шт., разных подписей — 22
+### Кнопки: 103 шт., разных подписей — 22
 
 | раз | подпись | вкладки | примеры |
 |---:|---|---|---|
@@ -97,10 +97,10 @@
 | 9 | 14 · 600 · 0/8 · 6 · 0 · rgba(0, 0, 0, 0) · rgb(86, 96, 116) · 44 | drill, game, stats | button#tabCalc.has-hint «Расчёт»; button#tabReview «Разбор»; button#tabOpp «Стол» |
 | 9 | 16 · 400 · 4/8 · 8 · 1 · rgb(231, 235, 242) · rgb(26, 31, 43) · 44 | calc | button «+1»; button «+2»; button «+3» |
 | 8 | 18 · 400 · 0/8 · 8 · 1 · rgb(231, 235, 242) · rgb(26, 31, 43) · 44 | calc, drill, duel, game, game (настройки), sim, stats, train | button#gSound.icon-btn.sound-btn |
+| 8 | 20 · 400 · 0/0 · 8 · 1 · rgb(231, 235, 242) · rgb(26, 31, 43) · 52 | calc, drill, game, train | button#gMinus «−»; button#tTMinus «−»; button#tMinus «−» |
 | 6 | 14 · 400 · 4/8 · 12 · 1 · rgb(231, 235, 242) · rgb(26, 31, 43) · 44 | train | button.mode-btn «Палифико»; button.mode-btn «Эндшпиль»; button.mode-btn «Большой стол» |
 | 4 | 16 · 700 · 8/12 · 8 · 1 · rgb(33, 89, 189) · rgb(255, 255, 255) · 52 | drill, game, sim, train | button#gRaise.btn-primary «Ставлю 1×2шанс 100.0%»; button#tRaise.btn-primary «Ставлю»; button#dACheck.btn-primary «Проверить» |
 | 4 | 20 · 400 · 0/0 · 0 · 1 · rgb(231, 235, 242) · rgb(26, 31, 43) · 52 | calc, game, train | button#gPlus «+»; button#tTPlus «+»; button#tPlus «+» |
-| 4 | 20 · 400 · 0/0 · 8 · 1 · rgb(231, 235, 242) · rgb(26, 31, 43) · 52 | calc, game, train | button#gMinus «−»; button#tTMinus «−»; button#tMinus «−» |
 | 3 | 14 · 600 · 0/8 · 6 · 0 · rgb(33, 89, 189) · rgb(255, 255, 255) · 44 | drill, game, stats | button#tabLog «Журнал»; button.drill-tab.on «Оценка в уме»; button#stTabResults.stats-tab «Результаты» |
 | 3 | 16 · 400 · 0/0 · 12 · 1 · rgb(219, 230, 251) · rgb(26, 31, 43) · 44 | calc, game, train | button.face-btn.sel |
 | 3 | 16 · 400 · 8/12 · 8 · 1 · rgb(231, 235, 242) · rgb(26, 31, 43) · 44 | duel, game (настройки), stats | button#gFirstPreset «Первая учебная партия»; button#dSolve «Рассчитать равновесие»; button «Открыть тренажёр» |
@@ -124,7 +124,7 @@
 | 5 | 16 · 400 · 8/12 · 8 · 1 · rgb(231, 235, 242) · rgb(26, 31, 43) · 44 | calc, sim | input#cN «15»; input#cT «0.5»; input#cK «0» |
 | 4 | 20 · 700 · 0/0 · 0 · 1 · rgb(231, 235, 242) · rgb(26, 31, 43) · 52 | calc, game, train | input#gQ «1»; input#tT «50»; input#tQ «2» |
 | 3 | 16 · 400 · 0/0 · 8 · 0 · rgb(231, 235, 242) · rgb(26, 31, 43) · 44 | game (настройки) | input#gBots.count-input «3»; input#gDice.count-input «5»; select#gSpeed.count-input «Пошагово Медленно Нормал» |
-| 2 | 18 · 400 · 12/12 · 12 · 1 · rgb(238, 241, 246) · rgb(26, 31, 43) · 47 | drill | input#dA1.drill-input; input#dA2.drill-input |
+| 2 | 18 · 400 · 12/12 · 12 · 1 · rgb(238, 241, 246) · rgb(26, 31, 43) · 52 | drill | input#dA1.drill-input; input#dA2.drill-input |
 
 ### Чипы и значки: 4 шт., разных подписей — 3
 
