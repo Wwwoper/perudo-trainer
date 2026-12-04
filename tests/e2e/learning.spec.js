@@ -1228,6 +1228,21 @@ test.describe('Учебные вкладки', () => {
       expect(b.height).toBeGreaterThanOrEqual(44);
     });
 
+    test('«Правило единиц»: ситуация без рамки вокруг ставки и без повторов, поле «− число +» под вопросом', async ({ page }) => {
+      await open(page, 'drill');
+      await page.click('.drill-tab[data-drill="B"]');
+      const scene = page.locator('#dBq');
+      await expect(scene).toContainText('Текущая ставка:');
+      await expect(scene).not.toContainText('(единицы)');
+      await expect(scene.locator('.chip')).toHaveCSS('border-top-width', '0px');      // ставка в сцене — без второй рамки
+      await expect(page.locator('#dPanelB .drill-label')).toHaveCount(0);             // подпись повторяла вопрос
+      await expect(page.locator('#dB1')).toHaveAccessibleName('Минимальное количество');
+      const [t, f] = await Promise.all([page.locator('#dBTask').boundingBox(), page.locator('#dPanelB .drill-stepper').boundingBox()]);
+      expect(f.y).toBeGreaterThanOrEqual(t.y + t.height);
+      await page.locator('#dPanelB .drill-stepper').getByRole('button', { name: 'Больше' }).click();
+      await expect(page.locator('#dB1')).toHaveValue('1');
+    });
+
     test('«Оценка в уме»: разбор после ответа — шаги с числами задачи и округление по правилу', async ({ page }) => {
       await open(page, 'drill');
       await page.fill('#dA1', '5');

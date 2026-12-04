@@ -76,8 +76,8 @@ export function setupDrill() {
     drillState.B = { down, q, f };
     if ($('#dBq')) {
       $('#dBq').innerHTML = down
-        ? `Текущая ставка ${renderBid(q, f)}.`
-        : `Текущая ставка ${renderBid(q, 1)} (единицы).`;
+        ? `Текущая ставка: ${renderBid(q, f, 'plain')}`
+        : `Текущая ставка: ${renderBid(q, 1, 'plain')}`;
     }
     if ($('#dBTask')) {
       $('#dBTask').innerHTML = down

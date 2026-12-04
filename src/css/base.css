@@ -299,6 +299,13 @@ label {
   white-space: nowrap;
 }
 
+.chip.plain {
+  padding: 0;
+  background: none;
+  border: 0;
+  vertical-align: middle;
+}
+
 .chip.xl {
   font-size: var(--fs-number);
   padding: var(--space-2) var(--space-4);

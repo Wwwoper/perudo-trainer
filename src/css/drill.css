@@ -80,6 +80,11 @@
   border-color: var(--acc);
 }
 
+/* Задание над единственным полем без подписи: поле отделено от вопроса */
+.exercise-task + .drill-stepper {
+  margin-top: var(--space-3);
+}
+
 /* Поле «− число +»: кнопки по бокам, число по центру можно вписать с клавиатуры */
 .drill-stepper {
   display: grid;
