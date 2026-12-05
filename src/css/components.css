@@ -401,8 +401,7 @@
 .stat-more > summary,
 .game-picture > summary,
 .sit-summary,
-.trainer-all > summary,
-.read-hands > summary {
+.trainer-all > summary {
   display: flex;
   align-items: center;
   min-height: var(--tap);
@@ -420,8 +419,7 @@
 .stat-more > summary::-webkit-details-marker,
 .game-picture > summary::-webkit-details-marker,
 .sit-summary::-webkit-details-marker,
-.trainer-all > summary::-webkit-details-marker,
-.read-hands > summary::-webkit-details-marker {
+.trainer-all > summary::-webkit-details-marker {
   display: none;
 }
 
@@ -434,8 +432,7 @@
 .stat-more > summary::before,
 .game-picture > summary::before,
 .sit-summary::before,
-.trainer-all > summary::before,
-.read-hands > summary::before {
+.trainer-all > summary::before {
   content: "▸";
   display: inline-block;
   margin-right: var(--space-2);
@@ -451,8 +448,7 @@
 .stat-more[open] > summary::before,
 .game-picture[open] > summary::before,
 .sit-card[open] > .sit-summary::before,
-.trainer-all[open] > summary::before,
-.read-hands[open] > summary::before {
+.trainer-all[open] > summary::before {
   transform: rotate(90deg);
 }
 

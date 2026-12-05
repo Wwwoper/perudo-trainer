@@ -22,6 +22,18 @@ export function setupReadDrill() {
   const btn = $('#dCCheck');
   if (!body || !head || !bidsEl || !ask || !fb || !btn) return null;
 
+  // Места соперников: рубашками по числу кубиков (до проверки) или открытыми кубиками (после неё, «вскрытие»).
+  // Значения кубиков в страницу попадают только при open = true, то есть после проверки.
+  const seatsHtml = (open) => task.dice.map((d, i) => {
+    if (i === round.me) return '';
+    const name = seatLabel(round, i);
+    const dice = open ? renderHand(round.hands[i], round.wild) : renderHiddenDice(d);
+    const label = open
+      ? `${name}: ${round.hands[i].slice().sort().join(', ')}`
+      : `${name}: ${d} ${plural(d, 'кубик', 'кубика', 'кубиков')}`;
+    return `<span class="exercise-seat" aria-label="${label}"><span class="exercise-seat-name">${name}</span>${dice}</span>`;
+  }).join('');
+
   const seen = new Set();
   let round = null;
   let task = null;
@@ -84,12 +96,9 @@ export function setupReadDrill() {
     seen.add(round.id);
     show(true);
     // кубики соперников — рубашками по числу кубиков, как в «Читай стол»; цифры остаются в подписи для чтения с экрана
-    const seats = task.dice.map((d, i) => (i === round.me ? '' :
-      `<span class="exercise-seat" aria-label="${seatLabel(round, i)}: ${d} ${plural(d, 'кубик', 'кубика', 'кубиков')}">` +
-      `<span class="exercise-seat-name">${seatLabel(round, i)}</span>${renderHiddenDice(d)}</span>`)).join('');
     head.innerHTML = '<h3 class="exercise-title">Ситуация</h3>' +
       `<p class="read-hand">Ваши кубики: ${renderHand(task.hand, task.wild)}</p>` +
-      `<div class="exercise-seats" role="group" aria-label="Кубиков у соперников">${seats}</div>` +
+      `<div class="exercise-seats" role="group" aria-label="Кубиков у соперников">${seatsHtml(false)}</div>` +
       (isSimRound(round) ? '<p class="read-sim"><b>Учебный раунд.</b> Его сыграли боты программы, в статистику он не идёт.</p>' : '');
     const rules = $('#dCRules');
     if (rules) {
@@ -146,6 +155,9 @@ export function setupReadDrill() {
       box?.querySelector(`.read-yn-btn[data-v="${it.has ? 'yes' : 'no'}"]`)?.classList.add('is-right');
     }
     ask.querySelectorAll('.read-yn-btn').forEach((i) => { i.disabled = true; });
+    // вскрытие: заглушки соперников в «Ситуации» переворачиваются в настоящие кубики
+    const seatsEl = head.querySelector('.exercise-seats');
+    if (seatsEl) { seatsEl.innerHTML = seatsHtml(true); seatsEl.setAttribute('aria-label', 'Кубики соперников'); }
     fb.classList.add('is-result');
     btn.classList.remove('btn-primary');
     btn.querySelector('.btn-main').textContent = 'Проверено';
@@ -161,9 +173,6 @@ export function setupReadDrill() {
       `<div class="read-ans-hand">${round.hands[it.seat].slice().sort().map((d) => dieHtml(d, it.f)).join('')}</div>` +
       `<p class="read-ans-fact">${it.fact}</p>` +
       it.notes.map((n) => `<p class="read-ans-note muted">${n}</p>`).join('') + '</div>').join('');
-    const handsHtml = round.hands.map((h, i) =>
-      `<div class="read-hand-row"><span class="read-hand-who">${seatLabel(round, i)}</span>` +
-      `<span class="read-hand-dice">${renderHand(h, round.wild, 's')}</span></div>`).join('');
     const seriesBlock = ss
       ? '<div class="read-series"><h4 class="exercise-title">Серия за сеанс</h4><div class="read-tiles">' +
         `<div class="read-tile"><b>${ss.good} из ${ss.n}</b><span class="muted">Вы</span></div>` +
@@ -176,7 +185,6 @@ export function setupReadDrill() {
     fb.innerHTML =
       '<h3 class="exercise-result-title">Разбор</h3>' +
       `<div class="read-answers">${answersHtml}</div><p class="read-legend muted">${legend}</p>` +
-      `<details class="read-hands"><summary>Все руки при вскрытии</summary>${handsHtml}</details>` +
       seriesBlock;
     sync();
   };

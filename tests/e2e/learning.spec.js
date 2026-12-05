@@ -894,7 +894,9 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCfb .read-ans').first()).toBeVisible();   // карточки ответов сразу под «Разбором», без итога «N из M»
         await expect(page.locator('#dCfb .read-score')).toHaveCount(0);
         await expect(page.locator('#dCfb .read-end, #dCfb .read-marks')).toHaveCount(0);   // ни меток «✓ 1», ни строки «Вскрытие»: то же видно в карточках ниже
-        await expect(page.locator('#dCfb .read-hand-row').first()).toBeAttached();
+        await expect(page.locator('#dCq .exercise-seat .die-hidden')).toHaveCount(0);   // заглушки перевёрнуты в кубики
+        await expect(page.locator('#dCq .exercise-seat .die:not(.die-hidden)').first()).toBeVisible();
+        await expect(page.locator('#dCfb .read-hands')).toHaveCount(0);
         // результат — отдельный блок с заголовком (он в панели действий, а не среди вопросов)
         await expect(page.locator('#dCfb')).toHaveClass(/is-result/);
         await expect(page.locator('#dCfb .exercise-result-title')).toHaveText('Разбор');
@@ -964,19 +966,16 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCfb .read-ans.is-ok .read-die.is-dim')).toHaveCount(2);
         await expect(page.locator('#dCfb .read-ans-hand .die.wild')).toHaveCount(1);
         await expect(page.locator('#dCfb .read-legend')).toContainText('единицы-джокеры');
-        // «Все руки» закрыты везде (справка), раскрываются по клику; кубики одной строкой
-        expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(false);
-        // стрелка «▸» как у остальных раскрывающихся блоков; у разбора нет цветной полосы слева
-        expect(await page.locator('#dCfb .read-hands > summary').evaluate((e) => getComputedStyle(e, '::before').content)).toContain('▸');
-        expect(await page.locator('#dCfb').evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
-        await page.locator('#dCfb .read-hands > summary').click();
-        expect(await page.locator('#dCfb .read-hands').evaluate((d) => d.open)).toBe(true);
-        {
-          const row = await page.locator('#dCfb .read-hand-row').first().boundingBox();
-          expect(row.height).toBeLessThan(60);   // пять кубиков помещаются в одну строку
+        // вскрытие: в «Ситуации» у каждого соперника открытые кубики вместо рубашек, блока «Все руки» нет
+        expect(await page.locator('#dCfb').evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');   // у разбора нет цветной полосы слева
+        await expect(page.locator('#dCfb .read-hands')).toHaveCount(0);
+        await expect(page.locator('#dCq .die-hidden')).toHaveCount(0);
+        for (const seat of await page.locator('#dCq .exercise-seat').all()) {
+          const dice = await seat.locator('.die').count();
+          expect(dice).toBeGreaterThanOrEqual(1);
+          await expect(seat).toHaveAttribute('aria-label', /^.+: \d(, \d)*$/);
         }
-        await expect(page.locator('#dCfb .read-hands')).not.toContainText('Подходят к ставке');
-        await expect(page.locator('#dCfb .read-hand-dice .die.is-dim, #dCfb .read-hand-dice .read-die')).toHaveCount(0);   // руки без подсветки: цифры в вопросах разные
+        await expect(page.locator('#dCq .exercise-seats')).toHaveAttribute('aria-label', 'Кубики соперников');
         // серия плитками, вывод по числу ответов
         await expect(page.locator('#dCfb .read-tile')).toHaveText([/из 2\s*Вы/, /из 2\s*Простой счёт кубиков/]);
         await expect(page.locator('#dCfb .read-series-verdict')).toContainText('Пока мало данных: выводы после 10 ответов (сейчас 2).');
@@ -998,6 +997,7 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCCheck')).toHaveText('Проверить');
         await expect(page.locator('#dCCheck')).toHaveClass(/btn-primary/);
         await expect(page.locator('#dCfb')).toBeEmpty();
+        await expect(page.locator('#dCq .exercise-seat .die-hidden').first()).toBeAttached();   // снова рубашки
         await expect(page.locator('#dCAsk .read-yn-btn.on')).toHaveCount(0);
         await expect(page.locator('#dCCheck')).toBeDisabled();
       });

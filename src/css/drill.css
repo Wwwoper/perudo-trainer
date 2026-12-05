@@ -517,42 +517,6 @@
   margin: var(--space-1) 0 0;
 }
 
-/* Все руки при вскрытии: сворачиваемый блок, кубики одной строкой */
-.read-hands {
-  margin-top: var(--space-4);
-  padding: 0 var(--space-3) var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-}
-
-.read-hands:not([open]) {
-  padding-bottom: 0;
-}
-
-.read-hands > summary {
-  color: var(--mut);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.read-hand-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
-}
-
-.read-hand-who {
-  min-width: 56px;
-  color: var(--mut);
-  font-size: var(--fs-small);
-}
-
-.read-hand-dice {
-  display: flex;
-  gap: var(--space-1);
-}
-
 .read-sim {
   margin: var(--space-2) 0 0;
   padding: var(--space-2) var(--space-3);
