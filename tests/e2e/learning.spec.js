@@ -915,7 +915,7 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCBids .read-bid-tag')).toHaveText(['Вопрос 1', 'Вопрос 2']);
         await expect(page.locator('#dCq')).not.toContainText('Учебный раунд');
         await expect(page.locator('#dCAsk .read-q')).toHaveCount(2);
-        await expect(page.locator('#dPanelC .exercise-title')).toHaveText(['Ситуация', 'Ставки раунда', 'Есть ли в руке хоть один такой кубик?']);
+        await expect(page.locator('#dPanelC .exercise-title')).toHaveText(['Ситуация', 'Ставки раунда']);
         await expect(page.locator('#dCAsk .read-q .read-bid-tag')).toHaveText(['Вопрос 1', 'Вопрос 2']);
         await expect(page.locator('#dCAsk .read-yn-btn[data-v="yes"]').first()).toHaveText('Да');
         await expect(page.locator('#dCAsk .read-yn-btn[data-v="no"]').first()).toHaveText('Нет');
@@ -1241,6 +1241,33 @@ test.describe('Учебные вкладки', () => {
       expect(f.y).toBeGreaterThanOrEqual(t.y + t.height);
       await page.locator('#dPanelB .drill-stepper').getByRole('button', { name: 'Больше' }).click();
       await expect(page.locator('#dB1')).toHaveValue('1');
+    });
+
+    test('задание в каждом режиме — крупная жирная строка над ответом, крупнее серых пояснений', async ({ page }) => {
+      await open(page, 'drill');
+      const cases = [
+        ['A', '#dPanelA .exercise-task', 'Оцените ожидание'],
+        ['B', '#dBTask', 'минимальное'],
+        ['C', '#dPanelC .exercise-task', 'Есть ли в руке игрока хоть один кубик с этой цифрой?'],
+        ['D', '#dDPickLabel', 'Выберите шанс'],
+        ['E', '#dEStart .exercise-task', 'Запомните стол'],
+      ];
+      for (const [tab, sel, text] of cases) {
+        await page.locator(`.drill-tab[data-drill="${tab}"]`).click();
+        const task = page.locator(sel).first();
+        await expect(task).toBeVisible();
+        await expect(task).toContainText(text);
+        const [size, weight] = await task.evaluate((el) => {
+          const c = getComputedStyle(el);
+          return [parseFloat(c.fontSize), Number(c.fontWeight)];
+        });
+        const hint = await page.locator(`#dPanel${tab} .muted, #dPanel${tab} .read-intro`).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+        expect(weight, tab).toBeGreaterThanOrEqual(700);
+        expect(size, tab).toBeGreaterThan(hint);                 // задание крупнее пояснений
+      }
+      await page.locator('.drill-tab[data-drill="C"]').click();
+      await expect(page.locator('#dPanelC .read-task')).toHaveCount(0);
+      await expect(page.locator('#dPanelC')).not.toContainText('Ответ — «Да» или «Нет»');
     });
 
     test('«Оценка в уме»: разбор после ответа — шаги с числами задачи и округление по правилу', async ({ page }) => {

@@ -348,7 +348,6 @@
           <div class="card drill-board hide" id="dPanelC" role="tabpanel">
             <p id="dCEmpty" class="read-empty muted hide">Не удалось подобрать раунд. Нажмите «Новое» или сыграйте партию: после каждого вскрытия раунд сохраняется, и здесь появятся задания по вашим раундам.</p>
             <div id="dCBody">
-              <p class="read-task">Угадайте, есть ли в руке у игрока хоть один кубик с названной цифрой. Ответ — «Да» или «Нет».</p>
               <div class="read-tools">
                 <label class="read-beginner" title="Показывает шанс нужной цифры по числу кубиков игрока"><input type="checkbox" id="dBeginner"> Режим новичка</label>
                 <details class="read-how">
@@ -360,7 +359,7 @@
               <div id="dCq" class="exercise-scene"></div>
               <h3 class="exercise-title">Ставки раунда</h3>
               <ol id="dCBids" class="read-bids" aria-label="Ставки раунда по порядку"></ol>
-              <h3 class="exercise-title">Есть ли в руке хоть один такой кубик?</h3>
+              <p class="exercise-task">Есть ли в руке игрока хоть один кубик с этой цифрой?</p>
               <div id="dCAsk" class="read-ask"></div>
               <p id="dCHint" class="read-hint muted" aria-live="polite"></p>
             </div>
@@ -369,7 +368,7 @@
           <!-- Упражнение D: «Шанс ставки» -->
           <div class="card drill-board hide" id="dPanelD" role="tabpanel">
             <p class="read-intro muted">Десять однотипных ситуаций с одним и тем же шансом ставки. Исход каждой разыгрывается по шансу, а оценивается вся серия, а не один исход. Результат считается только внутри серии: в общую статистику и очередь повторов он не записывается, время и очки не учитываются.</p>
-            <p id="dDPickLabel" class="series-pick-label muted">Шанс, с которым ставка верна в каждой ситуации серии:</p>
+            <p id="dDPickLabel" class="exercise-task">Выберите шанс, с которым ставка верна в каждой ситуации серии</p>
             <div id="dDPick" class="series-pick" role="group" aria-labelledby="dDPickLabel"></div>
             <div id="dDProgress" class="exercise-progress"></div>
             <div id="dDq" class="exercise-scene"></div>
@@ -385,7 +384,8 @@
           <div class="card drill-board hide" id="dPanelE" role="tabpanel">
             <div id="dEStart" class="quiz-start">
               <h3 class="quiz-start-title">Читай стол</h3>
-              <p class="read-intro muted">Вам покажут кубики за столом и ход ставок, потом зададут четыре вопроса о том, что лежит на столе на самом деле. Руки соперников видны только после вопросов по столу. Законченная серия попадает в статистику.</p>
+              <p class="exercise-task">Запомните стол и ответьте на 4 вопроса о том, что на нём лежит.</p>
+              <p class="read-intro muted">Вам покажут кубики за столом и ход ставок. Руки соперников видны только после вопросов по столу. Законченная серия попадает в статистику.</p>
               <ul class="quiz-facts" aria-label="Серия"><li class="quiz-fact">5 столов</li><li class="quiz-fact">4 вопроса на стол</li><li class="quiz-fact">20 вопросов</li></ul>
               <p id="dELast" class="quiz-last" hidden></p>
               <div id="dEResume" class="quiz-resume" hidden>

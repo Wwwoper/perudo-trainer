@@ -307,7 +307,6 @@
 
 /* ===== «Читай вскрытие» ===== */
 .read-intro,
-.read-task,
 .read-empty {
   margin: 0 0 var(--space-3);
   font-size: var(--fs-small);
@@ -605,8 +604,9 @@
   margin: var(--space-2) 0;
 }
 
-.series-pick-label {
-  margin: var(--space-2) 0 0;
+.read-bids + .exercise-task,
+.read-intro + .exercise-task {
+  margin-top: var(--space-3);
 }
 
 .series-buttons[hidden] {
