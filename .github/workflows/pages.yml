@@ -1,0 +1,44 @@
+name: pages
+
+# Публикация на GitHub Pages с номером сборки: перед выкладкой в сайт записывается хеш коммита и дата
+# (tools/stamp_build.js), их показывает «Профиль → Данные → О приложении».
+# Один раз в репозитории: Settings → Pages → Build and deployment → Source: «GitHub Actions».
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Выкладывается только последний коммит: новая публикация отменяет ещё не начавшуюся предыдущую.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Публикация сайта
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Записать версию, хеш коммита и дату
+        run: node tools/stamp_build.js
+        env:
+          BUILD_SHA: ${{ github.sha }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

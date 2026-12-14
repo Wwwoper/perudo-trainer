@@ -11,3 +11,6 @@ __pycache__/
 /logs/
 /trainer_logs/
 /drill_logs/
+
+# собирается при публикации (tools/stamp_build.js)
+/build-info.json
