@@ -598,12 +598,13 @@
                 <input id="gDice" class="count-input" type="number" min="1" max="10" value="5" inputmode="numeric" tabindex="-1" aria-hidden="true">
               </div>
               <div class="field count-field">
-                <span class="field-name" id="gSpeedName">Темп ходов ботов: <b id="gSpeedNow"></b></span>
+                <span class="field-name" id="gSpeedName">Темп ходов ботов</span>
                 <div id="gSpeedPick" class="count-picker is-speed" aria-labelledby="gSpeedName"></div>
+                <small id="gSpeedNow" class="speed-note" aria-live="polite"></small>
                 <select id="gSpeed" class="count-input" tabindex="-1" aria-hidden="true">
                   <option value="step">Пошагово</option>
                   <option value="slow">Медленно</option>
-                  <option value="normal" selected>Нормально</option>
+                  <option value="normal" selected>Средне</option>
                   <option value="fast">Быстро</option>
                 </select>
               </div>

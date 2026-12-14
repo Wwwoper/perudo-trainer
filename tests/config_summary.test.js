@@ -29,7 +29,7 @@ describe('SUMMARY_PREFIX', () => {
 describe('configSummary', () => {
   it('полная строка по умолчанию', () => {
     assert.strictEqual(configSummary({ dice: '5', bots: '3', assist: 'training', speed: 'normal', calza: false, palifico: false }),
-      '5 кубиков · 3 бота · Тренировка · Нормально · без Calza и Палифико');
+      '5 кубиков · 3 бота · Тренировка · Средне · без Calza и Палифико');
   });
   it('другие значения', () => {
     assert.strictEqual(configSummary({ dice: 1, bots: 1, assist: 'game', speed: 'step', calza: true, palifico: true }),
@@ -39,6 +39,6 @@ describe('configSummary', () => {
   });
   it('пустые и неизвестные значения заменяются стандартными', () => {
     assert.strictEqual(configSummary({ dice: '', bots: undefined, assist: 'x', speed: undefined }),
-      '5 кубиков · 3 бота · Тренировка · Нормально · без Calza и Палифико');
+      '5 кубиков · 3 бота · Тренировка · Средне · без Calza и Палифико');
   });
 });

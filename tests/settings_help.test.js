@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { ASSIST_HELP, autoExplainLabel, DEPTH_OFF_NOTE, EXPLAIN_HELP, PACE_NAMES, paceButtonText, paceCaption, secondsText, DEPTH_HELP, explainHelpText, memoryHelpText, memoryDetailsText, stylesHelpText } from '../src/ui/settings_help.js';
+import { ASSIST_HELP, autoExplainLabel, DEPTH_OFF_NOTE, EXPLAIN_HELP, PACE_ICONS, PACE_NAMES, paceButtonText, paceCaption, DEPTH_HELP, explainHelpText, memoryHelpText, memoryDetailsText, stylesHelpText } from '../src/ui/settings_help.js';
 import { createAssistConfig } from '../src/assist.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -180,20 +180,22 @@ describe('подсказки к чекбоксам соперников меня
 });
 
 describe('темп: кнопки и подпись считаются из реальных задержек ботов', () => {
-  it('секунды: округление до десятых, запятая', () => {
-    assert.equal(secondsText(1100), '1,1 с');
-    assert.equal(secondsText(2600), '2,6 с');
-    assert.equal(secondsText(320), '0,3 с');
-    assert.equal(secondsText(1000), '1 с');
+  it('тексты кнопок темпа — слова, как в сводке партии; без секунд и дробей', () => {
+    assert.deepEqual(Object.keys(PACE_NAMES).map(paceButtonText), ['Шаг', 'Медленно', 'Средне', 'Быстро']);
+    for (const k of Object.keys(PACE_NAMES)) assert.ok(!/\d/.test(paceButtonText(k)), k);
+    assert.equal(paceButtonText('zzz'), 'Средне');
   });
-  it('тексты кнопок: «Шаг» и время хода бота', () => {
-    assert.deepEqual(Object.keys(PACE_NAMES).map(paceButtonText), ['Шаг', '2,6 с', '1,1 с', '0,3 с']);
+  it('значки скорости: у каждого темпа свой, автоматические — шевроны по нарастающей', () => {
+    assert.deepEqual(Object.keys(PACE_ICONS).sort(), Object.keys(PACE_NAMES).sort());
+    assert.equal(new Set(Object.values(PACE_ICONS)).size, 4);
+    assert.deepEqual(['slow', 'normal', 'fast'].map((k) => PACE_ICONS[k].length), [1, 2, 3]);
   });
-  it('подпись выбранного темпа называет режим и время; неизвестное значение — как «Нормально»', () => {
-    assert.equal(paceCaption('step'), 'Пошагово — ход бота по кнопке');
-    assert.equal(paceCaption('slow'), 'Медленно — около 2,6 с на ход');
-    assert.equal(paceCaption('normal'), 'Нормально — около 1,1 с на ход');
-    assert.equal(paceCaption('fast'), 'Быстро — около 0,3 с на ход');
+  it('подпись выбранного темпа: режим и понятное объяснение, секунды целые, без дробной части; неизвестное — как «Средне»', () => {
+    assert.equal(paceCaption('step'), 'Пошагово — каждый ход бота по вашей кнопке');
+    assert.equal(paceCaption('slow'), 'Медленно — пауза около 3 секунд между ходами');
+    assert.equal(paceCaption('normal'), 'Средне — пауза около 1 секунды между ходами');
+    assert.equal(paceCaption('fast'), 'Быстро — почти без паузы между ходами');
     assert.equal(paceCaption('zzz'), paceCaption('normal'));
+    for (const k of Object.keys(PACE_NAMES)) assert.ok(!/\d[.,]\d/.test(paceCaption(k)), `без дробей: ${k}`);
   });
 });

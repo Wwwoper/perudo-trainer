@@ -4,7 +4,7 @@
 
 import { plural } from '../config_summary.js';
 import { $ } from './common.js';
-import { PACE_NAMES, paceButtonText, paceCaption } from './settings_help.js';
+import { PACE_ICONS, PACE_NAMES, paceButtonText, paceCaption } from './settings_help.js';
 
 /** Целое число в пределах [min, max]; не число — запасное значение. */
 export function clampCount(value, min, max, fallback) {
@@ -64,9 +64,10 @@ export function setupCountPicker({ inputId, groupId, min, max, fallback, forms, 
 
 /**
  * Кнопки-варианты для списка `#selectId` внутри `#groupId`; в подписи `#captionId` — расшифровка выбранного.
- * @param {{selectId: string, groupId: string, captionId: string, values: string[], text: (v: string) => string, caption: (v: string) => string, label: (v: string) => string, groupLabel: string}} o
+ * @param {{selectId: string, groupId: string, captionId: string, values: string[], text: (v: string) => string, caption: (v: string) => string, label: (v: string) => string, groupLabel: string, icon?: (v: string) => string}} o
+ * icon — необязательный значок над словом на кнопке (скрыт от скринридера: смысл несёт aria-label).
  */
-export function setupChoicePicker({ selectId, groupId, captionId, values, text, caption, label, groupLabel }) {
+export function setupChoicePicker({ selectId, groupId, captionId, values, text, caption, label, groupLabel, icon }) {
   const select = $(`#${selectId}`);
   const group = $(`#${groupId}`);
   if (!select || !group) return;
@@ -78,7 +79,18 @@ export function setupChoicePicker({ selectId, groupId, captionId, values, text, 
     b.type = 'button';
     b.setAttribute('role', 'radio');
     b.dataset.value = v;
-    b.textContent = text(v);
+    if (icon) {
+      const ico = document.createElement('span');
+      ico.className = 'pace-ico';
+      ico.setAttribute('aria-hidden', 'true');
+      ico.textContent = icon(v);
+      const word = document.createElement('span');
+      word.className = 'pace-word';
+      word.textContent = text(v);
+      b.append(ico, word);
+    } else {
+      b.textContent = text(v);
+    }
     b.setAttribute('aria-label', label(v));
     b.addEventListener('click', () => {
       select.value = v;
@@ -115,7 +127,7 @@ export function setupChoicePicker({ selectId, groupId, captionId, values, text, 
 export function setupCountPickers() {
   setupChoicePicker({
     selectId: 'gSpeed', groupId: 'gSpeedPick', captionId: 'gSpeedNow',
-    values: Object.keys(PACE_NAMES), text: paceButtonText, caption: paceCaption,
+    values: Object.keys(PACE_NAMES), text: paceButtonText, caption: paceCaption, icon: (v) => PACE_ICONS[v],
     label: (v) => `${PACE_NAMES[v]}: ${paceCaption(v).split(' — ')[1]}`, groupLabel: 'Темп ходов ботов',
   });
   setupCountPicker({ inputId: 'gBots', groupId: 'gBotsPick', min: 1, max: 5, fallback: 3, forms: ['бот', 'бота', 'ботов'], label: 'Количество ботов' });

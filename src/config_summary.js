@@ -1,8 +1,8 @@
-// config_summary.js — строка под «Начать партию»: «5 кубиков · 3 бота · Тренировка · Нормально · без Calza и Палифико».
+// config_summary.js — строка под «Начать партию»: «5 кубиков · 3 бота · Тренировка · Средне · без Calza и Палифико».
 // Чистый модуль: без DOM.
 
 const ASSIST_NAMES = { novice: 'Новичок', training: 'Тренировка', game: 'Игра' };
-const SPEED_NAMES = { step: 'Пошагово', slow: 'Медленно', normal: 'Нормально', fast: 'Быстро' };
+const SPEED_NAMES = { step: 'Пошагово', slow: 'Медленно', normal: 'Средне', fast: 'Быстро' };
 
 /** Склонение по числу: plural(5, ['кубик', 'кубика', 'кубиков']) → «кубиков». */
 export function plural(n, forms) {

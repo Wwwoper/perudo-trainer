@@ -794,7 +794,7 @@ test.describe('Покерный стол в партии', () => {
     for (const id of ['#gDudo', '#gRaise']) await expect(page.locator(id)).toBeHidden();
     expect((await step.boundingBox()).height).toBeGreaterThanOrEqual(44);
     const before = await gstate(page);
-    await page.waitForTimeout(2200);                       // дольше любой автозадержки «Нормально»
+    await page.waitForTimeout(2200);                       // дольше любой автозадержки «Средне»
     expect(await gstate(page)).toEqual(before);            // бот не ходил сам
     await step.click();
     await expect.poll(async () => (await gstate(page)).hist + (await gstate(page)).round * 100).toBeGreaterThan(before.hist + before.round * 100);

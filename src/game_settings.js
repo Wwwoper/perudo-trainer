@@ -92,13 +92,13 @@ export function isDefaultGameSettings(s) {
   return JSON.stringify(v) === JSON.stringify(defaultGameSettings());
 }
 
-/** Короткая строка для сводки: «5 кубиков · 3 бота · Тренировка · Нормально». */
+/** Короткая строка для сводки: «5 кубиков · 3 бота · Тренировка · Средне». */
 export function describeGameSettings(s) {
   const v = sanitizeGameSettings(s);
   const bots = v.bots === 1 ? '1 бот' : v.bots < 5 ? `${v.bots} бота` : `${v.bots} ботов`;
   const dice = v.dice === 1 ? '1 кубик' : v.dice < 5 ? `${v.dice} кубика` : `${v.dice} кубиков`;
   const assist = { novice: 'Новичок', training: 'Тренировка', game: 'Игра без подсказок' }[v.assist];
-  const speed = { step: 'Пошагово', slow: 'Медленно', normal: 'Нормально', fast: 'Быстро' }[v.speed];
+  const speed = { step: 'Пошагово', slow: 'Медленно', normal: 'Средне', fast: 'Быстро' }[v.speed];
   const explain = { off: 'без объяснений', after: 'объяснения после хода', full: 'объяснения до и после' }[v.explain];
   return [dice, bots, assist, ...(explain ? [explain] : []), speed].join(' · ');
 }

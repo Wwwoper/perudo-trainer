@@ -3,6 +3,7 @@
 import { $ } from './common.js';
 import { effectiveExplain } from '../assist.js';
 import { BOT_DELAYS } from '../bot_pace.js';
+import { plural } from '../config_summary.js';
 
 /** Что делает каждый режим помощи (совпадает с createAssistConfig в assist.js). Название режима не повторяется: оно уже в списке. */
 export const ASSIST_HELP = {
@@ -30,24 +31,30 @@ export function autoExplainLabel(assist) {
 export const DEPTH_OFF_NOTE = 'Недоступно: объяснения выключены.';
 
 /** Названия темпа ходов ботов. */
-export const PACE_NAMES = { step: 'Пошагово', slow: 'Медленно', normal: 'Нормально', fast: 'Быстро' };
+export const PACE_NAMES = { step: 'Пошагово', slow: 'Медленно', normal: 'Средне', fast: 'Быстро' };
 
-/** Секунды вида «1,1 с» из задержки в мс (задержки — те же BOT_DELAYS, что двигают ходы ботов). */
-export function secondsText(ms) {
-  return `${(Math.round(ms / 100) / 10).toString().replace('.', ',')} с`;
-}
+/** Значок скорости на кнопке темпа: шевроны по числу «передач», у «Шага» — треугольник «вперёд по кнопке». */
+export const PACE_ICONS = { step: '▸', slow: '›', normal: '››', fast: '›››' };
 
-/** Текст кнопки темпа: «Шаг» или время хода бота, например «1,1 с». */
+/** Слово на кнопке темпа: «Шаг», «Медленно», «Средне», «Быстро» (названия как в сводке партии, «Пошагово» сокращено до «Шаг»). */
 export function paceButtonText(speed) {
   if (speed === 'step') return 'Шаг';
-  return secondsText(BOT_DELAYS[speed] ?? BOT_DELAYS.normal);
+  return Object.hasOwn(PACE_NAMES, speed) ? PACE_NAMES[speed] : PACE_NAMES.normal;
 }
 
-/** Подпись выбранного темпа: «Нормально — около 1,1 с на ход». */
+/** Целые секунды словами: «около 3 секунд»; меньше полусекунды — «почти без паузы». Без дробной части. */
+function paceHow(key) {
+  if (key === 'step') return 'каждый ход бота по вашей кнопке';
+  const ms = BOT_DELAYS[key] ?? BOT_DELAYS.normal;
+  if (ms < 500) return 'почти без паузы между ходами';
+  const sec = Math.round(ms / 1000);
+  return `пауза около ${sec} ${plural(sec, ['секунды', 'секунд', 'секунд'])} между ходами`;
+}
+
+/** Подпись выбранного темпа: «Средне — пауза около 1 секунды между ходами». */
 export function paceCaption(speed) {
   const key = Object.hasOwn(PACE_NAMES, speed) ? speed : 'normal';
-  const how = key === 'step' ? 'ход бота по кнопке' : `около ${secondsText(BOT_DELAYS[key])} на ход`;
-  return `${PACE_NAMES[key]} — ${how}`;
+  return `${PACE_NAMES[key]} — ${paceHow(key)}`;
 }
 
 /** Подробность объяснений. */

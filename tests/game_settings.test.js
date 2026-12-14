@@ -87,7 +87,7 @@ describe('isDefaultGameSettings и describeGameSettings', () => {
     assert.ok(!isDefaultGameSettings({ ...defaultGameSettings(), botStyles: ['random', 'smart', 'random'] }));
   });
   it('сводка с правильными склонениями', () => {
-    assert.strictEqual(describeGameSettings(defaultGameSettings()), '5 кубиков · 3 бота · Тренировка · Нормально');
+    assert.strictEqual(describeGameSettings(defaultGameSettings()), '5 кубиков · 3 бота · Тренировка · Средне');
     assert.strictEqual(describeGameSettings({ dice: 1, bots: 1, assist: 'novice', speed: 'step' }),
       '1 кубик · 1 бот · Новичок · Пошагово');
     assert.strictEqual(describeGameSettings({ dice: 2, bots: 5, assist: 'game', speed: 'fast' }),
@@ -171,7 +171,7 @@ describe('настройки версии 2: объяснения и стили'
     assert.ok(!isDefaultGameSettings({ hideStyles: false }));
   });
   it('сводка: объяснения называются, только если они не «авто»', () => {
-    assert.strictEqual(describeGameSettings({ explain: 'auto' }), '5 кубиков · 3 бота · Тренировка · Нормально');
+    assert.strictEqual(describeGameSettings({ explain: 'auto' }), '5 кубиков · 3 бота · Тренировка · Средне');
     assert.match(describeGameSettings({ explain: 'off' }), /без объяснений/);
     assert.match(describeGameSettings({ explain: 'full' }), /до и после/);
     assert.match(describeGameSettings({ explain: 'after' }), /после хода/);

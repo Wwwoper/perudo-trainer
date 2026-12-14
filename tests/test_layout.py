@@ -1017,12 +1017,12 @@ class LayoutTest(unittest.TestCase):
                 self.assertEqual(page.locator(".setup-card:has(#gBotStyles) #gStyleHelp").count(), 1)
                 self.assertEqual(page.locator("#gStyleHelp").locator("xpath=ancestor::details").count(), 1)
                 self.assertEqual(page.locator("#gConfigSummary").inner_text().strip(),
-                                 "Кратко (не все параметры): 5 кубиков · 3 бота · Тренировка · Нормально · без Calza и Палифико")
+                                 "Кратко (не все параметры): 5 кубиков · 3 бота · Тренировка · Средне · без Calza и Палифико")
                 page.locator('#gSpeedPick [data-value="fast"]').click()
                 page.locator("#gCalzaOpt").check()
                 self.assertEqual(page.locator("#gConfigSummary").inner_text().strip(),
                                  "Кратко (не все параметры): 5 кубиков · 3 бота · Тренировка · Быстро · только Calza")
-                self.assertEqual(page.locator("#gSpeedNow").inner_text(), "Быстро — около 0,3 с на ход")
+                self.assertEqual(page.locator("#gSpeedNow").inner_text(), "Быстро — почти без паузы между ходами")
                 self.assertEqual(page.locator("#gSpeedHelp").count(), 0, "подсказки под темпом больше нет: расшифровка в подписи")
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), w)
 
@@ -1086,11 +1086,15 @@ class LayoutTest(unittest.TestCase):
                 bots = page.locator("#gBotsPick button")
                 speed = page.locator("#gSpeedPick button")
                 self.assertEqual((dice.count(), bots.count(), speed.count()), (10, 5, 4))
-                self.assertEqual([b.inner_text() for b in speed.all()], ["Шаг", "2,6 с", "1,1 с", "0,3 с"])
+                self.assertEqual([b.inner_text() for b in speed.all()], ["▸\nШаг", "›\nМедленно", "››\nСредне", "›››\nБыстро"])
                 for b in dice.all() + bots.all() + speed.all():
                     bb = b.bounding_box()
                     self.assertGreaterEqual(bb["width"], 44, b.inner_text())
                     self.assertGreaterEqual(bb["height"], 44)
+                for b in speed.all():                                                            # слово целиком в кнопке, без обрезки и переноса
+                    fits = b.evaluate("e => [...e.querySelectorAll('.pace-word')].every(w => w.scrollWidth <= e.clientWidth)")
+                    self.assertTrue(fits, f"слово не помещается: {b.inner_text()!r}")
+                    self.assertEqual(b.locator(".pace-word").bounding_box()["height"] < 20, True, "слово в одну строку")
                 width = page.locator("#gDicePick").bounding_box()["width"]
                 rows = len({round(b.bounding_box()["y"]) for b in dice.all()})
                 self.assertEqual(rows, 1 if width > 560 else 2, f"кубики: рядов {rows} при ширине карточки {width:.0f}")
@@ -1100,8 +1104,8 @@ class LayoutTest(unittest.TestCase):
                 self.assertEqual(len({round(b.bounding_box()["y"]) for b in speed.all()}), 1, "темп в один ряд")
                 self.assertEqual(page.locator('#gDicePick [aria-checked="true"]').inner_text(), "5")
                 self.assertEqual(page.locator('#gBotsPick [aria-checked="true"]').inner_text(), "3")
-                self.assertEqual(page.locator('#gSpeedPick [aria-checked="true"]').inner_text(), "1,1 с")
-                self.assertEqual(page.locator("#gSpeedNow").inner_text(), "Нормально — около 1,1 с на ход")
+                self.assertEqual(page.locator('#gSpeedPick [aria-checked="true"] .pace-word').inner_text(), "Средне")
+                self.assertEqual(page.locator("#gSpeedNow").inner_text(), "Средне — пауза около 1 секунды между ходами")
                 # выбор кнопкой меняет скрытое поле, число строк стилей, подпись темпа и сводку
                 bots.nth(1).click()
                 self.assertEqual(page.input_value("#gBots"), "2")
@@ -1110,7 +1114,7 @@ class LayoutTest(unittest.TestCase):
                 self.assertEqual(page.input_value("#gDice"), "7")
                 speed.nth(0).click()
                 self.assertEqual(page.input_value("#gSpeed"), "step")
-                self.assertEqual(page.locator("#gSpeedNow").inner_text(), "Пошагово — ход бота по кнопке")
+                self.assertEqual(page.locator("#gSpeedNow").inner_text(), "Пошагово — каждый ход бота по вашей кнопке")
                 self.assertTrue(page.locator("#gConfigSummary").inner_text().startswith("Кратко (не все параметры): 7 кубиков · 2 бота"))
                 self.assertIn("Пошагово", page.locator("#gConfigSummary").inner_text())
                 # строка бота: имя слева, список справа; на узкой панели список под именем на всю ширину
