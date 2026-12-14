@@ -625,6 +625,17 @@
   .count-picker.is-speed {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .speed-note {
+    min-height: 2.8em;
+  }
+}
+
+/* совсем узкая карточка (экран 320 px): между кнопками темпа зазор поменьше, чтобы «Медленно» не упиралось в края */
+@container (max-width: 18rem) {
+  .count-picker.is-speed {
+    gap: var(--space-1);
+  }
 }
 
 .count-picker button {
@@ -656,14 +667,20 @@
   white-space: nowrap;
 }
 
-/* расшифровка выбранного темпа под кнопками; высота на две строки, чтобы форма не прыгала при смене */
+/* расшифровка выбранного темпа под кнопками (отступ от кнопок — зазор поля, как у подписи сверху): значок ⓘ, как у остальных пояснений (перенос строки — под текстом, не под значком);
+   на узкой карточке, где подпись переносится, высота зарезервирована на две строки, чтобы форма не прыгала при смене */
 .speed-note {
-  display: block;
-  min-height: 2.8em;
-  margin-top: var(--space-2);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
   color: var(--mut);
   font-size: var(--fs-small);
   line-height: 1.4;
+}
+
+.speed-note::before {
+  content: "ⓘ";
+  flex: none;
 }
 
 .count-picker button[aria-checked="true"] {

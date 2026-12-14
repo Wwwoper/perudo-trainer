@@ -1095,6 +1095,13 @@ class LayoutTest(unittest.TestCase):
                     fits = b.evaluate("e => [...e.querySelectorAll('.pace-word')].every(w => w.scrollWidth <= e.clientWidth)")
                     self.assertTrue(fits, f"слово не помещается: {b.inner_text()!r}")
                     self.assertEqual(b.locator(".pace-word").bounding_box()["height"] < 20, True, "слово в одну строку")
+                # подпись, кнопки и пояснение темпа выровнены по левому краю и стоят на равных расстояниях
+                name_b, pick_b, note_b = (page.locator(f"#{i}").bounding_box() for i in ("gSpeedName", "gSpeedPick", "gSpeedNow"))
+                self.assertLess(abs(name_b["x"] - pick_b["x"]), 1, "подпись темпа и кнопки на одной левой границе")
+                self.assertLess(abs(note_b["x"] - pick_b["x"]), 1, "пояснение темпа и кнопки на одной левой границе")
+                self.assertLess(abs((pick_b["y"] - (name_b["y"] + name_b["height"])) - (note_b["y"] - (pick_b["y"] + pick_b["height"]))), 1.5,
+                                "расстояние от подписи до кнопок равно расстоянию от кнопок до пояснения")
+                self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('#gSpeedNow'), '::before').content"), '"ⓘ"', "значок ⓘ, как у остальных пояснений")
                 width = page.locator("#gDicePick").bounding_box()["width"]
                 rows = len({round(b.bounding_box()["y"]) for b in dice.all()})
                 self.assertEqual(rows, 1 if width > 560 else 2, f"кубики: рядов {rows} при ширине карточки {width:.0f}")
