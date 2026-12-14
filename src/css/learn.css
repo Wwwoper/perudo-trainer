@@ -414,6 +414,26 @@
   margin: var(--space-2) 0;
 }
 
+/* строка версии: цифры одной ширины, чтобы хеш и дата не «плясали» между сборками */
+.about-version {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* «Вышла новая версия»: обычный цвет текста, но жирно, чтобы не пропустить */
+.about-new {
+  font-weight: 700;
+}
+
+/* запасной вариант, когда браузер не дал скопировать: текст выделен и виден целиком */
+.about-text {
+  width: 100%;
+  margin-top: var(--space-2);
+  font: inherit;
+  font-size: var(--fs-small);
+  resize: vertical;
+}
+
 /* «Сбросить всё» — отдельно и ниже всего, чтобы случайно не нажать вместо импорта */
 .stats-danger {
   margin-top: var(--space-4);

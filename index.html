@@ -964,6 +964,17 @@
               <div id="stBackupMsg" class="muted" role="status" aria-live="polite"></div>
             </div>
             <div id="stPersist" class="muted"></div>
+            <div id="aboutApp" class="data-section">
+              <b>О приложении</b>
+              <p id="aboutVersion" class="about-version"></p>
+              <div class="stats-actions">
+                <button id="aboutCopy">Скопировать для поддержки</button>
+                <button id="aboutCheck">Проверить обновление</button>
+                <button id="aboutReload" class="btn-primary" hidden>Обновить страницу</button>
+              </div>
+              <textarea id="aboutText" class="about-text" rows="4" readonly hidden aria-label="Текст для поддержки"></textarea>
+              <div id="aboutMsg" class="muted" role="status" aria-live="polite"></div>
+            </div>
           </div>
           <div class="stats-danger">
             <button id="stClear" class="bad">Сбросить всё</button>

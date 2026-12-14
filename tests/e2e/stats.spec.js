@@ -197,6 +197,98 @@ test.describe('«Данные»: единый блок «Сохранность 
   });
 });
 
+test.describe('«Данные»: «О приложении»', () => {
+  const SHA = '0123456789abcdef0123456789abcdef01234567';
+  const SHA2 = 'fedcba9876543210fedcba9876543210fedcba98';
+  const stamp = (commit, date) => ({ version: '2.21.0', commit, short: commit.slice(0, 7), date });
+  const fakeBuild = (b) => `export const BUILD = Object.freeze(${JSON.stringify(b)});`;
+
+  /** Подменяет src/build_info.js «опубликованной» сборкой и ответ build-info.json «последней» (null — недоступен). */
+  async function publish(page, running, latest) {
+    await page.route('**/src/build_info.js', (r) => r.fulfill({ contentType: 'text/javascript', body: fakeBuild(running) }));
+    await page.route('**/build-info.json*', (r) => (latest
+      ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(latest) })
+      : r.abort()));
+  }
+
+  async function openData(page) {
+    await page.goto('/');
+    await goTab(page, 'stats');
+    await openStatsTab(page, 'data');
+  }
+
+  test('локальная копия: версия без хеша, проверка обновления ничего не запрашивает', async ({ page }) => {
+    let asked = 0;
+    await page.route('**/build-info.json*', (r) => { asked += 1; return r.abort(); });
+    await openData(page);
+    await expect(page.locator('#aboutVersion')).toHaveText(/^Версия \d+\.\d+\.\d+ · локальная копия$/);
+    await page.click('#aboutCheck');
+    await expect(page.locator('#aboutMsg')).toContainText('локальная копия');
+    expect(asked).toBe(0);
+    await expect(page.locator('#aboutReload')).toBeHidden();
+  });
+
+  test('опубликованная сборка: версия, хеш и дата; последняя версия', async ({ page }) => {
+    const run = stamp(SHA, '2026-12-14T12:30:00.000Z');
+    await publish(page, run, run);
+    await openData(page);
+    await expect(page.locator('#aboutVersion')).toContainText('Версия 2.21.0 · сборка 0123456 · ');
+    await expect(page.locator('#aboutVersion')).toContainText('2026');
+    await page.click('#aboutCheck');
+    await expect(page.locator('#aboutMsg')).toHaveText('У вас последняя версия.');
+    await expect(page.locator('#aboutReload')).toBeHidden();
+  });
+
+  test('на сайте новее: называет сборку и показывает «Обновить страницу»; перезагрузка работает', async ({ page }) => {
+    await publish(page, stamp(SHA, '2026-12-14T12:30:00.000Z'), stamp(SHA2, '2026-12-15T09:00:00.000Z'));
+    await openData(page);
+    await page.click('#aboutCheck');
+    await expect(page.locator('#aboutMsg')).toContainText('Вышла новая версия');
+    await expect(page.locator('#aboutMsg')).toContainText('fedcba9');
+    await expect(page.locator('#aboutReload')).toBeVisible();
+    await Promise.all([page.waitForNavigation(), page.click('#aboutReload')]);
+  });
+
+  test('сайт недоступен: сообщение об ошибке проверки, кнопка обновления скрыта, проверку можно повторить', async ({ page }) => {
+    await publish(page, stamp(SHA, '2026-12-14T12:30:00.000Z'), null);
+    await openData(page);
+    await page.click('#aboutCheck');
+    await expect(page.locator('#aboutMsg')).toContainText('Не удалось проверить');
+    await expect(page.locator('#aboutReload')).toBeHidden();
+    await expect(page.locator('#aboutCheck')).toBeEnabled();
+  });
+
+  test('«Скопировать для поддержки»: в буфере версия, браузер и экран', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await publish(page, stamp(SHA, '2026-12-14T12:30:00.000Z'), null);
+    await openData(page);
+    await page.click('#aboutCopy');
+    await expect(page.locator('#aboutMsg')).toContainText('Скопировано');
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    expect(text).toMatch(/^Перудо 2\.21\.0, сборка 0123456 \(2026-12-14 12:30 UTC\)\nБраузер: .+\nЭкран: \d+×\d+/);
+    await expect(page.locator('#aboutText')).toBeHidden();
+  });
+
+  test('буфер недоступен: текст показан выделенным для ручного копирования', async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } }); });
+    await openData(page);
+    await page.click('#aboutCopy');
+    await expect(page.locator('#aboutMsg')).toContainText('Не удалось скопировать');
+    await expect(page.locator('#aboutText')).toBeVisible();
+    await expect(page.locator('#aboutText')).toHaveValue(/^Перудо 2\.\d+\.\d+, локальная копия/);
+  });
+
+  test('резервная копия содержит app с версией; импорт такой копии проходит', async ({ page }) => {
+    const run = stamp(SHA, '2026-12-14T12:30:00.000Z');
+    await publish(page, run, run);
+    await openData(page);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#stExport')]);
+    const body = JSON.parse(await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8'));
+    expect(body.app).toEqual({ version: '2.21.0', commit: '0123456' });
+    expect(body.format).toBe('perudo-backup');
+  });
+});
+
 test.describe('«Результаты»: итоги и малая выборка', () => {
   const seedProfile = async (page, over) => {
     await page.goto('/');

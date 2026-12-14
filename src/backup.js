@@ -4,12 +4,15 @@
 // Так его можно проверить в Node без браузера (tests/backup.test.js).
 //
 // Формат файла:
-//   { format: 'perudo-backup', version: 2, exportedAt: <мс>, data: { '<ключ хранилища>': <значение> } }
+//   { format: 'perudo-backup', version: 2, exportedAt: <мс>, app: { version, commit }, data: { '<ключ хранилища>': <значение> } }
+// app — версия приложения и короткий хеш сборки, из которых сделана копия (в старых файлах поля нет; при импорте не обязательно).
 // Старый формат (версия 1: stats, queue, games, duel) при импорте читается и приводится к новому.
 // Данные проходят единую проверку (data_schema.js) в обе стороны: при сборке копии (экспорт, отправка в облако)
 // и при разборе файла (импорт, получение из облака). Повреждённые записи пропускаются и подсчитываются.
 
 import { SANITIZERS } from './data_schema.js';
+import { BUILD } from './build_info.js';
+import { appStamp, sanitizeApp } from './app_info.js';
 
 export const BACKUP_FORMAT = 'perudo-backup';
 export const BACKUP_VERSION = 2;
@@ -35,14 +38,15 @@ const LEGACY_V1 = {
  * Собирает копию.
  * @param {(key: string) => any} read значение по ключу или null, если его нет
  * @param {number} [now] время экспорта, мс
+ * @param {{version: string, commit: string}} [app] версия приложения (по умолчанию — из src/build_info.js)
  */
-export function buildBackup(read, now = Date.now()) {
+export function buildBackup(read, now = Date.now(), app = appStamp(BUILD)) {
   const data = {};
   for (const key of BACKUP_KEYS) {
     const value = read(key);
     if (value !== null && value !== undefined) data[key] = SANITIZERS[key](value).value;
   }
-  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now, data };
+  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now, app, data };
 }
 
 /** Копия как текст файла. */
@@ -52,7 +56,7 @@ export function serializeBackup(backup) {
 
 /**
  * Разбирает и проверяет текст файла.
- * @returns {{ ok: true, data: object, skipped: string[], dropped: number, legacy: boolean, exportedAt: number|null }
+ * @returns {{ ok: true, data: object, skipped: string[], dropped: number, legacy: boolean, exportedAt: number|null, app: {version: string, commit: string}|null }
  *   | { ok: false, error: string }}
  * data содержит только известные ключи и очищенные значения; skipped — неизвестные ключи, которые были проигнорированы;
  * dropped — сколько повреждённых записей пропущено.
@@ -116,6 +120,7 @@ export function parseBackup(text) {
     dropped,
     legacy,
     exportedAt: isNum(raw.exportedAt) ? raw.exportedAt : null,
+    app: sanitizeApp(raw.app),
   };
 }
 

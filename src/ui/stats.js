@@ -10,6 +10,7 @@ import { renderSkills, setupSkills } from './skills_view.js';
 import { renderPlayerCard, setupPlayerCard } from './player_card.js';
 import { renderCloudCard, cloudConnected } from './cloud_card.js';
 import { setupStatsTabs, showStatsTab } from './stats_tabs.js';
+import { setupAbout } from './about_card.js';
 import { visibleGames, formatGameWhen, formatGameMeta, GAMES_SHOWN } from '../games_list.js';
 import { summarize, rateOf, isEmptyStats, MIN_DECISIONS_FOR_RATE } from '../stats_summary.js';
 import { fmtInt, pctText } from '../coach.js';
@@ -121,6 +122,7 @@ export function setupStats({ onReset, onTrain, onPlayerChange } = {}) {
     if (go) $(`.tab-btn[data-t="${go}"]`)?.click();
   });
   document.addEventListener('perudo:cloud-render', renderPersistence);   // вход и выход меняют совет про сохранность
+  setupAbout();
   setupSkills(onTrain);
   setupCoach(onTrain);
   setupPlayerCard({ onChange: onPlayerChange });

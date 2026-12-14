@@ -661,6 +661,11 @@
   opacity: .75;
 }
 
+/* на закрашенной кнопке значок без прозрачности: белый на синем иначе ниже порога контраста */
+.count-picker button[aria-checked="true"] .pace-ico {
+  opacity: 1;
+}
+
 .pace-word {
   font-size: var(--fs-caption);
   letter-spacing: -.02em;
