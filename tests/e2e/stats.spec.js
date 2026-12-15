@@ -482,7 +482,7 @@ test.describe('Профиль: действие в «Выводе тренера
     await setProfile(page, { ...base, totalGames: 9, byTag: { endgame: { n: 10, good: 2 } } });
     await page.reload();
     await goTab(page, 'stats');
-    await expect(coach(page).locator('.coach-lead')).toContainText('Больше всего внимания требует «Эндшпиль»');
+    await expect(coach(page).locator('.coach-fact').nth(1)).toContainText('Эндшпиль');
     await expect(coach(page).locator('button')).toHaveText('Тренировать: Эндшпиль');
     await coach(page).locator('button').click();
     await expect(page.locator('#train')).toBeVisible();

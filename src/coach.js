@@ -39,7 +39,7 @@ function overallWord(share) {
  * @param {{stats?: object, games?: object[], queue?: unknown[]}} src
  * @returns {{lead: string, facts: {label: string, value: string, note: string}[],
  *            action: {label: string, train?: string, tab?: string}, totals: string,
- *            notes: {kind: string, label: string, text: string}[], strongest: object|null, attention: object|null}}
+ *            strongest: object|null, attention: object|null}}
  */
 export function coachSummary(src) {
   const { stats, games, queue } = src !== null && typeof src === 'object' ? src : {};
@@ -61,8 +61,8 @@ export function coachSummary(src) {
   } else {
     lead = `В Тренажёре вы решаете ${overallWord(good / n)}: ${pctText(good / n)} верных из ${fmtInt(n)}.`;
   }
-  if (attention) lead += ` Больше всего внимания требует «${attention.label}».${attention.mode ? ' Потренируйте её.' : ''}`;
-  else if (n >= MIN_DECISIONS && rated.length) lead += ' Слабых мест не видно.';
+  // тема, требующая внимания, названа в плитке и на кнопке: во вводной фразе её не повторяем
+  if (!attention && n >= MIN_DECISIONS && rated.length) lead += ' Слабых мест не видно.';
   else if (n === 0) lead += ' Решите несколько ситуаций, и здесь появятся выводы.';
 
   // --- три факта ---
@@ -72,10 +72,10 @@ export function coachSummary(src) {
     ? { value: TREND_WORD[trend.trend], note: `${pctText(trend.last)} в последних ${trend.window} партиях, раньше ${pctText(trend.prev)}` }
     : { value: 'Пока не считается', note: `нужно ${2 * TREND_MIN_WINDOW} партий` };
   const facts = [
-    { label: 'Сильнее всего', ...(strongest ? { value: strongest.label, note: factNote(strongest) } : { value: 'Пока не определено', note: 'мало данных' }) },
+    { label: 'Сильнее всего', ...(strongest ? { value: strongest.label, text: skillNote(strongest.tag, strongest.level), note: factNote(strongest) } : { value: 'Пока не определено', note: 'мало данных' }) },
     {
       label: 'Требует внимания',
-      ...(attention ? { value: attention.label, note: factNote(attention) }
+      ...(attention ? { value: attention.label, text: skillNote(attention.tag, attention.level), note: factNote(attention) }
         : rated.length ? { value: 'Слабых мест нет', note: 'все оценённые темы получаются' }
           : { value: 'Пока не определено', note: 'мало данных' }),
     },
@@ -93,9 +93,5 @@ export function coachSummary(src) {
     g.total ? `${fmtInt(g.total)} ${gamesWord(g.total)}${g.enough ? `, побед ${pctText(g.rate)}` : ''}` : 'партий нет',
     sum.queue ? `в очереди повторов ${fmtInt(sum.queue)} ${plural(sum.queue, ['ситуация', 'ситуации', 'ситуаций'])}` : 'очередь повторов пуста',
   ];
-  // --- что получается и что нет, на языке умений ---
-  const notes = [];
-  if (strongest) notes.push({ kind: 'strong', label: 'Получается', text: skillNote(strongest.tag, strongest.level) });
-  if (attention) notes.push({ kind: 'attention', label: 'Над чем поработать', text: skillNote(attention.tag, attention.level) });
-  return { lead, facts, notes: notes.filter((x) => x.text), action, totals: parts.join(' · '), strongest, attention };
+  return { lead, facts, action, totals: parts.join(' · '), strongest, attention };
 }

@@ -52,14 +52,17 @@ describe('coachSummary', () => {
 
   it('в Тренажёре решений нет, но по партиям тема уже слабая: она названа в выводе', () => {
     const c = coachSummary({ stats: { n: 0, good: 0, byTag: { endgame: { n: 10, good: 2 } } } });
-    assert.match(c.lead, /^В Тренажёре пока нет решений\. Больше всего внимания требует «Эндшпиль»\. Потренируйте её\.$/);
+    assert.match(c.lead, /^В Тренажёре пока нет решений\./);
+    assert.doesNotMatch(c.lead, /внимания требует/);
+    assert.equal(c.attention.label, 'Эндшпиль');
     assert.equal(c.action.train, 'endgame');
   });
 
   it('средний игрок: вывод по тренажёру, сильнее всего — проверки, внимание — последний кубик', () => {
     const c = coachSummary({ stats: medium, games: games([...rep(false, 10), ...rep(true, 10), ...rep(false, 17)]), queue: rep({}, 6) });
     assert.match(c.lead, new RegExp(`^В Тренажёре вы решаете уверенно: 68${N}% верных из 1${N}240\\.`));
-    assert.match(c.lead, /Больше всего внимания требует «Игра на последнем кубике»\. Потренируйте её\./);
+    assert.doesNotMatch(c.lead, /внимания требует|Потренируйте/, 'тема названа в плитке и на кнопке, не во вводной фразе');
+    assert.equal(c.facts[1].value, 'Игра на последнем кубике');
     assert.equal(c.facts[0].value, 'Проверки ставок');
     assert.equal(c.facts[0].note, `82${N}% из 412 решений · освоено`);
     assert.equal(c.facts[1].value, 'Игра на последнем кубике');
@@ -127,23 +130,24 @@ describe('coachSummary', () => {
   it('заголовок блока', () => assert.equal(COACH_TITLE, 'Вывод тренера'));
 });
 
-describe('coachSummary: строки «Получается» и «Над чем поработать»', () => {
-  it('берутся из словаря по сильной теме и теме внимания', () => {
-    const c = coachSummary({ stats: { n: 60, good: 40, byTag: { endgame: { n: 20, good: 5 }, ones: { n: 20, good: 19 } } }, games: [], queue: [] });
-    assert.deepEqual(c.notes.map((x) => x.label), ['Получается', 'Над чем поработать']);
-    assert.match(c.notes[0].text, /единиц/);
-    assert.match(c.notes[1].text, /эндшпиле/);
+describe('coachSummary: пояснение к навыку внутри плитки', () => {
+  const stats = { n: 60, good: 40, byTag: { endgame: { n: 20, good: 5 }, ones: { n: 20, good: 19 } } };
+  it('у плиток «Сильнее всего» и «Требует внимания» есть текст из словаря, у «Тренда» нет', () => {
+    const c = coachSummary({ stats, games: [], queue: [] });
+    assert.match(c.facts[0].text, /единиц/);
+    assert.match(c.facts[1].text, /эндшпиле/);
+    assert.equal(c.facts[2].text, undefined);
+    assert.equal(c.notes, undefined);
   });
-  it('без данных строк нет', () => {
-    assert.deepEqual(coachSummary({ stats: {}, games: [], queue: [] }).notes, []);
+  it('без данных текста в плитках нет', () => {
+    const c = coachSummary({ stats: {}, games: [], queue: [] });
+    assert.ok(c.facts.every((f) => !f.text));
   });
-});
-
-describe('coachHtml: строки умений в разметке', () => {
-  it('список coach-notes есть при данных и нет без них', async () => {
+  it('в разметке текст лежит в плитке между названием и числами; отдельного списка нет', async () => {
     const { coachHtml } = await import('../src/ui/coach_view.js');
-    const h = coachHtml({ stats: { n: 60, good: 40, byTag: { endgame: { n: 20, good: 5 }, ones: { n: 20, good: 19 } } }, games: [], queue: [] });
-    assert.match(h, /<ul class="coach-notes">.*is-strong.*Получается\..*is-attention.*Над чем поработать\./s);
-    assert.doesNotMatch(coachHtml({ stats: {}, games: [], queue: [] }), /coach-notes/);
+    const h = coachHtml({ stats, games: [], queue: [] });
+    assert.match(h, /coach-fact-value">Эндшпиль<\/b><span class="coach-fact-text">В эндшпиле.*?<\/span><span class="coach-fact-note">/);
+    assert.doesNotMatch(h, /coach-notes/);
+    assert.doesNotMatch(coachHtml({ stats: {}, games: [], queue: [] }), /coach-fact-text/);
   });
 });
