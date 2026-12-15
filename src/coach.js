@@ -8,6 +8,7 @@ import { skillCards, winTrend, SERIES_TAG, MIN_DECISIONS, TREND_MIN_WINDOW } fro
 import { summarize } from './stats_summary.js';
 import { nextStep } from './next_step.js';
 import { plural } from './config_summary.js';
+import { skillNote } from './skill_notes.js';
 
 export const COACH_TITLE = 'Вывод тренера';
 const NBSP = ' ';
@@ -38,7 +39,7 @@ function overallWord(share) {
  * @param {{stats?: object, games?: object[], queue?: unknown[]}} src
  * @returns {{lead: string, facts: {label: string, value: string, note: string}[],
  *            action: {label: string, train?: string, tab?: string}, totals: string,
- *            strongest: object|null, attention: object|null}}
+ *            notes: {kind: string, label: string, text: string}[], strongest: object|null, attention: object|null}}
  */
 export function coachSummary(src) {
   const { stats, games, queue } = src !== null && typeof src === 'object' ? src : {};
@@ -93,5 +94,9 @@ export function coachSummary(src) {
     g.total ? `${fmtInt(g.total)} ${gamesWord(g.total)}${g.enough ? `, побед ${pctText(g.rate)}` : ''}` : 'партий нет',
     sum.queue ? `в очереди повторов ${fmtInt(sum.queue)} ${plural(sum.queue, ['ситуация', 'ситуации', 'ситуаций'])}` : 'очередь повторов пуста',
   ];
-  return { lead, facts, action, totals: parts.join(' · '), strongest, attention };
+  // --- что получается и что нет, на языке умений ---
+  const notes = [];
+  if (strongest) notes.push({ kind: 'strong', label: 'Получается', text: skillNote(strongest.tag, strongest.level) });
+  if (attention) notes.push({ kind: 'attention', label: 'Над чем поработать', text: skillNote(attention.tag, attention.level) });
+  return { lead, facts, notes: notes.filter((x) => x.text), action, totals: parts.join(' · '), strongest, attention };
 }

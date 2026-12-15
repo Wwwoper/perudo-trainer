@@ -14,6 +14,8 @@ export function coachHtml(src) {
     '<div class="coach-facts">' + c.facts.map((f) =>
       `<div class="coach-fact"><span class="coach-fact-label">${escapeHtml(f.label)}</span>` +
       `<b class="coach-fact-value">${escapeHtml(f.value)}</b><span class="coach-fact-note">${escapeHtml(f.note)}</span></div>`).join('') + '</div>' +
+    (c.notes.length ? '<ul class="coach-notes">' + c.notes.map((x) =>
+      `<li class="is-${x.kind}"><b>${escapeHtml(x.label)}.</b> ${escapeHtml(x.text)}</li>`).join('') + '</ul>' : '') +
     `<button type="button" class="coach-act btn-primary" ${attr}>${escapeHtml(a.label)}</button>` +
     `<p class="coach-totals muted">${escapeHtml(c.totals)}</p>`;
 }

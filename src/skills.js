@@ -15,6 +15,7 @@
 
 import { WEAK_TAGS, WEAK_LABELS, TRAIN_MODE, MIN_DECISIONS, READ_TAG } from './weak_spots.js';
 import { QUIZ_BASELINE } from './quiz_stats.js';
+import { skillNote } from './skill_notes.js';
 
 export { MIN_DECISIONS };
 export const SHAKY_FROM = 0.5;
@@ -68,12 +69,13 @@ export function skillLevel(good, n, { baseline } = {}) {
 }
 
 /** Короткий вывод по уровню (шаблон, без выдуманных подробностей). */
-export function skillVerdict({ level, n, prelim, quiz = false }) {
+export function skillVerdict({ level, n, prelim, quiz = false, tag }) {
+  const note = skillNote(tag, level);
   const text = {
-    mastered: 'Тренировать эту тему больше не нужно.',
-    good: 'Результат устойчивый.',
-    shaky: 'Результат средний: есть над чем поработать.',
-    weak: quiz ? 'Ответы хуже, чем если всегда выбирать одно и то же.' : 'Больше половины решений не проходят порог шанса.',
+    mastered: note ? `${note} Тренировать эту тему больше не нужно.` : 'Тренировать эту тему больше не нужно.',
+    good: note || 'Результат устойчивый.',
+    shaky: note || 'Результат средний: есть над чем поработать.',
+    weak: note || (quiz ? 'Ответы хуже, чем если всегда выбирать одно и то же.' : 'Больше половины решений не проходят порог шанса.'),
     few: `Для вывода нужно хотя бы ${MIN_DECISIONS} решений, сейчас ${n}.`,
   }[level];
   return prelim ? `${text} Результат предварительный: решений пока мало.` : text;
@@ -138,7 +140,7 @@ export function skillCards(stats) {
     const r = skillLevel(s.good, s.n, quiz ? { baseline: QUIZ_BASELINE[tag] } : {});
     cards.push({
       tag, label: cap(WEAK_LABELS[tag]), n: s.n, good: s.good, share: r.share, level: r.level, prelim: r.prelim,
-      verdict: skillVerdict({ level: r.level, n: s.n, prelim: r.prelim, quiz }), mode: TRAIN_MODE[tag] || null, trend: '',
+      verdict: skillVerdict({ level: r.level, n: s.n, prelim: r.prelim, quiz, tag }), mode: TRAIN_MODE[tag] || null, trend: '',
       unit: quiz || tag === READ_TAG ? 'answers' : 'decisions', baseline: quiz ? QUIZ_BASELINE[tag] : null,
     });
   }

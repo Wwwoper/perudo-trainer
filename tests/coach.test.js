@@ -126,3 +126,24 @@ describe('coachSummary', () => {
 
   it('заголовок блока', () => assert.equal(COACH_TITLE, 'Вывод тренера'));
 });
+
+describe('coachSummary: строки «Получается» и «Над чем поработать»', () => {
+  it('берутся из словаря по сильной теме и теме внимания', () => {
+    const c = coachSummary({ stats: { n: 60, good: 40, byTag: { endgame: { n: 20, good: 5 }, ones: { n: 20, good: 19 } } }, games: [], queue: [] });
+    assert.deepEqual(c.notes.map((x) => x.label), ['Получается', 'Над чем поработать']);
+    assert.match(c.notes[0].text, /единиц/);
+    assert.match(c.notes[1].text, /эндшпиле/);
+  });
+  it('без данных строк нет', () => {
+    assert.deepEqual(coachSummary({ stats: {}, games: [], queue: [] }).notes, []);
+  });
+});
+
+describe('coachHtml: строки умений в разметке', () => {
+  it('список coach-notes есть при данных и нет без них', async () => {
+    const { coachHtml } = await import('../src/ui/coach_view.js');
+    const h = coachHtml({ stats: { n: 60, good: 40, byTag: { endgame: { n: 20, good: 5 }, ones: { n: 20, good: 19 } } }, games: [], queue: [] });
+    assert.match(h, /<ul class="coach-notes">.*is-strong.*Получается\..*is-attention.*Над чем поработать\./s);
+    assert.doesNotMatch(coachHtml({ stats: {}, games: [], queue: [] }), /coach-notes/);
+  });
+});

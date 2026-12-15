@@ -200,3 +200,44 @@ describe('groupCards', () => {
     assert.deepEqual(groupCards([]), []);
   });
 });
+
+describe('skill_notes: пояснения на языке умений', () => {
+  const TAGS = ['dudo', 'raise', 'calza', 'endgame', 'lastDie', 'palifico', 'ones', 'bigTable', 'read', 'ladder', 'quizLast', 'quizWeak', 'quizHold', 'quizCount'];
+  it('у каждой темы есть три разных пояснения, и ни одно не повторяется у другой темы', async () => {
+    const { SKILL_NOTES } = await import('../src/skill_notes.js');
+    const all = [];
+    for (const tag of TAGS) {
+      for (const level of ['good', 'shaky', 'weak']) {
+        const t = SKILL_NOTES[tag]?.[level];
+        assert.ok(t && t.length > 20, `${tag}/${level}`);
+        all.push(t);
+      }
+    }
+    assert.equal(new Set(all).size, all.length, 'есть повторяющийся текст');
+  });
+  it('темы словаря совпадают с темами навыков', async () => {
+    const { SKILL_NOTES } = await import('../src/skill_notes.js');
+    const { WEAK_TAGS } = await import('../src/weak_spots.js');
+    assert.deepEqual(Object.keys(SKILL_NOTES).sort(), [...WEAK_TAGS].sort());
+  });
+  it('нет слов про колебания и про то, чего мы не измеряем', async () => {
+    const { SKILL_NOTES } = await import('../src/skill_notes.js');
+    for (const lv of Object.values(SKILL_NOTES)) for (const t of Object.values(lv)) assert.doesNotMatch(t, /скач|нестабиль|Больше половины/);
+  });
+  it('skillNote: mastered как good; неизвестная тема и «мало данных» — пустая строка', async () => {
+    const { skillNote } = await import('../src/skill_notes.js');
+    assert.equal(skillNote('endgame', 'mastered'), skillNote('endgame', 'good'));
+    assert.equal(skillNote('nope', 'weak'), '');
+    assert.equal(skillNote('endgame', 'few'), '');
+  });
+  it('карточки разных слабых тем получают разные пояснения', () => {
+    const cards = skillCards({ byTag: { endgame: { n: 20, good: 5 }, lastDie: { n: 20, good: 5 }, ones: { n: 20, good: 5 } } });
+    const v = cards.map((c) => c.verdict);
+    assert.equal(new Set(v).size, 3);
+    assert.ok(v.every((x) => !/Больше половины/.test(x)));
+  });
+  it('предварительная пометка остаётся, у «мало данных» вывод прежний', () => {
+    assert.match(skillVerdict({ level: 'weak', n: 10, prelim: true, tag: 'endgame' }), /^В эндшпиле.*предварительный/);
+    assert.match(skillVerdict({ level: 'few', n: 5, tag: 'endgame' }), /хотя бы 8/);
+  });
+});
