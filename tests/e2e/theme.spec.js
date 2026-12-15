@@ -132,7 +132,7 @@ test.describe('Тема оформления', () => {
     expect(errors).toEqual([]);
   });
 
-  test('«О приложении»: ссылки на руководство и GitHub открываются в новой вкладке, руководство подхватывает тему', async ({ page, context }) => {
+  test('«Руководство и проект»: ссылки на руководство и GitHub открываются в новой вкладке, руководство подхватывает тему', async ({ page, context }) => {
     await page.addInitScript(() => localStorage.setItem('perudo.settings', JSON.stringify({ theme: 'dark' })));
     await page.goto('/');
     await ready(page);

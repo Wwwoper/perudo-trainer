@@ -1,4 +1,4 @@
-// Ссылки «О приложении» на вкладке «Профиль» → «Игрок»: руководство и проект на GitHub.
+// Ссылки «Руководство и проект» на вкладке «Профиль» → «Игрок»: руководство и проект на GitHub.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -11,7 +11,7 @@ const card = html.match(/<div class="card about-card">[\s\S]*?<\/div>\s*<\/div>/
 
 const link = (id) => card.match(new RegExp(`<a\\b[^>]*id="${id}"[^>]*>`))?.[0] ?? '';
 
-test('карточка «О приложении» есть и лежит на вкладке «Игрок»', () => {
+test('карточка «Руководство и проект» есть и лежит на вкладке «Игрок»', () => {
   assert.ok(card, 'нет карточки about-card');
   const player = html.slice(html.indexOf('id="stPanelPlayer"'), html.indexOf('id="stPanelData"'));
   assert.ok(player.includes('about-card'), 'карточка должна быть в панели «Игрок»');
@@ -38,7 +38,7 @@ test('ссылка на GitHub: адрес репозитория совпада
 });
 
 test('у карточки есть заголовок и пояснение; подписи ссылок понятны', () => {
-  assert.match(card, /<b class="data-title">О приложении<\/b>/);
+  assert.match(card, /<b class="data-title">Руководство и проект<\/b>/);
   assert.match(card, /Руководство<\/a>/);
   assert.match(card, /Проект на GitHub<\/a>/);
 });
