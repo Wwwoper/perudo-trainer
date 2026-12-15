@@ -52,8 +52,7 @@ describe('skillVerdict', () => {
     for (const level of LEVELS) assert.ok(skillVerdict({ level, n: 3, prelim: false }).length > 10, level);
     for (const level of ['mastered', 'good', 'shaky', 'weak']) assert.doesNotMatch(skillVerdict({ level, n: 60 }), /^(Освоено|Получается|Есть над чем поработать|Слабые места)/);
     assert.match(skillVerdict({ level: 'few', n: 5 }), /хотя бы 8 решений, сейчас 5/);
-    assert.match(skillVerdict({ level: 'good', n: 10, prelim: true }), /предварительный/);
-    assert.doesNotMatch(skillVerdict({ level: 'good', n: 100, prelim: false }), /предварительный/);
+    assert.doesNotMatch(skillVerdict({ level: 'good', n: 10, prelim: true }), /предварительн/, 'пометку показывает карточка');
     assert.match(skillVerdict({ level: 'weak', n: 30, quiz: true }), /постоянно|одно и то же/);
   });
 });
@@ -236,8 +235,8 @@ describe('skill_notes: пояснения на языке умений', () => {
     assert.equal(new Set(v).size, 3);
     assert.ok(v.every((x) => !/Больше половины/.test(x)));
   });
-  it('предварительная пометка остаётся, у «мало данных» вывод прежний', () => {
-    assert.match(skillVerdict({ level: 'weak', n: 10, prelim: true, tag: 'endgame' }), /^В эндшпиле.*предварительный/);
+  it('предварительность в тексте вывода не повторяется; у «мало данных» вывод прежний', () => {
+    assert.doesNotMatch(skillVerdict({ level: 'weak', n: 10, prelim: true, tag: 'endgame' }), /предварительн/);
     assert.match(skillVerdict({ level: 'few', n: 5, tag: 'endgame' }), /хотя бы 8/);
   });
 });

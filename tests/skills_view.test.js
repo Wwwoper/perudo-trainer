@@ -33,7 +33,7 @@ describe('skillsHtml', () => {
   it('освоенное и устойчивое тренировать не предлагается', () => {
     const h = skillsHtml({ byTag: { endgame: { n: 60, good: 55 }, lastDie: { n: 20, good: 14 } } });
     assert.equal(h.includes('data-train'), false);
-    assert.match(h, /Освоено/);
+    assert.match(h, /· освоено/);
     assert.match(h, /Получается/);
   });
 
@@ -43,7 +43,7 @@ describe('skillsHtml', () => {
     assert.match(h, /3 решения/);
     assert.match(h, /хотя бы 8 решений, сейчас 3/);
     assert.match(h, /data-train="solo"/);
-    assert.match(h, /--share:0%/);
+    assert.doesNotMatch(h, /skill-meter|--share/);
   });
 
   it('чтение ставок и викторина: «ответы», догадка, кнопка в упражнение', () => {
@@ -63,10 +63,11 @@ describe('skillsHtml', () => {
     assert.match(h, /data-train="ladder"/);
   });
 
-  it('предварительный результат помечен, уровень назван словом, полоса отражает долю', () => {
+  it('предварительный результат помечен в строке под названием; полосы прогресса и названия уровня в карточке нет', () => {
     const h = one({ endgame: { n: 10, good: 6 } }, 'endgame');
-    assert.match(h, /Есть над чем поработать · предварительно/);
-    assert.match(h, /--share:60%/);
+    assert.match(h, /skill-meta">10 решений · предварительно</);
+    assert.doesNotMatch(h, /skill-meter|--share|skill-level|Есть над чем поработать/);
+    assert.doesNotMatch(h, /Результат предварительный/);
     assert.match(h, /is-shaky/);
   });
 

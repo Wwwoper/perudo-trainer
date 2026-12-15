@@ -1,6 +1,6 @@
 // src/ui/skills_view.js — блок «Навыки» во вкладке «Профиль»: карточки навыков по группам.
 
-import { skillCards, groupCards, focusCard, MIN_DECISIONS, LEVEL_LABELS } from '../skills.js';
+import { skillCards, groupCards, focusCard, MIN_DECISIONS } from '../skills.js';
 import { fmtInt, pctText } from '../coach.js';
 import { plural } from '../config_summary.js';
 import { escapeHtml } from '../table.js';
@@ -29,14 +29,13 @@ const countText = (c) => `${fmtInt(c.n)} ${c.unit === 'answers' ? plural(c.n, ['
 /** Карточка одного навыка. */
 export function skillCardHtml(c, main = false) {
   const share = c.level === 'few' || c.share === null ? null : Math.round(c.share * 100);
-  const level = LEVEL_LABELS[c.level] + (c.prelim ? ' · предварительно' : '');
+  const prelim = (c.level === 'mastered' ? ' · освоено' : '') + (c.prelim ? ' · предварительно' : '');
   const guess = c.baseline !== null && c.level !== 'few' ? ` · всегда одно и то же: ${pctText(c.baseline)}` : '';
   return `<article class="skill-card is-${c.level}${main ? ' is-main' : ''}">` +
     (main ? '<span class="skill-focus">Главное сейчас</span>' : '') +
     `<div class="skill-head"><h5 class="skill-name">${escapeHtml(c.label)}</h5>` +
     `<b class="skill-pct">${share === null ? '—' : pctText(c.share)}</b></div>` +
-    `<div class="skill-meter" aria-hidden="true"><i style="--share:${share ?? 0}%"></i></div>` +
-    `<div class="skill-meta"><b class="skill-level">${escapeHtml(level)}</b><span>${countText(c)}${guess}</span></div>` +
+    `<div class="skill-meta">${countText(c)}${guess}${prelim}</div>` +
     `<p class="skill-verdict">${escapeHtml(c.verdict)}</p>` +
     (c.trend ? `<p class="skill-trend">${escapeHtml(c.trend)}</p>` : '') +
     (c.mode && TRAIN_LEVELS.has(c.level) ? `<button type="button" class="skill-train${main ? ' btn-primary' : ''}" data-train="${escapeHtml(c.mode)}">Тренировать</button>` : '') +
