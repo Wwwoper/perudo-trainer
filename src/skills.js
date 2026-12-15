@@ -161,6 +161,18 @@ export function skillCards(stats) {
   return cards.sort(order);
 }
 
+/**
+ * Главный навык для следующей тренировки: самый слабый из «слабых мест», иначе самый слабый из «есть над чем
+ * поработать» (при равенстве — тот, где больше решений). Серия викторины не берётся: это не тема, а последний
+ * результат. Тот же выбор делает «Вывод тренера». null — если оценённых слабых тем нет.
+ */
+export function focusCard(cards) {
+  const list = (Array.isArray(cards) ? cards : []).filter((c) => c.tag !== SERIES_TAG);
+  const worst = (level) => list.filter((c) => c.level === level)
+    .sort((a, b) => a.share - b.share || b.n - a.n || a.tag.localeCompare(b.tag))[0] ?? null;
+  return worst('weak') ?? worst('shaky');
+}
+
 /** Карточки по группам показа; пустые группы не возвращаются. */
 export function groupCards(cards) {
   const groupOf = (c) => (c.level === 'mastered' ? 'good' : c.level);

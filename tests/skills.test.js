@@ -241,3 +241,19 @@ describe('skill_notes: пояснения на языке умений', () => {
     assert.match(skillVerdict({ level: 'few', n: 5, tag: 'endgame' }), /хотя бы 8/);
   });
 });
+
+describe('focusCard', () => {
+  it('совпадает с темой «требует внимания» в выводе тренера', async () => {
+    const { focusCard } = await import('../src/skills.js');
+    const { coachSummary } = await import('../src/coach.js');
+    const stats = { n: 80, good: 40, byTag: { endgame: { n: 20, good: 5 }, ones: { n: 30, good: 12 }, palifico: { n: 20, good: 11 } } };
+    assert.equal(focusCard(skillCards(stats)).tag, coachSummary({ stats, games: [], queue: [] }).attention.tag);
+  });
+  it('равная доля — где больше решений; пустой список и мусор — null', async () => {
+    const { focusCard } = await import('../src/skills.js');
+    const stats = { byTag: { endgame: { n: 20, good: 6 }, ones: { n: 30, good: 9 } } };
+    assert.equal(focusCard(skillCards(stats)).tag, 'ones');
+    assert.equal(focusCard([]), null);
+    assert.equal(focusCard(null), null);
+  });
+});

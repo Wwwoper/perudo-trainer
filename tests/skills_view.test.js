@@ -104,3 +104,32 @@ describe('groupHint: подписи диапазонов групп', () => {
     assert.doesNotMatch(skillsHtml({ byTag: { endgame: { n: 20, good: 11 } } }), /[Нн]естабильн|скачет/);
   });
 });
+
+describe('главный навык', () => {
+  const stats = { byTag: { endgame: { n: 20, good: 5 }, lastDie: { n: 20, good: 8 }, ones: { n: 30, good: 20 }, palifico: { n: 20, good: 11 } } };
+  it('выделена ровно одна карточка — самая слабая; у неё бейдж и главная кнопка', () => {
+    const h = skillsHtml(stats);
+    assert.equal((h.match(/is-main/g) || []).length, 1);
+    assert.equal((h.match(/Главное сейчас/g) || []).length, 1);
+    const card = h.match(/<article class="skill-card is-weak is-main">.*?<\/article>/s)[0];
+    assert.match(card, /Эндшпиль/);
+    assert.match(card, /skill-train btn-primary/);
+  });
+  it('у остальных слабых нет бейджа и главной кнопки, но тренировка доступна', () => {
+    const h = skillsHtml(stats);
+    const other = h.match(/<article class="skill-card is-weak">.*?<\/article>/s)[0];
+    assert.match(other, /Игра на последнем кубике/);
+    assert.doesNotMatch(other, /Главное сейчас|btn-primary/);
+    assert.match(other, /data-train="solo"/);
+  });
+  it('если слабых нет, главным становится самый слабый из «есть над чем поработать»', () => {
+    const h = skillsHtml({ byTag: { endgame: { n: 20, good: 12 }, lastDie: { n: 20, good: 11 }, ones: { n: 30, good: 28 } } });
+    assert.match(h.match(/<article class="skill-card is-shaky is-main">.*?<\/article>/s)[0], /последнем кубике/);
+  });
+  it('если слабых и средних нет, главного нет', () => {
+    assert.doesNotMatch(skillsHtml({ byTag: { ones: { n: 30, good: 28 } } }), /is-main|Главное сейчас/);
+  });
+  it('серия викторины и «мало данных» главными не бывают', () => {
+    assert.doesNotMatch(skillsHtml({ byTag: { endgame: { n: 5, good: 0 } }, quizLast: { correct: 3, total: 20 } }), /is-main/);
+  });
+});

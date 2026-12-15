@@ -4,7 +4,7 @@
 // действие по умолчанию — next_step.js (без пункта про слабую тему: её решает уровень навыка). Выводы касаются качества решений (шанс ставки выше порога),
 // а не исхода партий, и не делаются по малой выборке.
 
-import { skillCards, winTrend, SERIES_TAG, MIN_DECISIONS, TREND_MIN_WINDOW } from './skills.js';
+import { skillCards, focusCard, winTrend, SERIES_TAG, MIN_DECISIONS, TREND_MIN_WINDOW } from './skills.js';
 import { summarize } from './stats_summary.js';
 import { nextStep } from './next_step.js';
 import { plural } from './config_summary.js';
@@ -50,8 +50,7 @@ export function coachSummary(src) {
   const rated = cards.filter((c) => c.level !== 'few');
   const strongest = rated.filter((c) => c.level === 'mastered' || c.level === 'good')
     .sort((a, b) => b.share - a.share || b.n - a.n)[0] ?? null;
-  const worse = (list) => list.sort((a, b) => a.share - b.share || b.n - a.n)[0] ?? null;
-  const attention = worse(rated.filter((c) => c.level === 'weak')) ?? worse(rated.filter((c) => c.level === 'shaky'));
+  const attention = focusCard(cards);
 
   // --- вывод ---
   let lead;
