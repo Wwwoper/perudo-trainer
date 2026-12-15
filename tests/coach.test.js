@@ -63,7 +63,7 @@ describe('coachSummary', () => {
     assert.equal(c.facts[0].value, 'Проверки ставок');
     assert.equal(c.facts[0].note, `82${N}% из 412 решений · освоено`);
     assert.equal(c.facts[1].value, 'Игра на последнем кубике');
-    assert.equal(c.facts[1].note, `40${N}% из 52 решения · нужно поработать`.replace('52 решения', '52 решения'));
+    assert.equal(c.facts[1].note, `40${N}% из 52 решения · слабое место`.replace('52 решения', '52 решения'));
     assert.deepEqual(c.action, { label: 'Тренировать: Игра на последнем кубике', train: 'solo' });
     assert.match(c.totals, new RegExp(`1${N}240 решений в Тренажёре, 68${N}% верных · 37 партий, побед 38${N}% · в очереди повторов 6 ситуаций`));
   });

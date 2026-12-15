@@ -1576,10 +1576,10 @@ test.describe('Учебные вкладки', () => {
       await open(page, 'stats');
       const groups = page.locator('#stSkills .skill-group');
       await expect(groups).toHaveCount(2 + 1);                       // нестабильно, нужно поработать, мало данных
-      await expect(groups.nth(0)).toContainText('Нестабильно');
+      await expect(groups.nth(0)).toContainText('Есть над чем поработать');
       await expect(groups.nth(0)).toContainText('Проверки ставок');
       await expect(groups.nth(0).locator('.skill-train')).toHaveCount(0);   // у проверок ставок нет режима
-      await expect(groups.nth(1)).toContainText('Нужно поработать');
+      await expect(groups.nth(1)).toContainText('Слабые места');
       await expect(groups.nth(1)).toContainText('Эндшпиль');
       await expect(groups.nth(1)).toContainText('10 решений');
       await expect(groups.nth(1).locator('.skill-train')).toBeVisible();

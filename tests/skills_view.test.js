@@ -1,7 +1,7 @@
 // skills_view.test.js — блок «Навыки»: карточки по группам.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { skillsHtml, skillCardHtml } from '../src/ui/skills_view.js';
+import { skillsHtml, skillCardHtml, groupHint } from '../src/ui/skills_view.js';
 import { skillCards } from '../src/skills.js';
 
 const N = ' ';
@@ -65,7 +65,7 @@ describe('skillsHtml', () => {
 
   it('предварительный результат помечен, уровень назван словом, полоса отражает долю', () => {
     const h = one({ endgame: { n: 10, good: 6 } }, 'endgame');
-    assert.match(h, /Нестабильно · предварительно/);
+    assert.match(h, /Есть над чем поработать · предварительно/);
     assert.match(h, /--share:60%/);
     assert.match(h, /is-shaky/);
   });
@@ -79,5 +79,28 @@ describe('skillsHtml', () => {
   it('текст экранируется', () => {
     const h = skillsHtml({ byTag: { endgame: { n: 10, good: 1 } } });
     assert.equal(h.includes('<script'), false);
+  });
+});
+
+describe('groupHint: подписи диапазонов групп', () => {
+  const card = (baseline) => ({ baseline });
+  it('у обычных тем — только диапазон', () => {
+    assert.equal(groupHint({ group: 'shaky', cards: [card(null)] }), '50–64 %');
+    assert.equal(groupHint({ group: 'weak', cards: [card(null)] }), 'ниже 50 %');
+  });
+  it('если в группе есть тема викторины, сказано, что её граница — сравнение с догадкой', () => {
+    assert.match(groupHint({ group: 'shaky', cards: [card(null), card(0.55)] }), /^50–64 %; темы викторины — по сравнению с догадкой$/);
+    assert.match(groupHint({ group: 'good', cards: [card(0.4)] }), /по сравнению с догадкой/);
+  });
+  it('у группы «мало данных» подпись не меняется', () => {
+    assert.doesNotMatch(groupHint({ group: 'few', cards: [card(0.55)] }), /догадк/);
+  });
+  it('в разметке группы подпись появляется только при теме викторины', () => {
+    const h = skillsHtml({ byTag: { quizWeak: { n: 20, good: 12 } } });
+    assert.match(h, /по сравнению с догадкой/);
+    assert.doesNotMatch(skillsHtml({ byTag: { endgame: { n: 20, good: 12 } } }), /по сравнению с догадкой/);
+  });
+  it('названия групп не обещают анализ колебаний', () => {
+    assert.doesNotMatch(skillsHtml({ byTag: { endgame: { n: 20, good: 11 } } }), /[Нн]естабильн|скачет/);
   });
 });

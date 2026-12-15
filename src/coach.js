@@ -23,7 +23,7 @@ const decisionsWord = (n) => plural(n, ['решение', 'решения', 'р�
 const gamesWord = (n) => plural(n, ['партия', 'партии', 'партий']);
 const isCount = (v) => Number.isInteger(v) && v >= 0;
 
-const LEVEL_NOTE = { mastered: 'освоено', good: 'получается', shaky: 'нестабильно', weak: 'нужно поработать' };
+const LEVEL_NOTE = { mastered: 'освоено', good: 'получается', shaky: 'есть над чем поработать', weak: 'слабое место' };
 const factNote = (c) => `${pctText(c.share)} из ${fmtInt(c.n)} ${decisionsWord(c.n)} · ${LEVEL_NOTE[c.level]}${c.prelim ? ' · предварительно' : ''}`;
 
 /** Как идёт тренажёр в целом: слово по доле верных решений. */

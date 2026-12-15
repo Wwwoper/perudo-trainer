@@ -32,7 +32,7 @@ export const TREND_DELTA = 0.05;
 
 export const LEVELS = Object.freeze(['mastered', 'good', 'shaky', 'weak', 'few']);
 export const LEVEL_LABELS = Object.freeze({
-  mastered: 'Освоено', good: 'Получается', shaky: 'Нестабильно', weak: 'Нужно поработать', few: 'Мало данных',
+  mastered: 'Освоено', good: 'Получается', shaky: 'Есть над чем поработать', weak: 'Слабые места', few: 'Мало данных',
 });
 /** Группы показа: «освоено» входит в «получается». */
 export const GROUPS = Object.freeze(['good', 'shaky', 'weak', 'few']);
@@ -72,7 +72,7 @@ export function skillVerdict({ level, n, prelim, quiz = false }) {
   const text = {
     mastered: 'Тренировать эту тему больше не нужно.',
     good: 'Результат устойчивый.',
-    shaky: 'Результат скачет: есть над чем поработать.',
+    shaky: 'Результат средний: есть над чем поработать.',
     weak: quiz ? 'Ответы хуже, чем если всегда выбирать одно и то же.' : 'Больше половины решений не проходят порог шанса.',
     few: `Для вывода нужно хотя бы ${MIN_DECISIONS} решений, сейчас ${n}.`,
   }[level];

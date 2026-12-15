@@ -50,7 +50,7 @@ describe('skillLevel', () => {
 describe('skillVerdict', () => {
   it('вывод не повторяет название уровня, которое карточка уже показывает; у каждого уровня есть текст; «мало данных» называет число; предварительный результат помечен', () => {
     for (const level of LEVELS) assert.ok(skillVerdict({ level, n: 3, prelim: false }).length > 10, level);
-    for (const level of ['mastered', 'good', 'shaky', 'weak']) assert.doesNotMatch(skillVerdict({ level, n: 60 }), /^(Освоено|Получается|Нестабильно|Нужно поработать)/);
+    for (const level of ['mastered', 'good', 'shaky', 'weak']) assert.doesNotMatch(skillVerdict({ level, n: 60 }), /^(Освоено|Получается|Есть над чем поработать|Слабые места)/);
     assert.match(skillVerdict({ level: 'few', n: 5 }), /хотя бы 8 решений, сейчас 5/);
     assert.match(skillVerdict({ level: 'good', n: 10, prelim: true }), /предварительный/);
     assert.doesNotMatch(skillVerdict({ level: 'good', n: 100, prelim: false }), /предварительный/);

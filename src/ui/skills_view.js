@@ -12,6 +12,13 @@ const GROUP_HINT = {
   weak: 'ниже 50 %',
   few: `меньше ${MIN_DECISIONS} решений — вывода нет`,
 };
+const QUIZ_HINT = 'темы викторины — по сравнению с догадкой';
+
+/** Подпись группы: диапазон процентов; у тем викторины границы другие (сравнение с догадкой), и это сказано прямо. */
+export function groupHint(g) {
+  const quiz = g.group !== 'few' && g.cards.some((c) => c.baseline !== null);
+  return quiz ? `${GROUP_HINT[g.group]}; ${QUIZ_HINT}` : GROUP_HINT[g.group];
+}
 const NOTE = 'Доля решений, где шанс ставки был выше порога, по темам; для чтения ставок и викторины «Читай стол» — ' +
   'доля верных ответов в упражнении (у викторины сравнение с ответом «всегда одно и то же»).';
 const EMPTY = 'Здесь появятся навыки после нескольких партий: тренажёр и игра покажут, что получается, а что нет.';
@@ -42,7 +49,7 @@ export function skillsHtml(stats) {
   if (!groups.length) return h + `<div class="card"><p class="skills-empty">${EMPTY}</p></div>`;
   for (const g of groups) {
     h += `<section class="card skill-group" data-group="${g.group}"><div class="skill-group-head">` +
-      `<h4 class="skill-group-title">${escapeHtml(g.label)}</h4><span class="muted">${escapeHtml(GROUP_HINT[g.group])}</span></div>` +
+      `<h4 class="skill-group-title">${escapeHtml(g.label)}</h4><span class="muted">${escapeHtml(groupHint(g))}</span></div>` +
       `<div class="skill-grid">${g.cards.map(skillCardHtml).join('')}</div></section>`;
   }
   return h;
