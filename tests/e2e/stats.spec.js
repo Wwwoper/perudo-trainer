@@ -489,3 +489,47 @@ test.describe('Профиль: действие в «Выводе тренера
     await expect(page.locator('#tMode')).toHaveValue('endgame');
   });
 });
+
+test.describe('«Результаты»: раскрывающиеся блоки доступны', () => {
+  const prepare = async (page) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      const now = Date.now();
+      localStorage.setItem('perudo.games', JSON.stringify(Array.from({ length: 3 }, (_, i) =>
+        ({ ts: now - (3 - i) * 3600000, players: 4, rounds: 12, won: i % 2 === 0, decisions: 30 }))));
+      localStorage.setItem('perudo.userProfile', JSON.stringify({
+        n: 40, good: 28, totalGames: 3, totalWins: 2, byMode: { duel: { n: 40, good: 28 } }, byTag: { dudo: { n: 40, good: 28 } },
+        drill: { A: { n: 0, good: 0 }, B: { n: 0, good: 0 } },
+      }));
+    });
+    await page.reload();
+    await goTab(page, 'stats');
+  };
+
+  for (const id of ['#stModes', '#stGamesBox']) {
+    test(`${id}: вся строка — зона нажатия, есть клавиатура и заметный фокус`, async ({ page }) => {
+      await prepare(page);
+      const box = page.locator(id);
+      const sum = box.locator(':scope > summary');
+      await sum.scrollIntoViewIfNeeded();
+      const [s, b] = [await sum.boundingBox(), await box.boundingBox()];
+      expect(s.width, 'строка заголовка занимает всю ширину блока').toBeGreaterThanOrEqual(b.width - 1);
+      expect(s.height, 'высота зоны нажатия').toBeGreaterThanOrEqual(44);
+      // клик по правому краю строки (там нет текста) тоже раскрывает блок
+      await sum.click({ position: { x: s.width - 6, y: s.height / 2 } });
+      await expect(box).toHaveAttribute('open', '');
+      await sum.click({ position: { x: s.width - 6, y: s.height / 2 } });
+      await expect(box).not.toHaveAttribute('open', '');
+      // клавиатура: Enter раскрывает, Пробел сворачивает
+      await sum.focus();
+      await page.keyboard.press('Enter');
+      await expect(box).toHaveAttribute('open', '');
+      await page.keyboard.press('Space');
+      await expect(box).not.toHaveAttribute('open', '');
+      // фокус виден: обводка не нулевая
+      const outline = await sum.evaluate((el) => { const c = getComputedStyle(el); return { style: c.outlineStyle, width: parseFloat(c.outlineWidth) }; });
+      expect(outline.style).not.toBe('none');
+      expect(outline.width).toBeGreaterThanOrEqual(2);
+    });
+  }
+});
