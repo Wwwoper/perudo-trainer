@@ -58,6 +58,11 @@ body {
   font: var(--fs-body) system-ui, sans-serif;
 }
 
+/* ссылки в тексте без своего класса — цвет акцента темы (иначе в тёмной теме остаётся тёмно-синий браузерный) */
+a:not([class]) {
+  color: var(--acc);
+}
+
 main {
   max-width: 1100px;
   margin: 0 auto;
