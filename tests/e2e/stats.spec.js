@@ -533,3 +533,23 @@ test.describe('«Результаты»: раскрывающиеся блоки
     });
   }
 });
+
+test.describe('«Результаты»: таблица режимов', () => {
+  test('названия режимов в одну строку, без горизонтальной прокрутки; «Без джокеров» не склеено со слэшем', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('perudo.userProfile', JSON.stringify({
+      n: 16, good: 14, totalGames: 0, totalWins: 0, drill: { A: { n: 0, good: 0 }, B: { n: 0, good: 0 } }, byTag: {},
+      byMode: { classic: { n: 3, good: 3 }, nowild: { n: 1, good: 1 }, endgame: { n: 10, good: 9 }, big: { n: 2, good: 1 } },
+    })));
+    await page.reload();
+    await goTab(page, 'stats');
+    await page.locator('#stModes > summary').click();
+    const rows = page.locator('#stByMode tr:not(:first-child)');
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(1).locator('td').first()).toHaveText('Без джокеров');
+    const heights = await rows.evaluateAll((trs) => trs.map((r) => r.getBoundingClientRect().height));
+    expect(Math.max(...heights) - Math.min(...heights), 'все строки одной высоты: названия не переносятся').toBeLessThan(2);
+    const wrap = await page.locator('#stByMode').evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(wrap, 'таблица помещается без прокрутки').toBe(false);
+  });
+});

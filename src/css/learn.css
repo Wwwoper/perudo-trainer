@@ -1437,3 +1437,8 @@ body[data-welcome] main > section:not(#welcome) {
   min-height: var(--tap);
   color: var(--acc);
 }
+
+/* В таблице режимов название не переносится по словам («Большой / стол»): таблица прокручивается по горизонтали. */
+.stats-table td:first-child {
+  white-space: nowrap;
+}

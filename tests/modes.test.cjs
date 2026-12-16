@@ -62,3 +62,11 @@ test('MODES: у каждого режима есть уникальная кор
     assert.ok(m.d && m.d.length >= 40, `${key}: пояснение достаточно подробное`);
   }
 });
+
+test('«Без джокеров (Палифико)»: в таблице режимов короткое «Без джокеров», слэша в названиях режимов нет', async () => {
+  const { modeLabel, MODES } = await load();
+  assert.equal(modeLabel('nowild'), 'Без джокеров');
+  assert.equal(MODES.nowild.name, 'Без джокеров (Палифико)');
+  assert.equal(modeLabel('endgame'), 'Эндшпиль');
+  for (const m of Object.values(MODES)) assert.ok(!m.name.includes(' / '), m.name);
+});
