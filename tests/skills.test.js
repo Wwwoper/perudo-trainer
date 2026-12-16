@@ -292,3 +292,25 @@ describe('skillCounters: решения партий + режимы Тренаж
     assert.match(r.text, /Эндшпиль/i);
   });
 });
+
+describe('«Чтение ставок» оценивается относительно «Да» на всё', () => {
+  it('100 % верных при 87 % у «Да» на всё — только хорошо, 80 % — уже слабое место (хуже догадки)', async () => {
+    const { READ_BASELINE } = await import('../src/weak_spots.js');
+    const { baselineOf } = await import('../src/skills.js');
+    assert.equal(baselineOf('read'), READ_BASELINE);
+    assert.equal(baselineOf('endgame'), undefined);
+    const weak = skillCards({ byTag: { read: { n: 30, good: 24 } } })[0];
+    assert.equal(weak.level, 'weak');
+    assert.equal(weak.baseline, READ_BASELINE);
+    assert.equal(weak.unit, 'answers');
+    const hi = skillCards({ byTag: { read: { n: 30, good: 30 } } })[0];
+    assert.notEqual(hi.level, 'weak');
+  });
+  it('карточка называет догадку «Да» на всё, а не «всегда одно и то же»; группа называет чтение вскрытия', async () => {
+    const { skillsHtml } = await import('../src/ui/skills_view.js');
+    const h = skillsHtml({ byTag: { read: { n: 30, good: 28 } } });
+    assert.match(h, /«Да» на всё: 87\s?%/);
+    assert.doesNotMatch(h, /всегда одно и то же: 87/);
+    assert.match(h, /чтение вскрытия — по сравнению с догадкой/);
+  });
+});

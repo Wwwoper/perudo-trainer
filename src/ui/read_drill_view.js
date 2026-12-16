@@ -176,8 +176,9 @@ export function setupReadDrill() {
     const seriesBlock = ss
       ? '<div class="read-series"><h4 class="exercise-title">Серия за сеанс</h4><div class="read-tiles">' +
         `<div class="read-tile"><b>${ss.good} из ${ss.n}</b><span class="muted">Вы</span></div>` +
-        `<div class="read-tile"><b>${ss.guess} из ${ss.n}</b><span class="muted">Простой счёт кубиков</span></div></div>` +
-        '<p class="read-ans-note muted">Простой счёт — ответ по числу кубиков игрока, без чтения ставок.</p>' +
+        `<div class="read-tile"><b>${ss.guess} из ${ss.n}</b><span class="muted">Простой счёт кубиков</span></div>` +
+        `<div class="read-tile"><b>${ss.yes} из ${ss.n}</b><span class="muted">«Да» на всё</span></div></div>` +
+        '<p class="read-ans-note muted">Простые правила не читают ставки: «Да» на каждый вопрос или ответ по числу кубиков игрока. Чтобы считаться умением, ваш счёт должен их обгонять.</p>' +
         `<p class="read-series-verdict">${ss.verdict}</p></div>` : '';
     const legend = round.wild
       ? 'Подходящие кубики — с нужной цифрой и единицы-джокеры (оранжевые). Остальные приглушены.'

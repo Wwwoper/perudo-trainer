@@ -174,7 +174,7 @@ export const ANSWERS = Object.freeze(['yes', 'no']);
  * @param {object} round тот же раунд, из которого собрано задание
  * @param {object} task результат buildReadTask
  * @param {Object<number,'yes'|'no'>} answers номер ставки → ответ на «есть ли в руке автора нужная цифра»
- * @returns {{items: object[], good: number, guessGood: number, total: number}|null}
+ * @returns {{items: object[], good: number, guessGood: number, yesGood: number, total: number}|null}
  *   null, если ответы неполные или неверные.
  *   item.ok — ответ совпал с рукой; item.guessOk — совпала бы догадка «по начальному шансу»
  *   (да, если шанс цифры у такого числа кубиков не ниже половины);
@@ -199,6 +199,7 @@ export function checkReadAnswers(round, task, answers) {
   }
   const good = items.filter((i) => i.ok).length;
   const guessGood = items.filter((i) => i.guessOk).length;
+  const yesGood = items.filter((i) => i.has).length;   // столько верных дал бы ответ «Да» на каждый вопрос
   for (const it of items) {
     it.fact = it.matches === 0 ? 'В руке нет подходящих кубиков.'
       : `В руке ${it.matches} ${plural(it.matches, 'подходящий кубик', 'подходящих кубика', 'подходящих кубиков')} из ${it.size}.`;
@@ -206,7 +207,7 @@ export function checkReadAnswers(round, task, answers) {
     if (!it.ok) it.notes.push(`По числу кубиков шанс «Да» был около ${Math.round(it.prior * 100)} %.`);
     if (it.truth === 'none') it.notes.push('Это ещё не блеф: ставка могла опираться на кубики других игроков.');
   }
-  return { items, good, guessGood, total: items.length };
+  return { items, good, guessGood, yesGood, total: items.length };
 }
 
 /** Минимум ответов за сеанс, после которого серия сравнивается с догадкой по числу кубиков у автора. */
@@ -214,32 +215,36 @@ export const MIN_SERIES = 10;
 
 /**
  * Серия ответов за сеанс (в хранилище не пишется).
- * @param {{n:number, good:number, guess:number}|null} series предыдущая серия
+ * @param {{n:number, good:number, guess:number, yes:number}|null} series предыдущая серия
  * @param {{good:number, guessGood:number, total:number}} res результат checkReadAnswers
  */
 export function addSeries(series, res) {
-  const s = series && Number.isInteger(series.n) ? series : { n: 0, good: 0, guess: 0 };
-  if (!res || !Number.isInteger(res.total) || res.total < 1) return { ...s };
-  return { n: s.n + res.total, good: s.good + res.good, guess: s.guess + res.guessGood };
+  const s = series && Number.isInteger(series.n) ? series : { n: 0, good: 0, guess: 0, yes: 0 };
+  const yes = Number.isInteger(s.yes) ? s.yes : 0;
+  if (!res || !Number.isInteger(res.total) || res.total < 1) return { ...s, yes };
+  return { n: s.n + res.total, good: s.good + res.good, guess: s.guess + res.guessGood, yes: yes + (Number.isInteger(res.yesGood) ? res.yesGood : 0) };
 }
 
 /** Разница в ответах, меньше которой серия не считается лучше или хуже догадки (как в «Читай стол»). */
 export const SURE_GAP = 3;
 
 /**
- * Итог серии за сеанс для плиток и вывода: сколько верных ответов у вас и у простого счёта кубиков.
- * @param {{n:number, good:number, guess:number}|null} series
- * @returns {{n:number, good:number, guess:number, verdict:string}|null} null, если ответов ещё нет
+ * Итог серии за сеанс для плиток и вывода: сколько верных ответов у вас, у простого счёта кубиков и у ответа «Да» на всё.
+ * Сравнение идёт с лучшей из двух простых догадок: обогнать нужно именно её.
+ * @param {{n:number, good:number, guess:number, yes?:number}|null} series
+ * @returns {{n:number, good:number, guess:number, yes:number, best:number, verdict:string}|null} null, если ответов ещё нет
  */
 export function seriesSummary(series, { min = MIN_SERIES } = {}) {
   if (!series || !Number.isInteger(series.n) || series.n < 1) return null;
-  const gain = series.good - series.guess;
+  const yes = Number.isInteger(series.yes) ? series.yes : 0;
+  const best = Math.max(series.guess, yes);
+  const gain = series.good - best;
   let verdict;
   if (series.n < min) verdict = `Пока мало данных: выводы после ${min} ответов (сейчас ${series.n}).`;
-  else if (gain >= SURE_GAP) verdict = `Вы читаете ставки лучше, чем простой счёт кубиков: на ${gain} ${plural(gain, 'ответ', 'ответа', 'ответов')} больше.`;
-  else if (gain <= -SURE_GAP) verdict = 'Пока простой счёт кубиков точнее. Следите, менял ли игрок цифру и сколько у него кубиков.';
-  else verdict = 'Разница с простым счётом мала — сыграйте ещё раунды.';
-  return { n: series.n, good: series.good, guess: series.guess, verdict };
+  else if (gain >= SURE_GAP) verdict = `Вы читаете ставки лучше, чем «Да» на всё и счёт кубиков: на ${gain} ${plural(gain, 'ответ', 'ответа', 'ответов')} больше.`;
+  else if (gain <= -SURE_GAP) verdict = 'Пока простые правила точнее: «Да» на всё или счёт кубиков. Следите, менял ли игрок цифру и сколько у него кубиков.';
+  else verdict = 'Разница с лучшей простой догадкой мала — сыграйте ещё раунды.';
+  return { n: series.n, good: series.good, guess: series.guess, yes, best, verdict };
 }
 
 /**

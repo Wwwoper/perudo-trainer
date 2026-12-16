@@ -977,7 +977,7 @@ test.describe('Учебные вкладки', () => {
         }
         await expect(page.locator('#dCq .exercise-seats')).toHaveAttribute('aria-label', 'Кубики соперников');
         // серия плитками, вывод по числу ответов
-        await expect(page.locator('#dCfb .read-tile')).toHaveText([/из 2\s*Вы/, /из 2\s*Простой счёт кубиков/]);
+        await expect(page.locator('#dCfb .read-tile')).toHaveText([/из 2\s*Вы/, /из 2\s*Простой счёт кубиков/, /из 2\s*«Да» на всё/]);
         await expect(page.locator('#dCfb .read-series-verdict')).toContainText('Пока мало данных: выводы после 10 ответов (сейчас 2).');
         // после проверки главная кнопка — «Новое», «Проверить» превращается в «Проверено»
         await expect(page.locator('#dCCheck')).toHaveText('Проверено');

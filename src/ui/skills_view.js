@@ -12,7 +12,7 @@ const GROUP_HINT = {
   weak: 'ниже 50 %',
   few: `меньше ${MIN_DECISIONS} решений — вывода нет`,
 };
-const QUIZ_HINT = 'темы викторины — по сравнению с догадкой';
+const QUIZ_HINT = 'викторина и чтение вскрытия — по сравнению с догадкой';
 
 /** Подпись группы: диапазон процентов; у тем викторины границы другие (сравнение с догадкой), и это сказано прямо. */
 export function groupHint(g) {
@@ -20,7 +20,7 @@ export function groupHint(g) {
   return quiz ? `${GROUP_HINT[g.group]}; ${QUIZ_HINT}` : GROUP_HINT[g.group];
 }
 const NOTE = 'Доля решений, где шанс ставки был выше порога, по темам (в партиях и в режимах Тренажёра: Эндшпиль, Последний кубик, Без джокеров, Большой стол); для чтения ставок и викторины «Читай стол» — ' +
-  'доля верных ответов в упражнении (у викторины сравнение с ответом «всегда одно и то же»).';
+  'доля верных ответов в упражнении (у них сравнение с простой догадкой: «всегда одно и то же» или «Да» на всё).';
 const EMPTY = 'Здесь появятся навыки после нескольких партий: тренажёр и игра покажут, что получается, а что нет.';
 const TRAIN_LEVELS = new Set(['shaky', 'weak', 'few']);   // освоенное и устойчивое тренировать не предлагаем
 
@@ -30,7 +30,8 @@ const countText = (c) => `${fmtInt(c.n)} ${c.unit === 'answers' ? plural(c.n, ['
 export function skillCardHtml(c, main = false) {
   const share = c.level === 'few' || c.share === null ? null : Math.round(c.share * 100);
   const prelim = (c.level === 'mastered' ? ' · освоено' : '') + (c.prelim ? ' · предварительно' : '');
-  const guess = c.baseline !== null && c.level !== 'few' ? ` · всегда одно и то же: ${pctText(c.baseline)}` : '';
+  const guessWord = c.tag === 'read' ? '«Да» на всё' : 'всегда одно и то же';
+  const guess = c.baseline !== null && c.level !== 'few' ? ` · ${guessWord}: ${pctText(c.baseline)}` : '';
   return `<article class="skill-card is-${c.level}${main ? ' is-main' : ''}">` +
     (main ? '<span class="skill-focus">Главное сейчас</span>' : '') +
     `<div class="skill-head"><h5 class="skill-name">${escapeHtml(c.label)}</h5>` +

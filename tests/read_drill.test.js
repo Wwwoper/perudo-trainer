@@ -163,38 +163,70 @@ describe('checkReadAnswers', () => {
 });
 
 describe('серия за сеанс', () => {
-  test('накопление: ответы и догадки по начальному шансу складываются, исходный объект не меняется', () => {
-    const a = addSeries(null, { good: 2, guessGood: 1, total: 3 });
-    assert.deepEqual(a, { n: 3, good: 2, guess: 1 });
-    const b = addSeries(a, { good: 1, guessGood: 2, total: 3 });
-    assert.deepEqual(b, { n: 6, good: 3, guess: 3 });
-    assert.deepEqual(a, { n: 3, good: 2, guess: 1 });
+  test('накопление: ответы, догадки по числу кубиков и «Да» на всё складываются, исходный объект не меняется', () => {
+    const a = addSeries(null, { good: 2, guessGood: 1, yesGood: 3, total: 3 });
+    assert.deepEqual(a, { n: 3, good: 2, guess: 1, yes: 3 });
+    const b = addSeries(a, { good: 1, guessGood: 2, yesGood: 2, total: 3 });
+    assert.deepEqual(b, { n: 6, good: 3, guess: 3, yes: 5 });
+    assert.deepEqual(a, { n: 3, good: 2, guess: 1, yes: 3 });
   });
-  test('мусор не ломает серию', () => {
-    assert.deepEqual(addSeries('x', { good: 1, guessGood: 1, total: 1 }), { n: 1, good: 1, guess: 1 });
-    assert.deepEqual(addSeries({ n: 2, good: 1, guess: 1 }, null), { n: 2, good: 1, guess: 1 });
-    assert.deepEqual(addSeries(null, { total: 0 }), { n: 0, good: 0, guess: 0 });
+  test('мусор не ломает серию; серия без поля yes (старый вид) читается как 0', () => {
+    assert.deepEqual(addSeries('x', { good: 1, guessGood: 1, yesGood: 1, total: 1 }), { n: 1, good: 1, guess: 1, yes: 1 });
+    assert.deepEqual(addSeries({ n: 2, good: 1, guess: 1 }, null), { n: 2, good: 1, guess: 1, yes: 0 });
+    assert.deepEqual(addSeries(null, { total: 0 }), { n: 0, good: 0, guess: 0, yes: 0 });
+    assert.deepEqual(addSeries({ n: 2, good: 1, guess: 1 }, { good: 1, guessGood: 1, total: 1 }), { n: 3, good: 2, guess: 2, yes: 0 });
+  });
+  test('checkReadAnswers отдаёт yesGood — сколько верных дал бы ответ «Да» на каждый вопрос', () => {
+    const r = mk();
+    const task = buildReadTask(r, { max: 9 });
+    const res = checkReadAnswers(r, task, Object.fromEntries(task.questions.map((q) => [q.n, 'no'])));
+    assert.equal(res.yesGood, res.items.filter((i) => i.has).length);
+    assert.equal(res.good, res.total - res.yesGood, 'ответ «Нет» на всё верен ровно там, где «Да» неверно');
   });
   test('итог: пустая серия — null, короткая — осторожный вывод с числом ответов', () => {
     assert.equal(seriesSummary(null), null);
     assert.equal(seriesSummary({ n: 0, good: 0, guess: 0 }), null);
-    const s = seriesSummary({ n: 4, good: 3, guess: 2 });
-    assert.deepEqual([s.n, s.good, s.guess], [4, 3, 2]);
+    const s = seriesSummary({ n: 4, good: 3, guess: 2, yes: 4 });
+    assert.deepEqual([s.n, s.good, s.guess, s.yes, s.best], [4, 3, 2, 4, 4]);
     assert.equal(s.verdict, 'Пока мало данных: выводы после 10 ответов (сейчас 4).');
   });
-  test('после 10 ответов: лучше, мало для вывода, хуже простого счёта', () => {
-    assert.equal(seriesSummary({ n: 10, good: 8, guess: 5 }).verdict, 'Вы читаете ставки лучше, чем простой счёт кубиков: на 3 ответа больше.');
-    assert.match(seriesSummary({ n: 10, good: 10, guess: 4 }).verdict, /на 6 ответов больше/);
-    assert.match(seriesSummary({ n: 12, good: 9, guess: 8 }).verdict, /мала — сыграйте ещё/);
-    assert.match(seriesSummary({ n: 10, good: 5, guess: 5 }).verdict, /мала — сыграйте ещё/);
-    assert.match(seriesSummary({ n: 10, good: 4, guess: 7 }).verdict, /простой счёт кубиков точнее/);
+  test('после 10 ответов сравнение идёт с лучшей из двух простых догадок', () => {
+    assert.match(seriesSummary({ n: 10, good: 8, guess: 5, yes: 4 }).verdict, /лучше, чем «Да» на всё и счёт кубиков: на 3 ответа больше/);
+    assert.match(seriesSummary({ n: 10, good: 10, guess: 4, yes: 4 }).verdict, /на 6 ответов больше/);
+    assert.match(seriesSummary({ n: 12, good: 9, guess: 8, yes: 5 }).verdict, /мала — сыграйте ещё/);
+    assert.match(seriesSummary({ n: 10, good: 4, guess: 7, yes: 5 }).verdict, /простые правила точнее/);
+  });
+  test('«Да» на всё сильнее счёта кубиков: ответы «Да» не выглядят чтением', () => {
+    // 9 из 10 — выглядело бы как «лучше счёта кубиков» (5), но «Да» на всё дало бы те же 9
+    const s = seriesSummary({ n: 10, good: 9, guess: 5, yes: 9 });
+    assert.equal(s.best, 9);
+    assert.match(s.verdict, /мала — сыграйте ещё/);
+    assert.match(seriesSummary({ n: 10, good: 6, guess: 5, yes: 9 }).verdict, /простые правила точнее/);
   });
   test('в выводе серии нет слов «начальный шанс» и «автор», нет запрещённых формулировок', () => {
-    for (const g of [8, 7, 5, 4, 3]) {
-      const v = seriesSummary({ n: 10, good: g, guess: 5 }).verdict;
+    for (const g of [10, 8, 7, 5, 4, 3]) {
+      const v = seriesSummary({ n: 10, good: g, guess: 5, yes: 6 }).verdict;
       assert.ok(!/начальн|автор/i.test(v), v);
       for (const re of BANNED) assert.ok(!re.test(v), `${re}: ${v}`);
     }
+  });
+});
+
+describe('READ_BASELINE: «Да» на всё', () => {
+  test('константа совпадает с пересчётом по учебным раундам (±0,02)', async () => {
+    const { READ_BASELINE } = await import('../src/weak_spots.js');
+    const { simulateRound } = await import('../src/read_sim.js');
+    let s = 20261216;
+    const rnd = () => { s = (s * 48271) % 2147483647; return s / 2147483647; };
+    let n = 0; let yes = 0;
+    for (let seed = 1; seed <= 3000; seed++) {
+      const r = simulateRound(seed);
+      const t = r && buildReadTask(r, { rnd });
+      if (!t) continue;
+      const res = checkReadAnswers(r, t, Object.fromEntries(t.questions.map((q) => [q.n, 'yes'])));
+      n += res.total; yes += res.yesGood;
+    }
+    assert.ok(Math.abs(yes / n - READ_BASELINE) <= 0.02, `доля «Да»: ${(yes / n).toFixed(3)}`);
   });
 });
 

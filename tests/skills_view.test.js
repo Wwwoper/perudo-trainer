@@ -90,7 +90,7 @@ describe('groupHint: подписи диапазонов групп', () => {
     assert.equal(groupHint({ group: 'weak', cards: [card(null)] }), 'ниже 50 %');
   });
   it('если в группе есть тема викторины, сказано, что её граница — сравнение с догадкой', () => {
-    assert.match(groupHint({ group: 'shaky', cards: [card(null), card(0.55)] }), /^50–64 %; темы викторины — по сравнению с догадкой$/);
+    assert.match(groupHint({ group: 'shaky', cards: [card(null), card(0.55)] }), /^50–64 %; викторина и чтение вскрытия — по сравнению с догадкой$/);
     assert.match(groupHint({ group: 'good', cards: [card(0.4)] }), /по сравнению с догадкой/);
   });
   it('у группы «мало данных» подпись не меняется', () => {
