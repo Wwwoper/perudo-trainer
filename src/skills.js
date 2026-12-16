@@ -13,7 +13,7 @@
 // какую часть пути от догадки до идеала вы прошли.
 // Результат при 8–19 решениях помечается «предварительно» (пометку показывает карточка, а не текст вывода).
 
-import { WEAK_TAGS, WEAK_LABELS, TRAIN_MODE, MIN_DECISIONS, READ_TAG } from './weak_spots.js';
+import { WEAK_TAGS, WEAK_LABELS, TRAIN_MODE, MIN_DECISIONS, READ_TAG, skillCounters } from './weak_spots.js';
 import { QUIZ_BASELINE } from './quiz_stats.js';
 import { skillNote } from './skill_notes.js';
 
@@ -131,7 +131,7 @@ export function winTrend(games) {
  *            unit: 'decisions'|'answers', baseline: number|null}[]}
  */
 export function skillCards(stats) {
-  const byTag = isObj(stats?.byTag) ? stats.byTag : {};
+  const byTag = skillCounters(stats);
   const cards = [];
   for (const tag of WEAK_TAGS) {
     const s = byTag[tag];

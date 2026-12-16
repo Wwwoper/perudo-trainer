@@ -1,7 +1,7 @@
 // src/next_step.js — блок «Что дальше» в «Профиле»: одна рекомендация по уже накопленным данным ← чистая логика (без DOM).
 // Новых данных не собирает: берёт профиль, историю партий и очередь повторов.
 
-import { weakSpots } from './weak_spots.js';
+import { weakSpots, skillCounters } from './weak_spots.js';
 import { MIN_GAMES_FOR_RATE, summarize } from './stats_summary.js';
 
 export const NEXT_TITLE = 'Что дальше';
@@ -26,7 +26,7 @@ export function nextStep({ stats, games, queue } = {}, { weak: useWeak = true } 
       action: { label: 'Открыть Тренажёр', tab: 'train' },
     };
   }
-  const { weak } = useWeak ? weakSpots(stats?.byTag) : { weak: [] };   // {weak: false}: слабые темы решает вызывающий («Вывод тренера»)
+  const { weak } = useWeak ? weakSpots(skillCounters(stats)) : { weak: [] };   // {weak: false}: слабые темы решает вызывающий («Вывод тренера»)
   if (weak.length) {
     const w = weak[0];
     return {

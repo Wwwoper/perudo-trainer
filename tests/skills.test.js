@@ -256,3 +256,39 @@ describe('focusCard', () => {
     assert.equal(focusCard(null), null);
   });
 });
+
+describe('skillCounters: решения партий + режимы Тренажёра', () => {
+  it('пример из резервной копии: Эндшпиль 7 в партиях + 10 в Тренажёре = 17, и навык уже оценён', async () => {
+    const { skillCounters } = await import('../src/weak_spots.js');
+    const stats = { byTag: { endgame: { n: 7, good: 7 }, raise: { n: 11, good: 11 } }, byMode: { classic: { n: 3, good: 3 }, endgame: { n: 10, good: 9 }, big: { n: 2, good: 1 } } };
+    const c = skillCounters(stats);
+    assert.deepEqual(c.endgame, { n: 17, good: 16 });
+    assert.deepEqual(c.raise, { n: 11, good: 11 });
+    assert.deepEqual(c.bigTable, { n: 2, good: 1 });
+    const card = skillCards(stats).find((x) => x.tag === 'endgame');
+    assert.equal(card.n, 17);
+    assert.notEqual(card.level, 'few');
+  });
+  it('все четыре режима попадают в свои темы; «Классика», «Лестница» и неизвестные режимы — нет', async () => {
+    const { skillCounters, TRAINER_MODE_TAG } = await import('../src/weak_spots.js');
+    assert.deepEqual(TRAINER_MODE_TAG, { endgame: 'endgame', solo: 'lastDie', nowild: 'palifico', big: 'bigTable' });
+    const c = skillCounters({ byTag: { ladder: { n: 5, good: 4 } }, byMode: { solo: { n: 3, good: 2 }, nowild: { n: 4, good: 4 }, classic: { n: 9, good: 9 }, ladder: { n: 5, good: 4 }, x: { n: 1, good: 1 } } });
+    assert.deepEqual(c, { ladder: { n: 5, good: 4 }, lastDie: { n: 3, good: 2 }, palifico: { n: 4, good: 4 } });
+  });
+  it('профиль не меняется; мусор и пустые данные не ломают подсчёт', async () => {
+    const { skillCounters } = await import('../src/weak_spots.js');
+    const stats = { byTag: { endgame: { n: 7, good: 7 } }, byMode: { endgame: { n: 10, good: 9 } } };
+    const copy = JSON.stringify(stats);
+    skillCounters(stats);
+    assert.equal(JSON.stringify(stats), copy);
+    assert.deepEqual(skillCounters(null), {});
+    assert.deepEqual(skillCounters({ byTag: [], byMode: 'x' }), {});
+    assert.deepEqual(skillCounters({ byMode: { endgame: { n: 3, good: 5 } } }), {}, 'good больше n — пропущено');
+    assert.deepEqual(skillCounters({ byTag: { endgame: { n: 'a' } }, byMode: { endgame: { n: 2, good: 1 } } }).endgame, { n: 2, good: 1 });
+  });
+  it('следующий шаг тоже видит решения Тренажёра: слабый Эндшпиль только по режиму', async () => {
+    const { nextStep } = await import('../src/next_step.js');
+    const r = nextStep({ stats: { n: 20, good: 5, byTag: {}, byMode: { endgame: { n: 20, good: 5 } } }, games: [], queue: [] });
+    assert.match(r.text, /Эндшпиль/i);
+  });
+});

@@ -15,6 +15,37 @@ const QUIZ_TAG_LIST = Object.keys(QUIZ_LABELS);
 export const WEAK_TAGS = [...MOMENT_TAGS, READ_TAG, LADDER_TAG, ...QUIZ_TAG_LIST];
 export const WEAK_LABELS = { ...TAG_LABELS, [READ_TAG]: 'чтение ставок по вскрытию', [LADDER_TAG]: 'торги с несколькими соперниками', ...QUIZ_LABELS };
 
+/**
+ * Режимы Тренажёра, чьи решения идут в навык: у режима и у навыка одно правило верного ответа («ход проходит порог шанса»),
+ * а кнопка «Тренировать» в навыке ведёт именно в этот режим. «Лестница» и «Читай» сюда не входят: они уже пишут свою тему
+ * в byTag сами, повторный счёт удвоил бы их. «Классика» не соответствует ни одной теме.
+ */
+export const TRAINER_MODE_TAG = Object.freeze({ endgame: 'endgame', solo: 'lastDie', nowild: 'palifico', big: 'bigTable' });
+
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const okCount = (c) => isObj(c) && Number.isInteger(c.n) && Number.isInteger(c.good) && c.n >= 0 && c.good >= 0 && c.good <= c.n;
+
+/**
+ * Счётчики тем для навыков: решения в партиях (byTag) плюс решения в Тренажёре по соответствующим режимам (byMode).
+ * Профиль не меняется и в хранилище ничего не дописывается: сумма считается при показе, поэтому уже накопленные
+ * решения Тренажёра сразу учитываются. Некорректные счётчики пропускаются.
+ * @param {{byTag?: object, byMode?: object}} stats профиль
+ * @returns {Record<string, {n: number, good: number}>}
+ */
+export function skillCounters(stats) {
+  const out = {};
+  const tags = isObj(stats?.byTag) ? stats.byTag : {};
+  for (const [tag, c] of Object.entries(tags)) out[tag] = okCount(c) ? { n: c.n, good: c.good } : c;
+  const modes = isObj(stats?.byMode) ? stats.byMode : {};
+  for (const [mode, tag] of Object.entries(TRAINER_MODE_TAG)) {
+    const m = modes[mode];
+    if (!okCount(m) || m.n === 0) continue;
+    const base = okCount(out[tag]) ? out[tag] : { n: 0, good: 0 };
+    out[tag] = { n: base.n + m.n, good: base.good + m.good };
+  }
+  return out;
+}
+
 /** Минимум решений по теме, чтобы делать вывод. */
 export const MIN_DECISIONS = 8;
 /** Сколько слабых тем показывать. */
