@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { BOT_NAMES } from '../src/bots.js';
-import { addReadResult, canRead, seatLabel, seatNames, priorHas, priorMany, MANY, pickReadRound, buildReadTask, checkReadAnswers, addSeries, seriesSummary, feedRows, priorHint, MAX_QUESTIONS } from '../src/read_drill.js';
+import { addReadResult, canRead, seatLabel, seatNames, priorHas, priorMany, MANY, pickReadRound, buildReadTask, checkReadAnswers, addSeries, seriesSummary, feedRows, priorHint, MAX_QUESTIONS, bidSignals, OVER_BY } from '../src/read_drill.js';
 import { sanitizeRound } from '../src/rounds.js';
 import { BANNED } from '../src/situation_text.js';
 
@@ -87,10 +87,11 @@ describe('buildReadTask', () => {
     assert.ok(!('hands' in t) && !('end' in t));
     assert.ok(!s.includes('"actual"') && !s.includes('"ok"'));
   });
-  test('повтор «автор + цифра» не спрашивается дважды', () => {
+  test('повтор «автор + цифра» спрашивается один раз — по последней ставке', () => {
     const r = mk({ bids: [{ s: 1, q: 1, f: 5 }, { s: 2, q: 2, f: 5 }, { s: 1, q: 3, f: 5 }], end: { kind: 'dudo', by: 0, bidder: 1, actual: 4, ok: true } });
     const t = buildReadTask(r, { rnd: () => 0 });
-    assert.deepEqual(t.questions.map((q) => `${q.seat}:${q.f}`), ['1:5', '2:5']);
+    assert.deepEqual(t.questions.map((q) => `${q.seat}:${q.f}`), ['2:5', '1:5']);
+    assert.deepEqual(t.questions.map((q) => q.n), [2, 3]);
   });
   test('не больше MAX_QUESTIONS, порядок по ставкам', () => {
     const faces = [2, 3, 4, 2, 3, 5];
@@ -355,5 +356,60 @@ describe('priorHint', () => {
   test('мусор не ломает, тексты без запрещённых формулировок', () => {
     assert.match(priorHint({ f: 2, size: 2, prior: NaN }, true), /около <b>0 %<\/b>/);
     for (const re of BANNED) assert.ok(!re.test(priorHint({ f: 4, size: 3, prior: 0.7 }, true)), String(re));
+  });
+});
+
+describe('признаки ставки по торгам', () => {
+  const rep = () => mk({ bids: [{ s: 1, q: 1, f: 5 }, { s: 2, q: 2, f: 5 }, { s: 1, q: 3, f: 5 }], end: { kind: 'dudo', by: 0, bidder: 1, actual: 4, ok: true } });
+  test('повтор виден только по последней ставке; ожидание учитывает ваши кубики', () => {
+    const r = rep();
+    assert.equal(bidSignals(r, 1).repeat, false);
+    assert.equal(bidSignals(r, 3).repeat, true);
+    // ваша рука [2,3,5]: одна пятёрка + 6 чужих кубиков по 1/3 → ожидание 3
+    assert.ok(Math.abs(bidSignals(r, 3).expected - 3) < 1e-9);
+    assert.equal(bidSignals(r, 3).over, false);
+  });
+  test('мусорные входные данные дают null', () => {
+    assert.equal(bidSignals(null, 1), null);
+    assert.equal(bidSignals(rep(), 0), null);
+    assert.equal(bidSignals(rep(), 9), null);
+    assert.equal(bidSignals(rep(), 'x'), null);
+  });
+  test('разбор называет признаки, если они были, и молчит, если нет', () => {
+    const r = rep();
+    const t = buildReadTask(r, { rnd: () => 0 });
+    const res = checkReadAnswers(r, t, Object.fromEntries(t.questions.map((q) => [q.n, 'many'])));
+    const byN = Object.fromEntries(res.items.map((i) => [i.n, i]));
+    assert.match(byN[3].notes.join(' '), /Что было видно по торгам: автор уже называл эту цифру раньше/);
+    assert.deepEqual(byN[2].signals, []);
+    assert.ok(!byN[2].notes.join(' ').includes('Что было видно'));
+  });
+  test('ставка заметно выше ожидания получает признак «выше ожидания»', () => {
+    const r = mk({ bids: [{ s: 1, q: 1, f: 4 }, { s: 2, q: 5, f: 4 }], end: { kind: 'dudo', by: 0, bidder: 2, actual: 2, ok: false } });
+    assert.ok(r, 'раунд собран');
+    const sg = bidSignals(r, 2);
+    assert.ok(sg.excess >= OVER_BY && sg.over);
+    const t = buildReadTask(r, { rnd: () => 0 });
+    const res = checkReadAnswers(r, t, Object.fromEntries(t.questions.map((q) => [q.n, 'few'])));
+    assert.match(res.items.find((i) => i.n === 2).notes.join(' '), /выше ожидания примерно на \d/);
+  });
+  test('признаки действительно что-то говорят: в симуляции после повтора и при высокой ставке «2 и больше» заметно чаще', async () => {
+    const { simulateRound } = await import('../src/read_sim.js');
+    const st = { rep: [0, 0], nrep: [0, 0], over: [0, 0], low: [0, 0] };
+    for (let seed = 1; seed <= 3000; seed++) {
+      const r = simulateRound(seed);
+      const t = r && buildReadTask(r, { rnd: () => 0, max: 99 });
+      if (!t) continue;
+      const res = checkReadAnswers(r, t, Object.fromEntries(t.questions.map((q) => [q.n, 'many'])));
+      for (const it of res.items) {
+        const sg = bidSignals(r, it.n);
+        const a = sg.repeat ? st.rep : st.nrep; a[0]++; a[1] += it.many ? 1 : 0;
+        const b = sg.over ? st.over : st.low; b[0]++; b[1] += it.many ? 1 : 0;
+      }
+    }
+    const rate = (a) => a[1] / a[0];
+    assert.ok(st.rep[0] > 100 && st.over[0] > 100, 'выборка достаточна');
+    assert.ok(rate(st.rep) - rate(st.nrep) > 0.1, `повтор: ${rate(st.rep).toFixed(2)} против ${rate(st.nrep).toFixed(2)}`);
+    assert.ok(rate(st.over) - rate(st.low) > 0.1, `выше ожидания: ${rate(st.over).toFixed(2)} против ${rate(st.low).toFixed(2)}`);
   });
 });

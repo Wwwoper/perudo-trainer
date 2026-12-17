@@ -129,14 +129,9 @@ export function pickReadRound(rounds, seen = new Set(), rnd = Math.random) {
 export function buildReadTask(round, { rnd = Math.random, max = MAX_QUESTIONS } = {}) {
   if (!canRead(round)) return null;
   const bids = round.bids.map((b, i) => ({ n: i + 1, seat: b.s, q: b.q, f: b.f, isMe: b.s === round.me }));
-  const seen = new Set();
-  let cand = bids.filter((b) => {
-    if (b.isMe || !askable(round, { s: b.seat })) return false;
-    const key = `${b.seat}:${b.f}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  // повтор «автор + цифра» спрашивается один раз — по последней ставке: к ней повтор уже виден по торгам
+  const lastOf = new Map(bids.map((b) => [`${b.seat}:${b.f}`, b.n]));
+  let cand = bids.filter((b) => !b.isMe && askable(round, { s: b.seat }) && lastOf.get(`${b.seat}:${b.f}`) === b.n);
   // случайные max вопросов, порядок затем возвращается к порядку ставок
   const pool = cand.slice();
   const chosen = [];
@@ -170,6 +165,27 @@ export function feedRows(task) {
     n: b.n, seat: b.seat, q: b.q, f: b.f, isMe: !!b.isMe, asked: asked.has(b.n),
     action: i === 0 ? 'Первая ставка' : 'Повышение',
   }));
+}
+
+/** Ставка выше ожидания хотя бы на столько кубиков считается заметно высокой (в симуляции там «2 и больше» ≈ 69 %). */
+export const OVER_BY = 2;
+
+/**
+ * Признаки ставки номер n, видимые по торгам: повторил ли автор цифру, которую уже называл, и насколько ставка выше
+ * ожидания (ваши подходящие кубики плюс шанс на чужих). Учитываются только ставки до n включительно.
+ * @returns {{repeat:boolean, expected:number, excess:number, over:boolean}|null}
+ */
+export function bidSignals(round, n) {
+  const i = Number.isInteger(n) ? n - 1 : -1;
+  const b = round?.bids?.[i];
+  if (!b || !Array.isArray(round.hands?.[round.me]) || !Array.isArray(round.dice)) return null;
+  const repeat = round.bids.slice(0, i).some((x) => x.s === b.s && x.f === b.f);
+  const p = (b.f === 1 || !round.wild) ? 1 / 6 : 1 / 3;
+  const mine = round.hands[round.me].filter((d) => dieMatches(d, b.f, round.wild)).length;
+  const others = round.dice.reduce((a, x) => a + x, 0) - round.hands[round.me].length;
+  const expected = mine + others * p;
+  const excess = b.q - expected;
+  return { repeat, expected, excess, over: excess >= OVER_BY };
 }
 
 /**
@@ -221,10 +237,15 @@ export function checkReadAnswers(round, task, answers) {
   const guessGood = items.filter((i) => i.guessOk).length;
   const manyCount = items.filter((i) => i.many).length;   // сколько раз правильным было «2 и больше»
   for (const it of items) {
+    const sg = bidSignals(round, it.n);
+    it.signals = [];
+    if (sg?.repeat) it.signals.push('автор уже называл эту цифру раньше — после повтора «2 и больше» бывает заметно чаще');
+    if (sg?.over) it.signals.push(`ставка выше ожидания примерно на ${Math.round(sg.excess)} — такие ставки чаще опираются на несколько кубиков в руке`);
     it.fact = it.matches === 0 ? 'В руке нет подходящих кубиков.'
       : `В руке ${it.matches} ${plural(it.matches, 'подходящий кубик', 'подходящих кубика', 'подходящих кубиков')} из ${it.size}.`;
     it.notes = [];
     if (!it.ok) it.notes.push(`По числу кубиков шанс «2 и больше» был около ${Math.round(it.prior * 100)} %.`);
+    if (it.signals.length) it.notes.push(`Что было видно по торгам: ${it.signals.join('; ')}.`);
     if (it.matches === 0) it.notes.push('Это ещё не блеф: ставка могла опираться на кубики других игроков.');
   }
   return { items, good, guessGood, manyCount, total: items.length };
