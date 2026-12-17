@@ -201,7 +201,7 @@ describe('groupCards', () => {
 });
 
 describe('skill_notes: пояснения на языке умений', () => {
-  const TAGS = ['dudo', 'raise', 'calza', 'endgame', 'lastDie', 'palifico', 'ones', 'bigTable', 'read', 'ladder', 'quizLast', 'quizWeak', 'quizHold', 'quizCount'];
+  const TAGS = ['dudo', 'raise', 'calza', 'endgame', 'lastDie', 'palifico', 'ones', 'bigTable', 'read', 'readHand', 'ladder', 'quizLast', 'quizWeak', 'quizHold', 'quizCount'];
   it('у каждой темы есть три разных пояснения, и ни одно не повторяется у другой темы', async () => {
     const { SKILL_NOTES } = await import('../src/skill_notes.js');
     const all = [];

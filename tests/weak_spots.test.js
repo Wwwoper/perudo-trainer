@@ -1,7 +1,7 @@
 // weak_spots.test.js — выбор слабых тем по счётчикам решений.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { weakSpots, TRAIN_MODE, MIN_DECISIONS, MAX_WEAK, READ_TAG, LADDER_TAG } from '../src/weak_spots.js';
+import { weakSpots, TRAIN_MODE, MIN_DECISIONS, MAX_WEAK, READ_TAG, HAND_TAG, LADDER_TAG } from '../src/weak_spots.js';
 import { MOMENT_TAGS } from '../src/moments.js';
 
 globalThis.Perudo = { pct: (x) => `${Math.round(x * 100)}%` };
@@ -50,15 +50,24 @@ describe('weakSpots', () => {
   });
 });
 
-describe('тема «чтение ставок»', () => {
+describe('тема «чтение рук по ставкам»', () => {
   it('слабая тема с кнопкой «read», с малой выборкой — в «пока мало данных»', () => {
-    const r = weakSpots({ [READ_TAG]: { n: 10, good: 3 } });
+    const r = weakSpots({ [HAND_TAG]: { n: 10, good: 3 } });
     assert.equal(r.weak.length, 1);
-    assert.equal(r.weak[0].tag, 'read');
+    assert.equal(r.weak[0].tag, 'readHand');
     assert.equal(r.weak[0].mode, 'read');
-    assert.match(r.weak[0].label, /чтение ставок/);
-    assert.deepEqual(weakSpots({ [READ_TAG]: { n: 3, good: 1 } }).pending.map((p) => p.tag), ['read']);
-    assert.deepEqual(weakSpots({ [READ_TAG]: { n: 10, good: 10 } }).weak, []);
+    assert.match(r.weak[0].label, /чтение рук по ставкам/);
+    assert.deepEqual(weakSpots({ [HAND_TAG]: { n: 3, good: 1 } }).pending.map((p) => p.tag), ['readHand']);
+    assert.deepEqual(weakSpots({ [HAND_TAG]: { n: 10, good: 10 } }).weak, []);
+  });
+});
+
+describe('тема «догадки по ставке в партии»', () => {
+  it('копится из партий; кнопки тренировки у неё нет — упражнение пишет в другую тему', () => {
+    const r = weakSpots({ [READ_TAG]: { n: 10, good: 3 } });
+    assert.equal(r.weak[0].tag, 'read');
+    assert.ok(!r.weak[0].mode);
+    assert.match(r.weak[0].label, /догадки/);
   });
 });
 

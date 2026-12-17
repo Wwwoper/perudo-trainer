@@ -45,7 +45,7 @@ export function nextStep({ stats, games, queue } = {}, { weak: useWeak = true } 
       action: { label: 'Играть', tab: 'game' },
     };
   }
-  const read = stats?.byTag?.read;
+  const read = stats?.byTag?.readHand;
   if (!read || !Number.isInteger(read.n) || read.n === 0) {
     return {
       id: 'read',

@@ -6,9 +6,17 @@
 
 import { MOMENT_TAGS, TAG_LABELS } from './moments.js';
 import { QUIZ_LABELS, QUIZ_BASELINE } from './quiz_stats.js';
+import { HAND_TAG } from './read_drill.js';
 
 /** Тема «чтение ставок»: копится из упражнения «Читай вскрытие», в метки решений партии не входит. */
 export const READ_TAG = 'read';
+/** Тема «чтение рук по ставкам»: копится только из упражнения «Читай вскрытие» (вопрос «0–1 или 2 и больше»). */
+export { HAND_TAG };
+/**
+ * Лучшая постоянная догадка в «Читай вскрытие» с вопросом «0–1 или 2 и больше»: один и тот же ответ на всё верен
+ * примерно в половине случаев. Считается по учебным раундам; tests/read_drill.test.js пересчитывает константу.
+ */
+export const HAND_BASELINE = 0.53;
 /**
  * Лучшая постоянная догадка в «Читай вскрытие»: ответ «Да» на каждый вопрос верен примерно в 87 % случаев
  * (у игрока 2–5 кубиков, «хотя бы один нужный» почти всегда есть). Константа считается по учебным раундам;
@@ -18,8 +26,8 @@ export const READ_BASELINE = 0.87;
 /** Тема «торги с несколькими соперниками»: копится из режима «Лестница ставок», в метки решений партии не входит. */
 export const LADDER_TAG = 'ladder';
 const QUIZ_TAG_LIST = Object.keys(QUIZ_LABELS);
-export const WEAK_TAGS = [...MOMENT_TAGS, READ_TAG, LADDER_TAG, ...QUIZ_TAG_LIST];
-export const WEAK_LABELS = { ...TAG_LABELS, [READ_TAG]: 'чтение ставок по вскрытию', [LADDER_TAG]: 'торги с несколькими соперниками', ...QUIZ_LABELS };
+export const WEAK_TAGS = [...MOMENT_TAGS, READ_TAG, HAND_TAG, LADDER_TAG, ...QUIZ_TAG_LIST];
+export const WEAK_LABELS = { ...TAG_LABELS, [READ_TAG]: 'догадки «есть ли цифра» по ставке', [HAND_TAG]: 'чтение рук по ставкам', [LADDER_TAG]: 'торги с несколькими соперниками', ...QUIZ_LABELS };
 
 /**
  * Режимы Тренажёра, чьи решения идут в навык: у режима и у навыка одно правило верного ответа («ход проходит порог шанса»),
@@ -63,7 +71,7 @@ export const TRAIN_MODE = {
   lastDie: 'solo',
   palifico: 'nowild',
   bigTable: 'big',
-  [READ_TAG]: 'read',   // не режим тренажёра, а упражнение «Читай вскрытие»
+  [HAND_TAG]: 'read',   // не режим тренажёра, а упражнение «Читай вскрытие»
   [LADDER_TAG]: 'ladder',
   ...Object.fromEntries(QUIZ_TAG_LIST.map((t) => [t, 'quiz'])),   // тоже упражнение: викторина «Читай стол»
 };

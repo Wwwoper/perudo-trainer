@@ -67,7 +67,7 @@ export function setupReadDrill() {
   }
 
   const hint = $('#dCHint');
-  const answers = {};   // номер ставки → 'yes' | 'no'
+  const answers = {};   // номер ставки → 'few' | 'many'
   const sync = () => {
     const left = task ? task.questions.filter((q) => !answers[q.n]).length : 0;
     btn.disabled = done || !task || left > 0;
@@ -121,8 +121,8 @@ export function setupReadDrill() {
       `<b class="read-q-name">${seatLabel(round, q.seat)}</b>${renderDie(q.f, 's')}` +
       `<span class="read-q-bid muted">ставка №${q.n}</span></span>` +
       '<div class="read-yn" role="group" aria-label="Ваш ответ">' +
-      `<button type="button" class="read-yn-btn" data-n="${q.n}" data-v="yes" aria-pressed="false">Да</button>` +
-      `<button type="button" class="read-yn-btn" data-n="${q.n}" data-v="no" aria-pressed="false">Нет</button></div></div>` +
+      `<button type="button" class="read-yn-btn" data-n="${q.n}" data-v="few" aria-pressed="false">0–1</button>` +
+      `<button type="button" class="read-yn-btn" data-n="${q.n}" data-v="many" aria-pressed="false">2 и больше</button></div></div>` +
       knownHtml(q) +
       '</div>').join('');
     sync();
@@ -152,7 +152,7 @@ export function setupReadDrill() {
     for (const it of res.items) {
       const box = ask.querySelector(`.read-q[data-n="${it.n}"]`);
       box?.classList.add(it.ok ? 'is-ok' : 'is-bad');
-      box?.querySelector(`.read-yn-btn[data-v="${it.has ? 'yes' : 'no'}"]`)?.classList.add('is-right');
+      box?.querySelector(`.read-yn-btn[data-v="${it.many ? 'many' : 'few'}"]`)?.classList.add('is-right');
     }
     ask.querySelectorAll('.read-yn-btn').forEach((i) => { i.disabled = true; });
     // вскрытие: заглушки соперников в «Ситуации» переворачиваются в настоящие кубики
@@ -169,7 +169,7 @@ export function setupReadDrill() {
       `<div class="read-ans ${it.ok ? 'is-ok' : 'is-bad'}">` +
       `<div class="read-ans-head"><span class="read-ans-mark" aria-hidden="true">${it.ok ? '✓' : '✗'}</span>` +
       `<b>Вопрос ${i + 1} · ${seatLabel(round, it.seat)}</b><span class="read-ans-bid">${renderBid(it.q, it.f)}</span></div>` +
-      `<p class="read-ans-said">Вы ответили «${it.answer === 'yes' ? 'Да' : 'Нет'}» — <b>${it.ok ? 'верно' : 'неверно'}</b>.</p>` +
+      `<p class="read-ans-said">Вы ответили «${it.answer === 'many' ? '2 и больше' : '0–1'}» — <b>${it.ok ? 'верно' : 'неверно'}</b>.</p>` +
       `<div class="read-ans-hand">${round.hands[it.seat].slice().sort().map((d) => dieHtml(d, it.f)).join('')}</div>` +
       `<p class="read-ans-fact">${it.fact}</p>` +
       it.notes.map((n) => `<p class="read-ans-note muted">${n}</p>`).join('') + '</div>').join('');
@@ -177,8 +177,8 @@ export function setupReadDrill() {
       ? '<div class="read-series"><h4 class="exercise-title">Серия за сеанс</h4><div class="read-tiles">' +
         `<div class="read-tile"><b>${ss.good} из ${ss.n}</b><span class="muted">Вы</span></div>` +
         `<div class="read-tile"><b>${ss.guess} из ${ss.n}</b><span class="muted">Простой счёт кубиков</span></div>` +
-        `<div class="read-tile"><b>${ss.yes} из ${ss.n}</b><span class="muted">«Да» на всё</span></div></div>` +
-        '<p class="read-ans-note muted">Простые правила не читают ставки: «Да» на каждый вопрос или ответ по числу кубиков игрока. Чтобы считаться умением, ваш счёт должен их обгонять.</p>' +
+        `<div class="read-tile"><b>${ss.same} из ${ss.n}</b><span class="muted">Один ответ на всё</span></div></div>` +
+        '<p class="read-ans-note muted">Простые правила не читают ставки: один и тот же ответ на каждый вопрос или ответ по числу кубиков игрока. Чтобы считаться умением, ваш счёт должен их обгонять.</p>' +
         `<p class="read-series-verdict">${ss.verdict}</p></div>` : '';
     const legend = round.wild
       ? 'Подходящие кубики — с нужной цифрой и единицы-джокеры (оранжевые). Остальные приглушены.'

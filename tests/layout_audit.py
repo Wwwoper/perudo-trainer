@@ -217,7 +217,7 @@ def measure_all(base_url, browser):
         snap("drill C: beginner", "#dCCheck")
         page.uncheck("#dBeginner")
         # ответ «Да» на каждый вопрос задания (ползунков уверенности больше нет)
-        for btn in page.locator('#dCAsk .read-q .read-yn-btn[data-v="yes"]').all():
+        for btn in page.locator('#dCAsk .read-q .read-yn-btn[data-v="many"]').all():
             btn.click()
         page.click("#dCCheck")
         # длинный разбор прокручивается внутри панели (.dock-scroll): на экране должна остаться кнопка

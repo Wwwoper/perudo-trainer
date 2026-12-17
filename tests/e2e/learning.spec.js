@@ -888,7 +888,7 @@ test.describe('Учебные вкладки', () => {
         expect(n).toBeGreaterThanOrEqual(1);
         await expect(page.locator('#dCCheck')).toBeDisabled();
         await expect(page.locator('#dCHint')).toContainText('Осталось');
-        for (const q of await page.locator('#dCAsk .read-q').all()) await q.locator('.read-yn-btn[data-v="yes"]').click();
+        for (const q of await page.locator('#dCAsk .read-q').all()) await q.locator('.read-yn-btn[data-v="many"]').click();
         await expect(page.locator('#dCHint')).toBeEmpty();
         await page.locator('#dCCheck').click();
         await expect(page.locator('#dCfb .read-ans').first()).toBeVisible();   // карточки ответов сразу под «Разбором», без итога «N из M»
@@ -919,8 +919,8 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('#dCAsk .read-q')).toHaveCount(2);
         await expect(page.locator('#dPanelC .exercise-title')).toHaveText(['Ситуация', 'Ставки раунда']);
         await expect(page.locator('#dCAsk .read-q .read-bid-tag')).toHaveText(['Вопрос 1', 'Вопрос 2']);
-        await expect(page.locator('#dCAsk .read-yn-btn[data-v="yes"]').first()).toHaveText('Да');
-        await expect(page.locator('#dCAsk .read-yn-btn[data-v="no"]').first()).toHaveText('Нет');
+        await expect(page.locator('#dCAsk .read-yn-btn[data-v="many"]').first()).toHaveText('2 и больше');
+        await expect(page.locator('#dCAsk .read-yn-btn[data-v="few"]').first()).toHaveText('0–1');
         await expect(page.locator('#dCAsk .read-q-bid').first()).toContainText(/ставка №\d+/);
         // метка вопроса, игрок, кубик, ставка и «Да / Нет» — одной компактной карточкой; вопрос не повторяется текстом
         await expect(page.locator('#dCAsk')).not.toContainText('есть ли в руке хоть одна');
@@ -950,17 +950,17 @@ test.describe('Учебные вкладки', () => {
         await expect(page.locator('.read-hands')).toHaveCount(0);
         // кнопка ждёт ответов на оба вопроса
         await expect(page.locator('#dCCheck')).toBeDisabled();
-        await answer(page, 1, 'yes');
+        await answer(page, 1, 'few');
         await expect(page.locator('#dCCheck')).toBeDisabled();
-        await answer(page, 3, 'no');
+        await answer(page, 3, 'few');
         await expect(page.locator('#dCCheck')).toBeEnabled();
         await page.locator('#dCCheck').click();
         await expect(page.locator('#dCfb')).not.toContainText('Вскрытие:');
         await expect(page.locator('#dCfb .read-ans')).toHaveCount(2);
         await expect(page.locator('#dCfb .read-ans-head').first()).toContainText('Вопрос 1');
         await expect(page.locator('#dCfb')).toContainText('В руке 3 подходящих кубика из 3.');
-        await expect(page.locator('#dCfb .read-ans.is-bad .read-ans-said')).toHaveText('Вы ответили «Нет» — неверно.');
-        await expect(page.locator('#dCfb .read-ans.is-bad .read-ans-note')).toContainText('По числу кубиков шанс «Да» был около');
+        await expect(page.locator('#dCfb .read-ans.is-bad .read-ans-said')).toHaveText('Вы ответили «0–1» — неверно.');
+        await expect(page.locator('#dCfb .read-ans.is-bad .read-ans-note')).toContainText('По числу кубиков шанс «2 и больше» был около');
         await expect(page.locator('#dCfb .read-ans.is-ok .read-ans-note')).toHaveCount(0);
         // подходящие кубики обычные, остальные приглушены; единица-джокер оранжевая
         await expect(page.locator('#dCfb .read-ans.is-ok .read-die.is-dim')).toHaveCount(2);
@@ -977,7 +977,7 @@ test.describe('Учебные вкладки', () => {
         }
         await expect(page.locator('#dCq .exercise-seats')).toHaveAttribute('aria-label', 'Кубики соперников');
         // серия плитками, вывод по числу ответов
-        await expect(page.locator('#dCfb .read-tile')).toHaveText([/из 2\s*Вы/, /из 2\s*Простой счёт кубиков/, /из 2\s*«Да» на всё/]);
+        await expect(page.locator('#dCfb .read-tile')).toHaveText([/из 2\s*Вы/, /из 2\s*Простой счёт кубиков/, /из 2\s*Один ответ на всё/]);
         await expect(page.locator('#dCfb .read-series-verdict')).toContainText('Пока мало данных: выводы после 10 ответов (сейчас 2).');
         // после проверки главная кнопка — «Новое», «Проверить» превращается в «Проверено»
         await expect(page.locator('#dCCheck')).toHaveText('Проверено');
@@ -1003,7 +1003,7 @@ test.describe('Учебные вкладки', () => {
       });
 
       const readTag = (page) => page.evaluate(() =>
-        (JSON.parse(localStorage.getItem('perudo.userProfile') || 'null')?.byTag || {}).read || { n: 0, good: 0 });
+        (JSON.parse(localStorage.getItem('perudo.userProfile') || 'null')?.byTag || {}).readHand || { n: 0, good: 0 });
 
       test('«Режим новичка»: подсказка с шансом скрыта по умолчанию, включается и запоминается', async ({ page }) => {
         await seed(page);
@@ -1034,27 +1034,27 @@ test.describe('Учебные вкладки', () => {
         await open(page, 'drill');
         await page.locator('.drill-tab[data-drill="C"]').click();
         expect(await readTag(page)).toEqual({ n: 0, good: 0 });
-        await answer(page, 1, 'yes');
-        await answer(page, 3, 'no');
+        await answer(page, 1, 'few');
+        await answer(page, 3, 'few');
         await page.locator('#dCCheck').click();
         expect(await readTag(page)).toEqual({ n: 2, good: 1 });
         await page.locator('#dCCheck').dispatchEvent('click');
         expect(await readTag(page)).toEqual({ n: 2, good: 1 });
         await page.click('#dNew');
-        await answer(page, 1, 'yes');
-        await answer(page, 3, 'yes');
+        await answer(page, 1, 'many');
+        await answer(page, 3, 'many');
         await page.locator('#dCCheck').click();
-        expect(await readTag(page)).toEqual({ n: 4, good: 3 });
+        expect(await readTag(page)).toEqual({ n: 4, good: 2 });
       });
 
       test('«Навыки»: слабое чтение ставок ведёт кнопкой в упражнение', async ({ page }) => {
         await page.evaluate((r) => {
           localStorage.setItem('perudo.rounds', JSON.stringify([r]));
-          localStorage.setItem('perudo.userProfile', JSON.stringify({ byTag: { read: { n: 10, good: 3 } } }));
+          localStorage.setItem('perudo.userProfile', JSON.stringify({ byTag: { readHand: { n: 10, good: 3 } } }));
         }, ROUND);
         await page.reload();
         await open(page, 'stats');
-        const item = page.locator('#stSkills .skill-card', { hasText: 'Чтение ставок' });
+        const item = page.locator('#stSkills .skill-card', { hasText: 'Чтение рук по ставкам' });
         await expect(item).toContainText('30\u00a0%');
         await expect(item).toContainText('10 ответов');
         await item.locator('.skill-train').click();
@@ -1248,7 +1248,7 @@ test.describe('Учебные вкладки', () => {
       const cases = [
         ['A', '#dPanelA .exercise-task', 'Оцените ожидание'],
         ['B', '#dBTask', 'минимальное'],
-        ['C', '#dPanelC .exercise-task', 'Есть ли в руке игрока хоть один кубик с этой цифрой?'],
+        ['C', '#dPanelC .exercise-task', 'Сколько кубиков с этой цифрой в руке игрока'],
         ['D', '#dDPickLabel', 'Выберите шанс'],
         ['E', '#dEStart .exercise-task', 'Запомните стол'],
       ];

@@ -47,7 +47,7 @@ describe('skillsHtml', () => {
   });
 
   it('чтение ставок и викторина: «ответы», догадка, кнопка в упражнение', () => {
-    const read = one({ read: { n: 10, good: 3 } }, 'read');
+    const read = one({ readHand: { n: 10, good: 3 } }, 'readHand');
     assert.match(read, new RegExp(`30${N}%`));
     assert.match(read, /10 ответов/);
     assert.match(read, /data-train="read"/);

@@ -2,7 +2,7 @@
 //
 // Чистый модуль: без DOM и хранилища. Догадка — ваше предположение о руке автора ставки, а не оценка вашего хода:
 // «цифры в руке нет» не означает, что ставка нечестная, она могла опираться на чужие кубики.
-// Результат копится в теме «чтение ставок» (byTag.read) вместе с упражнением «Читай вскрытие».
+// Результат копится в теме byTag.read («догадки „есть ли цифра“ по ставке»); упражнение «Читай вскрытие» пишет в свою тему.
 
 import { dieMatches } from './reveal.js';
 import { addReadResult } from './read_drill.js';
@@ -73,5 +73,5 @@ export function tallyText(tally) {
 
 /** Записать результат догадки в byTag.read (одна догадка = один ответ упражнения). */
 export function addGuessToStats(byTag, ok) {
-  return addReadResult(byTag, { good: ok ? 1 : 0, total: 1 });
+  return addReadResult(byTag, { good: ok ? 1 : 0, total: 1 }, 'read');
 }

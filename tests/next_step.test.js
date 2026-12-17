@@ -39,7 +39,7 @@ describe('«Что дальше»: одна рекомендация', () => {
     assert.deepEqual(r.action, { label: 'Открыть Упражнения', tab: 'drill' });
   });
   it('всё пробовано, слабых мест нет — сыграть партию', () => {
-    const r = nextStep({ stats: { ...games(6), byTag: { read: { n: 10, good: 10 } } }, queue: [] });
+    const r = nextStep({ stats: { ...games(6), byTag: { readHand: { n: 10, good: 10 } } }, queue: [] });
     assert.equal(r.id, 'play');
     assert.equal(r.action.tab, 'game');
   });
@@ -53,7 +53,7 @@ describe('«Что дальше»: одна рекомендация', () => {
   it('тексты без запрещённых слов, у действия либо вкладка, либо режим', () => {
     const cases = [
       { stats: games(0) }, { stats: games(2) }, { stats: games(6) },
-      { stats: { ...games(6), byTag: { read: { n: 9, good: 9 } } } },
+      { stats: { ...games(6), byTag: { readHand: { n: 9, good: 9 } } } },
       { stats: { ...games(9), byTag: { ladder: { n: 10, good: 3 } } } }, { queue: [item] },
     ];
     for (const c of cases) {

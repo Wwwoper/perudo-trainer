@@ -1,4 +1,4 @@
-// read_drill.js — упражнение «Читай вскрытие»: по ставкам раунда угадать, была ли нужная цифра в руке автора.
+// read_drill.js — упражнение «Читай вскрытие»: по ставкам раунда понять, сколько нужных кубиков в руке автора: 0–1 или 2 и больше.
 //
 // Чистый модуль: без DOM и хранилища. Раунд берётся из rounds.js (sanitizeRound), ответы проверяются по рукам,
 // которые стали известны при вскрытии. Задание (task) чужих рук и итога раунда не содержит:
@@ -6,6 +6,9 @@
 
 import { saidText, dieMatches } from './reveal.js';
 import { BOT_NAMES } from './bots.js';
+
+/** Ключ темы «чтение рук по ставкам» в byTag (на него ссылается weak_spots.js; здесь, чтобы не было циклического импорта). */
+export const HAND_TAG = 'readHand';
 
 /** Сколько вопросов в одном задании. */
 export const MAX_QUESTIONS = 3;
@@ -69,10 +72,16 @@ export function seatLabel(round, seat) {
   return seatNames(round)[seat] ?? `Игрок ${seat + 1}`;
 }
 
-/** Годится ли раунд для упражнения: вы были за столом и кто-то другой назвал хотя бы одну ставку. */
+/** Сколько нужных кубиков делит ответы: «0–1» и «2 и больше». */
+export const MANY = 2;
+
+/** У автора должно быть хотя бы MANY кубиков: иначе ответ «2 и больше» невозможен и вопрос ничему не учит. */
+const askable = (round, b) => b.s !== round.me && Number.isInteger(round.dice?.[b.s]) && round.dice[b.s] >= MANY;
+
+/** Годится ли раунд для упражнения: вы были за столом и у кого-то другого с хотя бы двумя кубиками есть ставка. */
 export function canRead(round) {
   return !!round && Number.isInteger(round.me) && round.me >= 0
-    && Array.isArray(round.bids) && round.bids.some((b) => b.s !== round.me);
+    && Array.isArray(round.bids) && round.bids.some((b) => askable(round, b));
 }
 
 /**
@@ -82,6 +91,18 @@ export function canRead(round) {
 export function priorHas(size, face, wild) {
   const p = (face === 1 || !wild) ? 1 / 6 : 1 / 3;
   return 1 - Math.pow(1 - p, Math.max(0, size));
+}
+
+/**
+ * Шанс, что среди size кубиков нужной грани не меньше MANY (до любых ставок): 1 − P(0) − P(1).
+ * Для двух кубиков и выше это от 11 % до 73 % — ответ не очевиден, в отличие от «хотя бы один».
+ */
+export function priorMany(size, face, wild) {
+  const n = Math.max(0, size);
+  const p = (face === 1 || !wild) ? 1 / 6 : 1 / 3;
+  const p0 = Math.pow(1 - p, n);
+  const p1 = n * p * Math.pow(1 - p, Math.max(0, n - 1));
+  return Math.max(0, 1 - p0 - p1);
 }
 
 /**
@@ -101,7 +122,8 @@ export function pickReadRound(rounds, seen = new Set(), rnd = Math.random) {
 
 /**
  * Задание по раунду: ваша рука, число кубиков, ставки по порядку и до MAX_QUESTIONS вопросов
- * «была ли в руке автора нужная цифра» (по чужим ставкам; повтор «автор + цифра» не спрашивается дважды).
+ * «сколько нужных кубиков в руке автора: 0–1 или 2 и больше» (по чужим ставкам автора минимум с двумя кубиками;
+ * повтор «автор + цифра» не спрашивается дважды).
  * @returns {object|null}
  */
 export function buildReadTask(round, { rnd = Math.random, max = MAX_QUESTIONS } = {}) {
@@ -109,7 +131,7 @@ export function buildReadTask(round, { rnd = Math.random, max = MAX_QUESTIONS } 
   const bids = round.bids.map((b, i) => ({ n: i + 1, seat: b.s, q: b.q, f: b.f, isMe: b.s === round.me }));
   const seen = new Set();
   let cand = bids.filter((b) => {
-    if (b.isMe) return false;
+    if (b.isMe || !askable(round, { s: b.seat })) return false;
     const key = `${b.seat}:${b.f}`;
     if (seen.has(key)) return false;
     seen.add(key);
@@ -131,7 +153,7 @@ export function buildReadTask(round, { rnd = Math.random, max = MAX_QUESTIONS } 
     bids,
     questions: cand.map((b) => {
       const size = round.dice[b.seat];
-      return { n: b.n, seat: b.seat, q: b.q, f: b.f, size, prior: priorHas(size, b.f, round.wild) };
+      return { n: b.n, seat: b.seat, q: b.q, f: b.f, size, prior: priorMany(size, b.f, round.wild) };
     }),
   };
 }
@@ -151,8 +173,8 @@ export function feedRows(task) {
 }
 
 /**
- * Подсказка «Режима новичка» к вопросу «есть ли в руке игрока нужная цифра»: одно главное число —
- * шанс «хотя бы один» по числу кубиков игрока, и короткое пояснение, откуда оно. Влияние ставки словами, без процента.
+ * Подсказка «Режима новичка» к вопросу «0–1 или 2 и больше»: одно главное число — шанс «2 и больше»
+ * по числу кубиков игрока, и короткое пояснение, откуда оно. Влияние ставки словами, без процента.
  * @param {{f:number, size:number, prior:number}} q вопрос задания
  * @param {boolean} wild единицы — джокеры
  * @returns {string} HTML с одним выделенным числом
@@ -161,23 +183,21 @@ export function priorHint(q, wild) {
   const jokers = !!wild && q.f !== 1;
   const one = `${jokers ? '1 из 3' : '1 из 6'}${jokers ? ' (цифра или единица-джокер)' : ''}`;
   const any = Math.round((Number.isFinite(q.prior) ? q.prior : 0) * 100);
-  const lead = q.size === 1
-    ? `Кубик у игрока один: нужная цифра на нём с шансом ${one} — около <b>${any} %</b>.`
-    : `Хотя бы на одном из ${q.size} кубиков игрока — около <b>${any} %</b>. На одном кубике нужная цифра с шансом ${one}.`;
+  const lead = `Нужная цифра хотя бы на двух из ${q.size} кубиков игрока — около <b>${any} %</b>. На одном кубике она с шансом ${one}.`;
   return `${lead} Ставка — отдельная улика: торги могут и поднять, и опустить эту оценку.`;
 }
-/** Ответ на вопрос: 'yes' — в руке автора есть нужная цифра, 'no' — нет. */
-export const ANSWERS = Object.freeze(['yes', 'no']);
+/** Ответ на вопрос: 'few' — нужных кубиков в руке автора 0–1, 'many' — два и больше. */
+export const ANSWERS = Object.freeze(['few', 'many']);
 
 /**
  * Проверка ответов по рукам вскрытия.
  * @param {object} round тот же раунд, из которого собрано задание
  * @param {object} task результат buildReadTask
- * @param {Object<number,'yes'|'no'>} answers номер ставки → ответ на «есть ли в руке автора нужная цифра»
- * @returns {{items: object[], good: number, guessGood: number, yesGood: number, total: number}|null}
+ * @param {Object<number,'few'|'many'>} answers номер ставки → ответ «0–1» или «2 и больше»
+ * @returns {{items: object[], good: number, guessGood: number, manyCount: number, total: number}|null}
  *   null, если ответы неполные или неверные.
  *   item.ok — ответ совпал с рукой; item.guessOk — совпала бы догадка «по начальному шансу»
- *   (да, если шанс цифры у такого числа кубиков не ниже половины);
+ *   ('2 и больше', если шанс такого числа кубиков не ниже половины);
  *   item.fact, item.notes — готовые фразы карточки ответа
  */
 export function checkReadAnswers(round, task, answers) {
@@ -188,26 +208,26 @@ export function checkReadAnswers(round, task, answers) {
     if (!ANSWERS.includes(answer)) return null;
     const hand = round.hands[qn.seat] || [];
     const matches = hand.filter((d) => dieMatches(d, qn.f, round.wild)).length;
-    const has = matches > 0;
-    const guess = qn.prior >= 0.5 ? 'yes' : 'no';
+    const many = matches >= MANY;
+    const guess = qn.prior >= 0.5 ? 'many' : 'few';
     const text = saidText({ q: qn.q, f: qn.f, matches, size: hand.length });
     items.push({
-      n: qn.n, seat: qn.seat, q: qn.q, f: qn.f, answer, truth: has ? 'has' : 'none', has,
-      ok: (answer === 'yes') === has, guess, guessOk: (guess === 'yes') === has,
+      n: qn.n, seat: qn.seat, q: qn.q, f: qn.f, answer, truth: many ? 'many' : 'few', many,
+      ok: (answer === 'many') === many, guess, guessOk: (guess === 'many') === many,
       matches, size: hand.length, prior: qn.prior, text,
     });
   }
   const good = items.filter((i) => i.ok).length;
   const guessGood = items.filter((i) => i.guessOk).length;
-  const yesGood = items.filter((i) => i.has).length;   // столько верных дал бы ответ «Да» на каждый вопрос
+  const manyCount = items.filter((i) => i.many).length;   // сколько раз правильным было «2 и больше»
   for (const it of items) {
     it.fact = it.matches === 0 ? 'В руке нет подходящих кубиков.'
       : `В руке ${it.matches} ${plural(it.matches, 'подходящий кубик', 'подходящих кубика', 'подходящих кубиков')} из ${it.size}.`;
     it.notes = [];
-    if (!it.ok) it.notes.push(`По числу кубиков шанс «Да» был около ${Math.round(it.prior * 100)} %.`);
-    if (it.truth === 'none') it.notes.push('Это ещё не блеф: ставка могла опираться на кубики других игроков.');
+    if (!it.ok) it.notes.push(`По числу кубиков шанс «2 и больше» был около ${Math.round(it.prior * 100)} %.`);
+    if (it.matches === 0) it.notes.push('Это ещё не блеф: ставка могла опираться на кубики других игроков.');
   }
-  return { items, good, guessGood, yesGood, total: items.length };
+  return { items, good, guessGood, manyCount, total: items.length };
 }
 
 /** Минимум ответов за сеанс, после которого серия сравнивается с догадкой по числу кубиков у автора. */
@@ -215,48 +235,52 @@ export const MIN_SERIES = 10;
 
 /**
  * Серия ответов за сеанс (в хранилище не пишется).
- * @param {{n:number, good:number, guess:number, yes:number}|null} series предыдущая серия
- * @param {{good:number, guessGood:number, total:number}} res результат checkReadAnswers
+ * @param {{n:number, good:number, guess:number, many:number}|null} series предыдущая серия
+ * @param {{good:number, guessGood:number, manyCount:number, total:number}} res результат checkReadAnswers
  */
 export function addSeries(series, res) {
-  const s = series && Number.isInteger(series.n) ? series : { n: 0, good: 0, guess: 0, yes: 0 };
-  const yes = Number.isInteger(s.yes) ? s.yes : 0;
-  if (!res || !Number.isInteger(res.total) || res.total < 1) return { ...s, yes };
-  return { n: s.n + res.total, good: s.good + res.good, guess: s.guess + res.guessGood, yes: yes + (Number.isInteger(res.yesGood) ? res.yesGood : 0) };
+  const s = series && Number.isInteger(series.n) ? series : { n: 0, good: 0, guess: 0, many: 0 };
+  const many = Number.isInteger(s.many) ? s.many : 0;
+  if (!res || !Number.isInteger(res.total) || res.total < 1) return { ...s, many };
+  return { n: s.n + res.total, good: s.good + res.good, guess: s.guess + res.guessGood, many: many + (Number.isInteger(res.manyCount) ? res.manyCount : 0) };
 }
 
 /** Разница в ответах, меньше которой серия не считается лучше или хуже догадки (как в «Читай стол»). */
 export const SURE_GAP = 3;
 
 /**
- * Итог серии за сеанс для плиток и вывода: сколько верных ответов у вас, у простого счёта кубиков и у ответа «Да» на всё.
- * Сравнение идёт с лучшей из двух простых догадок: обогнать нужно именно её.
- * @param {{n:number, good:number, guess:number, yes?:number}|null} series
- * @returns {{n:number, good:number, guess:number, yes:number, best:number, verdict:string}|null} null, если ответов ещё нет
+ * Итог серии за сеанс для плиток и вывода: сколько верных ответов у вас, у простого счёта кубиков и у одного и того же
+ * ответа на все вопросы (лучшего из «0–1» и «2 и больше»). Обогнать нужно лучшую из двух простых догадок.
+ * @param {{n:number, good:number, guess:number, many?:number}|null} series
+ * @returns {{n:number, good:number, guess:number, same:number, best:number, verdict:string}|null} null, если ответов ещё нет
  */
 export function seriesSummary(series, { min = MIN_SERIES } = {}) {
   if (!series || !Number.isInteger(series.n) || series.n < 1) return null;
-  const yes = Number.isInteger(series.yes) ? series.yes : 0;
-  const best = Math.max(series.guess, yes);
+  const many = Number.isInteger(series.many) ? series.many : 0;
+  const same = Math.max(many, series.n - many);   // верных при одном и том же ответе на все вопросы
+  const best = Math.max(series.guess, same);
   const gain = series.good - best;
   let verdict;
   if (series.n < min) verdict = `Пока мало данных: выводы после ${min} ответов (сейчас ${series.n}).`;
-  else if (gain >= SURE_GAP) verdict = `Вы читаете ставки лучше, чем «Да» на всё и счёт кубиков: на ${gain} ${plural(gain, 'ответ', 'ответа', 'ответов')} больше.`;
-  else if (gain <= -SURE_GAP) verdict = 'Пока простые правила точнее: «Да» на всё или счёт кубиков. Следите, менял ли игрок цифру и сколько у него кубиков.';
+  else if (gain >= SURE_GAP) verdict = `Вы читаете ставки лучше, чем один ответ на всё и счёт кубиков: на ${gain} ${plural(gain, 'ответ', 'ответа', 'ответов')} больше.`;
+  else if (gain <= -SURE_GAP) verdict = 'Пока простые правила точнее: один ответ на всё или счёт кубиков. Следите, повторял ли игрок цифру и сколько у него кубиков.';
   else verdict = 'Разница с лучшей простой догадкой мала — сыграйте ещё раунды.';
-  return { n: series.n, good: series.good, guess: series.guess, yes, best, verdict };
+  return { n: series.n, good: series.good, guess: series.guess, same, best, verdict };
 }
 
 /**
- * Копия счётчиков по темам с учтённым результатом упражнения (тема «read»: n — ответов, good — верных).
+ * Копия счётчиков по темам с учтённым результатом (n — ответов, good — верных). Тема по умолчанию — «чтение рук по ставкам»
+ * (упражнение «Читай вскрытие»); догадки в партии пишутся в тему «read» (guess.js).
  * @param {object} byTag текущие счётчики (мусор заменяется пустым объектом)
  * @param {{good: number, total: number}} res результат checkReadAnswers
+ * @param {string} tag ключ темы
  */
-export function addReadResult(byTag, res) {
+export function addReadResult(byTag, res, tag = HAND_TAG) {
   const src = byTag && typeof byTag === 'object' && !Array.isArray(byTag) ? byTag : {};
   const total = Number.isInteger(res?.total) && res.total > 0 ? res.total : 0;
   const good = Number.isInteger(res?.good) ? Math.max(0, Math.min(res.good, total)) : 0;
   if (!total) return { ...src };
-  const old = src.read && Number.isInteger(src.read.n) && Number.isInteger(src.read.good) ? src.read : { n: 0, good: 0 };
-  return { ...src, read: { n: old.n + total, good: old.good + good } };
+  const cur = src[tag];
+  const old = cur && Number.isInteger(cur.n) && Number.isInteger(cur.good) ? cur : { n: 0, good: 0 };
+  return { ...src, [tag]: { n: old.n + total, good: old.good + good } };
 }

@@ -13,7 +13,7 @@
 // какую часть пути от догадки до идеала вы прошли.
 // Результат при 8–19 решениях помечается «предварительно» (пометку показывает карточка, а не текст вывода).
 
-import { WEAK_TAGS, WEAK_LABELS, TRAIN_MODE, MIN_DECISIONS, READ_TAG, READ_BASELINE, skillCounters } from './weak_spots.js';
+import { WEAK_TAGS, WEAK_LABELS, TRAIN_MODE, MIN_DECISIONS, READ_TAG, READ_BASELINE, HAND_TAG, HAND_BASELINE, skillCounters } from './weak_spots.js';
 import { QUIZ_BASELINE } from './quiz_stats.js';
 import { skillNote } from './skill_notes.js';
 
@@ -123,7 +123,7 @@ export function winTrend(games) {
 }
 
 /** Лучшая постоянная догадка темы или undefined, если тема оценивается по порогу шанса. */
-export const baselineOf = (tag) => QUIZ_BASELINE[tag] ?? (tag === READ_TAG ? READ_BASELINE : undefined);
+export const baselineOf = (tag) => QUIZ_BASELINE[tag] ?? (tag === READ_TAG ? READ_BASELINE : tag === HAND_TAG ? HAND_BASELINE : undefined);
 
 /**
  * Карточки навыков из профиля. Порядок внутри уровня: слабые и нестабильные — от худших, остальные — от лучших,
@@ -145,7 +145,7 @@ export function skillCards(stats) {
     cards.push({
       tag, label: cap(WEAK_LABELS[tag]), n: s.n, good: s.good, share: r.share, level: r.level, prelim: r.prelim,
       verdict: skillVerdict({ level: r.level, n: s.n, prelim: r.prelim, quiz, tag }), mode: TRAIN_MODE[tag] || null, trend: '',
-      unit: quiz || tag === READ_TAG ? 'answers' : 'decisions', baseline: quiz ? base : null,
+      unit: quiz || tag === READ_TAG || tag === HAND_TAG ? 'answers' : 'decisions', baseline: quiz ? base : null,
     });
   }
   const qt = quizTrend(stats);
