@@ -1992,8 +1992,13 @@ class LayoutTest(unittest.TestCase):
         name = self.winner_name(page)
         self.assertIn(name, page.locator(".seat.winner").inner_text())
         self.assertIn("👑", page.locator(".seat.winner").inner_text())
-        status = page.locator("#gStatus").inner_text()
-        self.assertTrue("Вы победили" in status or f"Победил {name}" in status, status)
+        # победитель назван в баннере итога, строка статуса его не повторяет
+        self.assertEqual(page.locator("#gStatus").inner_text().strip(), "Партия окончена")
+        self.assertEqual(page.locator("#gMeta").inner_text().strip(), "")
+        banner = page.locator("#gSummary").inner_text()
+        self.assertTrue("Вы победили" in banner or f"Победил {name}" in banner, banner)
+        self.assertEqual(page.locator("#gSummary [data-action='new-game']").count(), 1)
+        self.assertFalse(page.locator("#gNew").is_visible())
 
     def test_result_is_visible_without_scrolling_everywhere(self):
         for w, h in [(360, 640), (390, 844), (768, 1024), (1366, 768), (844, 390)]:

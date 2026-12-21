@@ -785,8 +785,8 @@ function renderGame() {
   if ($('#gStatus')) {
     let txt;
     if (game.state === 'finished') {
-      const h = resultHeadline(buildGameResult(game));
-      txt = `${h.icon} ${escapeHtml(h.title)}`;
+      // победитель и раунд названы в баннере итога: здесь только состояние, без повтора
+      txt = 'Партия окончена';
     } else if (!me.alive) {
       txt = 'Вы выбыли, партия идёт без вас…';
     } else if (game.currentPlayer === 0) {
@@ -798,10 +798,12 @@ function renderGame() {
   }
 
   if ($('#gMeta')) {
-    $('#gMeta').innerHTML =
+    $('#gMeta').innerHTML = game.state === 'finished' ? '' :
       `Раунд ${game.round} · 🎲 ${total}` +
       (game.palifico ? ' · <b class="warn">ПАЛИФИКО</b>' : '');
   }
+  // «Сыграть ещё» стоит в баннере итога: вторая кнопка «Новая» рядом только дублирует её
+  if ($('#gNew')) $('#gNew').hidden = game.state === 'finished';
 
   if ($('#gHand')) $('#gHand').innerHTML = renderHand(me.hand, !game.palifico);
 
