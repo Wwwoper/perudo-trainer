@@ -558,13 +558,11 @@
 
           <div class="side-body">
 
-            <div id="gResultCard" class="result-card" tabindex="-1" hidden></div>
-
             <div role="tabpanel" id="panCalc" aria-labelledby="tabCalc">
               <div id="gSituation"></div>
               <div id="gPractical"></div>
               <p id="gPracticalEmpty" class="muted">Расчёт появится на вашем ходу в режимах «Новичок» и «Тренировка».
-                В остальных режимах его нет, но после партии здесь откроется итог с ключевыми решениями и вариантами хода.
+                В остальных режимах его нет, но после партии итог с ключевыми решениями откроется во вкладке «Разбор».
               </p>
             </div>
 
@@ -573,6 +571,7 @@
             </div>
 
             <div role="tabpanel" id="panReview" aria-labelledby="tabReview" hidden>
+              <div id="gResultCard" class="result-card" tabindex="-1" hidden></div>
               <div id="gReview"></div>
               <small id="gReviewNote">Оценка — вероятность по вашим кубикам: чужие кубики считаются случайными. Если до вас
                 называли эту цифру, рядом показан шанс с учётом ставок за столом (доверие 0.2). Слабая ставка

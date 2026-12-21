@@ -13,6 +13,12 @@ async function openTab(page, tabId) {
   else await page.locator('#' + tabId).click();
 }
 
+/** Итог партии лежит в начале вкладки «Разбор»: на телефоне сначала открываем шторку, затем выбираем вкладку. */
+async function openReview(page) {
+  await openTab(page, 'tabLog');
+  await page.locator('#tabReview').click();
+}
+
 async function openSettings(page) {
   // До старта партии настройки уже открыты сами (на телефоне — шторкой, которая закрывает кнопки HUD).
   if (!(await page.locator('#panSettings').isVisible())) await openTab(page, 'tabSettings');
@@ -1394,16 +1400,16 @@ test.describe('Покерный стол в партии', () => {
     await expect(page.locator('#gResultAgain')).toBeFocused();
   });
 
-  test('окно итогов: «Разобрать партию» закрывает окно и показывает вкладку «Расчёт» с карточкой итога', async ({ page }) => {
+  test('окно итогов: «Разобрать партию» закрывает окно и показывает вкладку «Разбор» с карточкой итога', async ({ page }) => {
     await page.evaluate(() => localStorage.clear());
     await loseWithBluff(page);
     await expect(page.locator('#gResultDialog')).toHaveJSProperty('open', true, { timeout: 10_000 });
-    // Уходим на другую вкладку: кнопка должна вернуть именно «Расчёт»
+    // Уходим на другую вкладку: кнопка должна вернуть именно «Разбор»
     await page.evaluate(() => { document.querySelector('#tabLog')?.click(); });
     await page.locator('#gResultCalc').click();
     await expect(page.locator('#gResultDialog')).toHaveJSProperty('open', false);
-    await expect(page.locator('#tabCalc')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#panCalc')).toBeVisible();
+    await expect(page.locator('#tabReview')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#panReview')).toBeVisible();
     await expect(page.locator('#gResultCard')).toBeVisible();
     await expect(page.locator('#gResultCard')).toBeFocused();
   });
@@ -1478,7 +1484,7 @@ test.describe('Покерный стол в партии', () => {
     await page.evaluate(() => localStorage.clear());
     await loseByWrongDudo(page);
     await page.evaluate(() => { document.querySelector('#gResultDialog')?.close?.(); });
-    await openTab(page, 'tabLog');
+    await openReview(page);
     const card = page.locator('#gResultCard');
     await card.locator('.key-moments > summary').click();
     const rows = card.locator('.key-moment .trainer-option');
@@ -1503,7 +1509,7 @@ test.describe('Покерный стол в партии', () => {
     await page.evaluate(() => localStorage.clear());
     await loseByWrongDudo(page);
     await page.evaluate(() => { document.querySelector('#gResultDialog')?.close?.(); });
-    await openTab(page, 'tabLog');                       // на телефоне открывает шторку с итогом
+    await openReview(page);                       // на телефоне открывает шторку с итогом
     const card = page.locator('#gResultCard');
     await expect(card).toContainText('Ключевые моменты');
     await expect(card.locator('.key-moment').first()).toBeHidden();       // свёрнуто, карточка компактна
@@ -1600,7 +1606,7 @@ test.describe('Покерный стол в партии', () => {
     }, [totalGames, device]);
     const openResult = async (page) => {
       await page.evaluate(() => document.querySelector('#gResultDialog')?.close?.());
-      await openTab(page, 'tabLog');                       // на телефоне открывает шторку с итогом
+      await openReview(page);                       // на телефоне открывает шторку с итогом
     };
     const device = (page) => readJson(page, 'perudo.device');
 
@@ -1759,7 +1765,7 @@ test.describe('Покерный стол в партии', () => {
       expect(JSON.parse(cloud.text).exportedAt).toBeGreaterThan(OLD);
       expect(JSON.parse(cloud.text).data['perudo.userProfile'].totalGames).toBe(5);
       await page.evaluate(() => document.querySelector('#gResultDialog')?.close?.());
-      await openTab(page, 'tabLog');
+      await openReview(page);
       await expect(page.locator('#gResultCard .backup-reminder')).toHaveCount(0);
       expect((await cloudState(page)).syncedExportedAt).toBeGreaterThan(OLD);
     });

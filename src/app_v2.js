@@ -156,9 +156,9 @@ function setupGame() {
   $('#gResumeDrop')?.addEventListener('click', discardSavedGame);
   setupBotMind();
   setupResultDialog(() => game, {
-    // Ключевые моменты и кнопки «Добавить в очередь повторов» лежат в карточке итога над вкладками боковой панели
+    // Ключевые моменты и кнопки «Добавить в очередь повторов» лежат в карточке итога в начале вкладки «Разбор»
     onOpenCalc() {
-      sideApi.show('tabCalc');
+      sideApi.show('tabReview');
       const card = $('#gResultCard');
       if (card && !card.hidden) { card.scrollIntoView({ block: 'start' }); card.focus({ preventScroll: true }); }
     },
@@ -1285,7 +1285,7 @@ function finalizeGame() {
       </table>` + gamePictureHtml() + keyMomentsHtml(currentDecisions(), lastKeyMoments) + backupReminderHtml(cloudConnected());
     card.hidden = false;
     sideApi.select('tabReview');
-    // select() прокручивает «Разбор» вниз, а итог лежит выше вкладок: возвращаем его на виду
+    // карточка итога — в начале «Разбора»: показываем её сверху, а не конец списка решений
     const sideBody = $('#gSide .side-body');
     if (sideBody) sideBody.scrollTop = 0;
   }

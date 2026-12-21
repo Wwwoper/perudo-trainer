@@ -26,7 +26,10 @@ export function setupSidePanel(showOdds) {
       t.tabIndex = on ? 0 : -1;
       panelOf(t).hidden = !on;
     });
-    if (tab.id === 'tabLog' || tab.id === 'tabReview') body.scrollTop = body.scrollHeight;
+    // Журнал и ход партии в «Разборе» — к последней записи; после партии «Разбор» начинается с карточки итога
+    const resultShown = tab.id === 'tabReview' && !document.getElementById('gResultCard')?.hidden;
+    if (resultShown) body.scrollTop = 0;
+    else if (tab.id === 'tabLog' || tab.id === 'tabReview') body.scrollTop = body.scrollHeight;
     sideApi.onSelect?.(tab.id);
   }
 

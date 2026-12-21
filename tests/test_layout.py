@@ -2036,8 +2036,13 @@ class LayoutTest(unittest.TestCase):
         self.assertGreaterEqual(cbox["y"], 0)
         self.assertLessEqual(cbox["y"] + cbox["height"], 768)
         panel = page.locator("#panReview").bounding_box()
-        self.assertLessEqual(cbox["y"] + cbox["height"], panel["y"] + 1,
-                             "карточка итогов должна быть выше содержимого вкладок")
+        self.assertEqual(card.evaluate("c => c.parentElement.id"), "panReview")
+        self.assertLessEqual(abs(cbox["y"] - panel["y"]), 1, "карточка итога открывает вкладку «Разбор»")
+        for tab in ("tabCalc", "tabLog", "tabSettings"):
+            page.locator(f"#{tab}").click()
+            self.assertTrue(card.is_hidden(), f"карточки итога не должно быть на вкладке {tab}")
+        page.locator("#tabReview").click()
+        self.assertTrue(card.is_visible())
         self.assertEqual(page.locator("#tabReview").get_attribute("aria-selected"), "true")
 
     def test_desktop_card_with_backup_reminder_still_fits(self):
@@ -2070,7 +2075,7 @@ class LayoutTest(unittest.TestCase):
         self.assertGreaterEqual(cbox["y"], 0)
         self.assertLessEqual(cbox["y"] + cbox["height"], 768)
         panel = page.locator("#panReview").bounding_box()
-        self.assertLessEqual(cbox["y"] + cbox["height"], panel["y"] + 1)
+        self.assertLessEqual(abs(cbox["y"] - panel["y"]), 1)
 
     def test_phone_card_is_in_the_sheet(self):
         page = self.open_game(390, 844, 1)
@@ -2078,6 +2083,9 @@ class LayoutTest(unittest.TestCase):
         page.keyboard.press("Escape")
         page.locator('.hud-tab-btn[data-open-tab="tabLog"]').click()
         page.wait_for_timeout(450)
+        self.assertTrue(page.locator("#gResultCard").is_hidden(), "на «Журнале» карточки итога нет")
+        page.locator("#tabReview").click()
+        page.wait_for_timeout(300)
         self.assertTrue(page.locator("#gResultCard").is_visible())
         box = page.locator("#gResultCard").bounding_box()
         self.assertLessEqual(box["y"] + box["height"], 844 + 1)
@@ -2092,6 +2100,8 @@ class LayoutTest(unittest.TestCase):
                 if w < 700:
                     page.locator('.hud-tab-btn[data-open-tab="tabLog"]').click()
                     page.wait_for_timeout(450)
+                    page.locator("#tabReview").click()          # итог — в начале «Разбора»
+                    page.wait_for_timeout(200)
                 page.evaluate("() => { const d = document.querySelector('#gResultCard .game-picture');"
                               " if (d) d.open = true; }")
                 self.assertEqual(page.locator("#gResultCard .game-picture").count(), 1)
