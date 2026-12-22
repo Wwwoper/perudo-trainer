@@ -1815,3 +1815,28 @@
 .hud-new[hidden] {
   display: none;
 }
+
+/* Итог партии: сводка решений одной строкой, пояснение — под кнопкой ⓘ */
+.result-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.result-stats .bad {
+  color: var(--bad-text);
+}
+
+.result-stats .info-btn {
+  margin-left: auto;
+  padding: 0 var(--space-2);
+}
+
+.result-note {
+  font-size: var(--fs-small);
+}
+
+.result-note[hidden] {
+  display: none;
+}

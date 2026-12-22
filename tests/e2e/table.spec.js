@@ -1414,6 +1414,35 @@ test.describe('Покерный стол в партии', () => {
     await expect(page.locator('#gResultCard')).toBeFocused();
   });
 
+  test('карточка итога: сводка одной строкой без таблицы, пояснение под ⓘ, ключевые моменты выше «Картины партии»', async ({ page }) => {
+    await page.evaluate(() => localStorage.clear());
+    await loseByWrongDudo(page);
+    await page.evaluate(() => { document.querySelector('#gResultDialog')?.close?.(); });
+    await openReview(page);
+    const card = page.locator('#gResultCard');
+    await expect(card.locator('.result-title')).toHaveText('Решения партии');
+    await expect(card.locator('.result-stats')).toContainText('Точность по модели');
+    await expect(card.locator('.result-stats')).toContainText(/\d+ решени(е|я|й): ✓ \d+ · ~ \d+ · ✗ \d+/);
+    await expect(card.locator('table')).toHaveCount(0);
+    await expect(card).not.toContainText('Итог партии:');          // победитель и результат — в баннере
+    const note = card.locator('.result-note');
+    const btn = card.locator('[data-result-info]');
+    await expect(note).toBeHidden();
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await btn.click();
+    await expect(note).toBeVisible();
+    await expect(note).toContainText('не оценка выигрыша');
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await btn.click();
+    await expect(note).toBeHidden();
+    const order = await card.evaluate((c) => {
+      const y = (sel) => c.querySelector(sel)?.getBoundingClientRect().top ?? null;
+      return { stats: y('.result-stats'), moments: y('.key-moments'), picture: y('.game-picture') };
+    });
+    expect(order.stats).toBeLessThan(order.moments);
+    if (order.picture != null) expect(order.moments).toBeLessThan(order.picture);
+  });
+
   test('«Сбросить всё» стирает записанные решения и счётчики по меткам', async ({ page }) => {
     await page.evaluate(() => localStorage.clear());
     await loseWithBluff(page);

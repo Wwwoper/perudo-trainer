@@ -42,6 +42,7 @@ import { keyMomentsHtml, setupKeyMoments } from './ui/key_moments.js';
 import { botCountSetting, setupBotStyles, chosenBotStyles } from './ui/bot_styles.js';
 import { setupSettingsHelp, setupStylesHelp } from './ui/settings_help.js';
 import { setupConfigSummary } from './config_summary.js';
+import { resultStatsHtml, setupResultStats } from './result_stats.js';
 import { setupCountPickers } from './ui/count_picker.js';
 import { setupTheme, setupThemeControls, changeThemeMode } from './ui/theme.js';
 import { setupDockInset } from './ui/dock_inset.js';
@@ -164,6 +165,7 @@ function setupGame() {
     },
   });
   setupKeyMoments(() => lastKeyMoments);
+  setupResultStats($('#gResultCard'));
   setupBackupReminder(downloadBackup);
   setupReveal(() => {
     continueFlow();
@@ -1275,14 +1277,9 @@ function finalizeGame() {
     const good = reviewEntries.filter((e) => e.v.code === 'good').length;
     const meh = reviewEntries.filter((e) => e.v.code === 'meh').length;
     const bad = reviewEntries.filter((e) => e.v.code === 'bad').length;
-    const acc = reviewEntries.length ? (good + 0.5 * meh) / reviewEntries.length : null;
-    card.innerHTML = `
-      <b>Итог партии: ${won ? 'победа 🏆' : 'поражение'}</b>
-      <p>Решений: ${reviewEntries.length}. Точность по модели: <b>${acc == null ? '—' : pct(acc)}</b>.</p>
-      <table>
-        <tr><th></th><th>✓ верно</th><th>~ спорно</th><th>✗ ошибка</th></tr>
-        <tr><td>Решения</td><td>${good}</td><td>${meh}</td><td>${bad}</td></tr>
-      </table>` + gamePictureHtml() + keyMomentsHtml(currentDecisions(), lastKeyMoments) + backupReminderHtml(cloudConnected());
+    // победитель и раунд названы в баннере; здесь — одна строка со сводкой, затем ключевые моменты и картина партии
+    card.innerHTML = resultStatsHtml({ good, meh, bad }, pct) +
+      keyMomentsHtml(currentDecisions(), lastKeyMoments) + gamePictureHtml() + backupReminderHtml(cloudConnected());
     card.hidden = false;
     sideApi.select('tabReview');
     // карточка итога — в начале «Разбора»: показываем её сверху, а не конец списка решений
