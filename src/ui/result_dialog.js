@@ -1,10 +1,10 @@
 // src/ui/result_dialog.js — окно итогов партии.
 
-import { buildGameResult, resultHeadline, pluralDice } from '../result.js';
+import { buildGameResult, resultHeadline, pluralDice, autoOpensResult } from '../result.js';
 import { escapeHtml } from '../table.js';
 import { $ } from './common.js';
 import { revealIsOpen } from './reveal_dialog.js';
-import { getDeviceState } from '../storage.js';
+import { getDeviceState, getStats } from '../storage.js';
 import { isTaskMode } from '../onboarding.js';
 
 let resultTimer = null;
@@ -98,6 +98,7 @@ export function setupResultDialog(getGame, { onOpenCalc } = {}) {
 
 export function scheduleResultDialog(getGame, delay) {
   if (!getGame()) return;
+  if (!autoOpensResult(getStats().totalGames || 0)) { clearTimeout(resultTimer); return; }
   const gameId = getGame().id;
   clearTimeout(resultTimer);
   resultTimer = setTimeout(() => {

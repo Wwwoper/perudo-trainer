@@ -1443,6 +1443,21 @@ test.describe('Покерный стол в партии', () => {
     if (order.picture != null) expect(order.moments).toBeLessThan(order.picture);
   });
 
+  test('окно итогов само открывается только после первой партии; дальше — баннер и кнопка «Итоги»', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('perudo.userProfile', JSON.stringify({
+        n: 0, good: 0, totalGames: 1, totalWins: 0, byMode: {}, drill: { A: { n: 0, good: 0 }, B: { n: 0, good: 0 } },
+      }));
+    });
+    await loseByWrongDudo(page);                       // это уже вторая партия
+    await expect(page.locator('#gSummary')).toContainText('Победил');
+    await page.waitForTimeout(1500);                   // дольше задержки автооткрытия (0,7 с)
+    await expect(page.locator('#gResultDialog')).toHaveJSProperty('open', false);
+    await page.locator('#gSummary [data-result-details]').click();
+    await expect(page.locator('#gResultDialog')).toHaveJSProperty('open', true);
+  });
+
   test('«Сбросить всё» стирает записанные решения и счётчики по меткам', async ({ page }) => {
     await page.evaluate(() => localStorage.clear());
     await loseWithBluff(page);

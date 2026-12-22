@@ -2062,8 +2062,10 @@ class LayoutTest(unittest.TestCase):
         # Длинный «Разбор»: после партии итог должен остаться на виду, а не уехать вверх за край панели
         page.evaluate("""() => { const pad = document.createElement('div'); pad.style.height = '3000px';
             document.querySelector('#panReview').appendChild(pad); }""")
-        self.finish(page)
-        page.keyboard.press("Escape")
+        self.play_out(page)                       # не первая партия: окно итогов само не открывается
+        page.wait_for_selector("#gResultCard .backup-reminder", timeout=5000)
+        page.wait_for_timeout(1200)
+        self.assertFalse(page.evaluate("document.querySelector('#gResultDialog').open"))
         self.assertEqual(page.evaluate("document.querySelector('#gSide .side-body').scrollTop"), 0,
                          "итог партии прокручен за край панели")
         reminder = page.locator("#gResultCard .backup-reminder")

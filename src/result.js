@@ -70,3 +70,12 @@ export function resultHeadline(result) {
     (result.humanAlive ? `у вас осталось ${pluralDice(result.humanDice)}` : 'вы выбыли');
   return { icon, title, lead };
 }
+
+/**
+ * Окно итогов само открывается только после первой партии (там оно знакомит с итогом): дальше хватает баннера
+ * с кнопкой «Итоги». totalGames уже учитывает только что законченную партию.
+ */
+export function autoOpensResult(totalGames) {
+  const n = Number(totalGames);
+  return !Number.isFinite(n) || n <= 1;
+}
