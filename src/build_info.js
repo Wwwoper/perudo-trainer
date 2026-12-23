@@ -4,7 +4,7 @@
 // Версия в заглушке совпадает с package.json (следит тест build_info.test.js).
 
 export const BUILD = Object.freeze({
-  version: '2.21.0',
+  version: '2.22.0',
   commit: '',
   short: '',
   date: '',
