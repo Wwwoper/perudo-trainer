@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { compareOptions, bestSafeRaise, markChosen } from '../src/compare.js';
+import { compareOptions, bestSafeRaise, markChosen, reserveRaise, RESERVE_P } from '../src/compare.js';
 import { legal } from '../src/rules.js';
 
 // Настоящие вероятности из core.js (классический скрипт — выполняем в изолированном контексте).
@@ -172,5 +172,37 @@ describe('markChosen', () => {
   it('исходные варианты не меняются', () => {
     markChosen(options, { type: 'dudo' });
     assert.ok(options.every((o) => !('chosen' in o)));
+  });
+});
+
+describe('reserveRaise: самая высокая ставка с запасом', () => {
+  // шанс 0,9 до трёх штук включительно, у шестёрок на 0,2 ниже; выше трёх — 0,3
+  const fake = (q, f) => (q <= 3 ? 0.9 : 0.3) - (f === 6 ? 0.2 : 0);
+  it('запас по умолчанию 80 %', () => assert.equal(RESERVE_P, 0.8));
+  it('берётся наибольшее количество, при равном — старшая цифра', () => {
+    assert.deepEqual(reserveRaise({ q: 2, f: 3 }, 6, [], { wild: true }, fake), { q: 3, f: 5, p: 0.9 });
+  });
+  it('шанс ровно на границе проходит, чуть ниже — нет', () => {
+    assert.equal(reserveRaise({ q: 2, f: 3 }, 6, [], { wild: true }, () => 0.8).q, 6);
+    assert.equal(reserveRaise({ q: 2, f: 3 }, 6, [], { wild: true }, () => 0.7999), null);
+  });
+  it('нет ставки с запасом или нельзя повышать — null', () => {
+    assert.equal(reserveRaise({ q: 2, f: 3 }, 6, [], { wild: true }, () => 0.5), null);
+    assert.equal(reserveRaise({ q: 6, f: 6 }, 6, [], { wild: false }, () => 0.99), null);
+  });
+  it('первая ставка раунда: повышать можно любой допустимой', () => {
+    assert.ok(reserveRaise(null, 6, [], { wild: true }, () => 0.9));
+  });
+  it('учитывает правила: без джокеров повышать можно только то же число цифрой выше или больше', () => {
+    const r = reserveRaise({ q: 2, f: 3 }, 6, [], { wild: false }, () => 0.9);
+    assert.ok(legal(r.q, r.f, { q: 2, f: 3 }, { wild: false }));
+  });
+  it('настоящие вероятности: найденная ставка действительно не ниже запаса и допустима', () => {
+    const hand = [4, 4, 1];
+    const r = reserveRaise({ q: 2, f: 3 }, 12, hand, { wild: true }, real);
+    assert.ok(r && r.p >= RESERVE_P && legal(r.q, r.f, { q: 2, f: 3 }, { wild: true }));
+    for (let q = r.q + 1; q <= 12; q++) for (let f = 1; f <= 6; f++) {
+      if (legal(q, f, { q: 2, f: 3 }, { wild: true })) assert.ok(real(q, f, 12, hand, true) < RESERVE_P, `${q}×${f} тоже с запасом`);
+    }
   });
 });

@@ -145,3 +145,22 @@ describe('результаты тренажёра', () => {
     assert.deepEqual(resultRows(null, 'classic', 'Классика', 1).map((r) => r.value), ['0', '—', '—', '1']);
   });
 });
+
+import { reserveNote } from '../src/trainer_text.js';
+describe('reserveNote: пояснение про запас', () => {
+  const raise = { type: 'minRaise', meetsThreshold: true };
+  it('порог ниже запаса и есть повышение, проходящее порог — пояснение называет 80 %', () => {
+    assert.match(reserveNote([raise], 0.5), /Надёжнее ставка с запасом: от 80%/);
+    assert.match(reserveNote([raise], 0.79), /допустимый минимум/);
+  });
+  it('порог не ниже запаса, нет проходящих повышений или мусор — пусто', () => {
+    assert.equal(reserveNote([raise], 0.8), '');
+    assert.equal(reserveNote([raise], 0.9), '');
+    assert.equal(reserveNote([{ type: 'dudo', meetsThreshold: true }, { type: 'minRaise', meetsThreshold: false }], 0.5), '');
+    assert.equal(reserveNote(null, 0.5), '');
+    assert.equal(reserveNote([raise], NaN), '');
+  });
+  it('слова «безопасн» в пояснении нет: порог — критерий, а не гарантия', () => {
+    assert.ok(!/безопасн/i.test(reserveNote([raise], 0.5)));
+  });
+});

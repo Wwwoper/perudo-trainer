@@ -1,5 +1,7 @@
 // assist.js — режимы помощи (Новичок / Тренировка / Игра)
 
+import { RESERVE_P } from './compare.js';
+
 export const AssistMode = {
   NOVICE: 'novice',
   TRAINING: 'training',
@@ -61,7 +63,8 @@ export function getAdviceText(action, probability, threshold = 0.5) {
   if (action.type === 'dudo') {
     return probability < threshold ? 'Лучше сказать «Не верю»' : 'Ставка вероятна — лучше верить';
   }
-  if (probability >= 0.5) return 'Надёжная ставка';
+  if (probability >= RESERVE_P) return 'Надёжная ставка';
+  if (probability >= 0.5) return 'Допустимая ставка (с запасом надёжнее)';
   if (probability >= 0.35) return 'Рискованная ставка / блеф';
   return 'Слабая ставка (маловероятна)';
 }
@@ -79,7 +82,9 @@ export function getClassification(probability, kind = 'raise', probRead) {
     if (probability < 0.6) return { code: 'meh', label: 'Спорная проверка', score: 0.5 };
     return { code: 'bad', label: 'Зря не поверили', score: 0 };
   }
-  if (probability >= 0.5) return { code: 'good', label: 'Надёжная ставка', score: 1 };
+  // код и балл те же от 50 %, меняется только подпись: у самого порога ставка допустима, надёжна — с запасом
+  if (probability >= RESERVE_P) return { code: 'good', label: 'Надёжная ставка', score: 1 };
+  if (probability >= 0.5) return { code: 'good', label: 'Допустимая ставка', score: 1 };
   if (probability >= 0.35) return { code: 'meh', label: 'Рискованная ставка', score: 0.5 };
   if (kind === 'raise' && Number.isFinite(probRead) && probRead >= SOFTEN_FROM) {
     return { code: 'meh', label: 'Рискованная ставка', score: 0.5, softened: true };

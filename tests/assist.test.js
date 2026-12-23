@@ -35,9 +35,13 @@ describe('getAdviceText', () => {
     const text = getAdviceText({ type: 'dudo' }, 0.3);
     assert.ok(text.includes('Не верю'));
   });
-  it('оценивает ставку как надёжную', () => {
-    const text = getAdviceText({ type: 'raise' }, 0.6);
-    assert.ok(text.includes('Надёжная'));
+  it('ставка с запасом (от 80 %) — надёжная, от 50 до 80 % — допустимая', () => {
+    assert.ok(getAdviceText({ type: 'raise' }, 0.85).includes('Надёжная'));
+    assert.ok(getAdviceText({ type: 'raise' }, 0.8).includes('Надёжная'));
+    const mid = getAdviceText({ type: 'raise' }, 0.6);
+    assert.ok(mid.includes('Допустимая') && !mid.includes('Надёжная'));
+    assert.ok(getAdviceText({ type: 'raise' }, 0.5).includes('Допустимая'));
+    assert.ok(getAdviceText({ type: 'raise' }, 0.45).includes('Рискованная'));
   });
 });
 
@@ -49,6 +53,21 @@ describe('getClassification', () => {
   it('Raise с высокой вероятностью — good', () => {
     const r = getClassification(0.6, 'raise');
     assert.strictEqual(r.code, 'good');
+  });
+});
+
+describe('getClassification: подпись зависит от запаса, код и балл — нет', () => {
+  it('от 80 % «Надёжная ставка», от 50 до 80 % «Допустимая ставка», оба good со счётом 1', () => {
+    for (const [p, label] of [[1, 'Надёжная ставка'], [0.8, 'Надёжная ставка'], [0.79, 'Допустимая ставка'], [0.5, 'Допустимая ставка']]) {
+      const r = getClassification(p, 'raise');
+      assert.strictEqual(r.label, label, String(p));
+      assert.strictEqual(r.code, 'good');
+      assert.strictEqual(r.score, 1);
+    }
+  });
+  it('ниже 50 % подписи прежние', () => {
+    assert.strictEqual(getClassification(0.49, 'raise').label, 'Рискованная ставка');
+    assert.strictEqual(getClassification(0.2, 'raise').label, 'Слабая ставка');
   });
 });
 

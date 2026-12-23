@@ -21,7 +21,8 @@
 //     turnAfter: место следующего за вами живого игрока }
 // Место — индекс в publicState.players (как в списке игры).
 
-import { compareOptions } from './compare.js';
+import { compareOptions, reserveRaise } from './compare.js';
+import { bestChanceRaise } from './trainer_grade.js';
 import { ENDGAME_TOTAL } from './moments.js';
 import { TABLE_TRUST } from './table_read.js';
 
@@ -166,6 +167,8 @@ export function describeSituation(s) {
   const observations = { count: others.reduce((a, o) => a + o.bids, 0), players: others };
 
   let options = [];
+  let reserve = null;   // самая высокая ставка с запасом (шанс от RESERVE_P) или null
+  let likely = null;    // самая вероятная ставка
   if (!bid || bid.playerId !== meId) {
     const cmp = compareOptions({
       bid: bid ? { q: bid.q, f: bid.f } : null, total, hand: myHand.slice(), wild,
@@ -174,7 +177,10 @@ export function describeSituation(s) {
     options = cmp.options.map((o) => (o.type === 'dudo'
       ? { ...o, consequence: 'ends_round' }
       : { ...o, consequence: 'passes', passesTo: next }));
+    const prevBid = bid ? { q: bid.q, f: bid.f } : null;
+    reserve = reserveRaise(prevBid, total, myHand.slice(), { wild }, probBid);
+    likely = bestChanceRaise(prevBid, total, myHand.slice(), wild, probBid);
   }
 
-  return { phase: phaseOf(total, startTotal, wild), balance, facts, observations, options, turnAfter: next };
+  return { phase: phaseOf(total, startTotal, wild), balance, facts, observations, options, reserve, likely, turnAfter: next };
 }

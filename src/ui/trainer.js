@@ -8,7 +8,7 @@ import { compareOptions, markChosen } from '../compare.js';
 import { pickRepeat, situationKey } from '../repeat_pick.js';
 import { checkRaise, defaultRaise } from '../trainer_rules.js';
 import { TABLE_TRUST } from '../table_read.js';
-import { correctMoveText, NO_GOOD_NOTE, TASK_TEXT, TASK_QUESTION, TASK_RULE, chanceText, BID_LABEL, BID_LABEL_LADDER, thresholdPct, thresholdRuleHtml, situationParams, resultRows, optionsNote } from '../trainer_text.js';
+import { correctMoveText, NO_GOOD_NOTE, TASK_TEXT, TASK_QUESTION, TASK_RULE, chanceText, BID_LABEL, BID_LABEL_LADDER, thresholdPct, thresholdRuleHtml, situationParams, resultRows, optionsNote, reserveNote } from '../trainer_text.js';
 import { gradeMove, applyTrainerRule } from '../trainer_grade.js';
 import { plaqueModel, raiseNeighbours, allOptionRows } from '../trainer_feedback.js';
 import { enableRadioKeys } from './radio_keys.js';
@@ -219,7 +219,7 @@ export function setupTrainer({ account } = {}) {
       threshold: thr, probBid: (...args) => P.probBid(...args),
     });
     const marked = markChosen(applyTrainerRule(options, thr), choice);
-    return allOptionsHtml(allOptionRows({ options: marked, threshold: thr, best: g.best, showBest: !g.good }), optionsNote(marked));
+    return allOptionsHtml(allOptionRows({ options: marked, threshold: thr, best: g.best, showBest: !g.good }), [optionsNote(marked), reserveNote(marked, thr)].filter(Boolean).join(' '));
   }
 
   /** Плашка итога по ответу: шанс выбранного хода и порог. */

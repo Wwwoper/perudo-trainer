@@ -9,6 +9,7 @@
 // с docs/dev/strategy-evidence.md тестом, поэтому цифра в тексте всегда есть в документе.
 
 import { AssistMode } from './assist.js';
+import { RESERVE_P } from './compare.js';
 
 export const LINE_TYPES = ['fact', 'estimate', 'hypothesis'];
 export const DEPTHS = ['short', 'detailed'];
@@ -175,7 +176,6 @@ export function planLines(sit, { threshold = 0.5 } = {}) {
   const thr = Number.isFinite(threshold) ? threshold : 0.5;
   const dudo = sit.options.find((o) => o.type === 'dudo');
   const min = sit.options.find((o) => o.type === 'minRaise');
-  const safe = sit.options.find((o) => o.type === 'safeRaise') || (min && min.isBestSafe ? min : null);
 
   if (dudo) {
     out.push(line('plan_dudo', 'estimate',
@@ -184,14 +184,21 @@ export function planLines(sit, { threshold = 0.5 } = {}) {
   if (min) {
     out.push(line('plan_min', 'estimate', `Минимальное повышение ${bidText(min)}: верно с шансом ${pct(min.p)}.`));
   }
-  if (safe && safe !== min) {
-    out.push(line('plan_safe', 'estimate', `Самая сильная ставка с шансом не ниже ${pct(thr)}: ${bidText(safe)} (${pct(safe.p)}).`));
+  // ставку у самого порога не советуем: в замерах симуляции выигрывает ставка с запасом (шанс от RESERVE_P)
+  if (sit.reserve) {
+    out.push(line('plan_safe', 'estimate',
+      `Ставка с запасом (шанс от ${pct(RESERVE_P)}): самая высокая — ${bidText(sit.reserve)} (${pct(sit.reserve.p)}).`));
+  } else if (sit.likely && !(min && min.q === sit.likely.q && min.f === sit.likely.f)) {
+    out.push(line('plan_safe', 'estimate',
+      `Ставок с запасом (шанс от ${pct(RESERVE_P)}) нет. Самая вероятная — ${bidText(sit.likely)} (${pct(sit.likely.p)}).`));
+  } else if (min) {
+    out.push(line('plan_safe', 'estimate', `Ставок с запасом (шанс от ${pct(RESERVE_P)}) нет.`));
   }
   if (dudo) {
     out.push(line('plan_verdict', 'estimate', dudo.meetsThreshold
       ? `По расчёту ставка соперника верна реже порога ${pct(thr)}, поэтому проверка срабатывает чаще, чем нет.`
       : `По расчёту ставка соперника верна не реже порога ${pct(thr)}, поэтому проверка срабатывает реже, чем нет.`));
-  } else if (min && !min.meetsThreshold && !safe) {
+  } else if (min && !min.meetsThreshold && !sit.options.some((o) => o.type !== 'dudo' && o.meetsThreshold)) {
     out.push(line('plan_verdict', 'estimate', `По расчёту допустимые ставки ниже порога ${pct(thr)}: любая ставка здесь рискованна.`));
   }
   if (out.length) out.push(line('plan_note', 'fact', 'Это расчёт по вашим кубикам: чужие кубики он не знает, а соперники могут ходить по-своему.'));

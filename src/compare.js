@@ -33,6 +33,27 @@ export function bestSafeRaise(bid, n, hand, rules, threshold, probBid) {
   return best;
 }
 
+/** Запас: ставка с шансом от этого значения надёжнее ставки у самого порога (замеры симуляции, см. docs/dev/pressure-study.md). */
+export const RESERVE_P = 0.8;
+
+/**
+ * Самая высокая ставка с запасом: из допустимых повышений с шансом не ниже reserve берётся то, где больше количество,
+ * при равном количестве — выше цифра. Если такой нет — null.
+ * @returns {{q: number, f: number, p: number} | null}
+ */
+export function reserveRaise(bid, n, hand, rules, probBid, reserve = RESERVE_P) {
+  const wild = !rules || rules.wild !== false;
+  let best = null;
+  for (let q = 1; q <= n; q++) {
+    for (let f = 1; f <= 6; f++) {
+      if (!legal(q, f, bid, rules)) continue;
+      const p = probBid(q, f, n, hand, wild);
+      if (p >= reserve && (!best || q > best.q || (q === best.q && f > best.f))) best = { q, f, p };
+    }
+  }
+  return best;
+}
+
 /**
  * Варианты хода перед решением.
  *

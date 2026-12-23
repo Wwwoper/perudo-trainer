@@ -275,6 +275,30 @@ describe('«Подсказка плана»', () => {
   it('нет вариантов — нет строк', () => {
     assert.deepEqual(planLines({ options: [] }), []);
   });
+  const opt = { type: 'minRaise', q: 2, f: 3, p: 0.6, success: 0.6, meetsThreshold: true };
+  it('есть ставка с запасом — называем самую высокую из них, а не «самую сильную у порога»', () => {
+    const lines = planLines(fake({ options: [opt], reserve: { q: 4, f: 3, p: 0.83 }, likely: { q: 3, f: 2, p: 0.9 } }));
+    const t = lines.find((l) => l.id === 'plan_safe').text;
+    assert.match(t, /Ставка с запасом \(шанс от 80 %\): самая высокая — 4×3 \(83 %\)\./);
+    assert.ok(!/Самая сильная/.test(lines.map((l) => l.text).join(' ')));
+  });
+  it('запаса нет — самая вероятная ставка; если она и есть минимальное повышение, отдельной цифры нет', () => {
+    const a = planLines(fake({ options: [opt], reserve: null, likely: { q: 3, f: 2, p: 0.7 } })).find((l) => l.id === 'plan_safe').text;
+    assert.match(a, /Ставок с запасом \(шанс от 80 %\) нет\. Самая вероятная — 3×2 \(70 %\)\./);
+    const b = planLines(fake({ options: [opt], reserve: null, likely: { q: 2, f: 3, p: 0.6 } })).find((l) => l.id === 'plan_safe').text;
+    assert.match(b, /Ставок с запасом \(шанс от 80 %\) нет\.$/);
+  });
+  it('нет повышений вовсе — строки про запас нет', () => {
+    assert.ok(!planLines(fake({ options: [{ type: 'dudo', p: 0.4, success: 0.6, meetsThreshold: true }], reserve: null, likely: null })).some((l) => l.id === 'plan_safe'));
+  });
+  it('ситуация из движка несёт reserve и likely: запас не ниже 80 %, самая вероятная не хуже любого варианта', () => {
+    for (const log of [[], bids(['b3', 3, 4]), bids(['b3', 8, 5])]) {
+      const s = sit({ log });
+      assert.ok('reserve' in s && 'likely' in s);
+      if (s.reserve) assert.ok(s.reserve.p >= 0.8);
+      if (s.likely) for (const o of s.options.filter((x) => x.type !== 'dudo')) assert.ok(s.likely.p >= o.p - 1e-9);
+    }
+  });
   it('в плане нет запрещённых формулировок и приказов', () => {
     let seed = 3;
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;

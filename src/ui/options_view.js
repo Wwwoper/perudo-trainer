@@ -2,7 +2,7 @@
 
 import { renderBid } from '../table.js';
 import { pct } from './common.js';
-import { optionsNote } from '../trainer_text.js';
+import { optionsNote, reserveNote } from '../trainer_text.js';
 
 /**
  * @param {object[]} options варианты из compareOptions(), по желанию с отметкой chosen (markChosen)
@@ -12,8 +12,8 @@ export function optionsHtml(options, threshold, fmt = pct) {
   const rows = options.map((o) => {
     const chip = o.type === 'dudo' ? '' : renderBid(o.q, o.f, 'xs');
     const name = o.type === 'dudo' ? 'Не верю'
-      : o.type === 'safeRaise' ? 'Самая сильная из проходящих порог'
-        : `Минимальное повышение${o.isBestSafe ? ' (она же самая сильная из проходящих порог)' : ''}`;
+      : o.type === 'safeRaise' ? 'Самая высокая из проходящих порог'
+        : `Минимальное повышение${o.isBestSafe ? ' (она же самая высокая из проходящих порог)' : ''}`;
     const what = o.type === 'dudo' ? 'проверка сработает' : 'ставка верна';
     // три колонки: вариант | чип | вероятность; пояснения — второй строкой под названием
     return `<li class="trainer-option${o.chosen ? ' is-chosen' : ''}">` +
@@ -22,7 +22,7 @@ export function optionsHtml(options, threshold, fmt = pct) {
       `<span class="trainer-option-chip">${chip}</span>` +
       `<span class="trainer-option-chance"><b>${fmt(o.success)}</b></span></li>`;
   }).join('');
-  const note = optionsNote(options);
+  const note = [optionsNote(options), reserveNote(options, threshold)].filter(Boolean).join(' ');
   return `<p class="muted">Варианты по шансу · ✓ = порог ${fmt(threshold)}</p>` +
     `<ul class="trainer-options">${rows}</ul>` +
     (note ? `<p class="muted">${note}</p>` : '');
